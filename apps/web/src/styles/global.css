@@ -1,0 +1,183 @@
+/* apps/web/src/styles/global.css */
+:root {
+  /* Core surfaces */
+  --bg-void: #090a10;
+  --bg-panel: #111320;
+  --bg-panel-alt: #171a2b;
+
+  /* 80s/90s retro palette (tweak freely) */
+  --retro-cyan: #00f5d4;
+  --retro-purple: #a855f7;
+  --retro-yellow: #fde047;
+  --retro-lime: #4ade80;
+
+  /* Text & borders */
+  --text-main: #e5e7eb;
+  --text-muted: #94a3b8;
+  --border-dim: #282d47;
+
+  /* Fonts */
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-pixel: 'Press Start 2P', var(--font-mono);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-void);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Subtle CRT scanline overlay */
+.crt-scanlines::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  z-index: 999;
+}
+
+a {
+  color: var(--retro-cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--retro-yellow);
+}
+
+/* Main layout frame */
+.site-shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+/* Top HUD bar */
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-panel);
+  border: 2px solid var(--retro-purple);
+  box-shadow: 4px 4px 0 var(--retro-purple);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  color: var(--retro-cyan);
+}
+
+.hud-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.hud-nav a {
+  color: var(--text-main);
+  padding: 0.15rem 0.4rem;
+}
+
+.hud-nav a:hover,
+.hud-nav a[aria-current='page'] {
+  background: var(--retro-cyan);
+  color: var(--bg-void);
+}
+
+.hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--retro-lime);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--retro-lime);
+  display: inline-block;
+  animation: blink 1.4s steps(2, start) infinite;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Reusable retro card/panel */
+.retro-panel {
+  background: var(--bg-panel);
+  border: 2px solid var(--retro-cyan);
+  box-shadow: 4px 4px 0 var(--border-dim);
+  padding: 1.25rem;
+}
+
+.retro-panel--purple {
+  border-color: var(--retro-purple);
+}
+
+.panel-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--retro-yellow);
+  margin: 0 0 0.75rem 0;
+}
+
+/* Optional glitch helper for titles/badges */
+.glitch-text {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-text:hover {
+  animation: glitch-jitter 0.25s steps(2, end) infinite;
+}
+
+@keyframes glitch-jitter {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2px, 1px);
+    text-shadow: 2px 0 var(--retro-cyan), -2px 0 var(--retro-purple);
+  }
+  50% {
+    transform: translate(2px, -1px);
+  }
+  75% {
+    transform: translate(-1px, -1px);
+    text-shadow: -2px 0 var(--retro-lime

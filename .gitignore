@@ -1,0 +1,39 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# Local env & secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# Node / Astro (apps/web)
+node_modules/
+apps/web/node_modules/
+apps/web/dist/
+apps/web/.astro/
+apps/web/.wrangler/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Rust / Cargo / Wasm (workers/ninja-api & workspace)
+target/
+workers/**/target/
+workers/**/build/
+workers/**/.wrangler/
+**/*.rs.bk
+*.wasm
+
+# General Wrangler & build outputs
+.wrangler/
+dist/

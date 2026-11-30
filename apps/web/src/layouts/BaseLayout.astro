@@ -1,0 +1,90 @@
+---
+// apps/web/src/layouts/BaseLayout.astro
+import '../styles/global.css';
+import Ninja8Bit from '../components/ninjas/Ninja8Bit.astro';
+import Ninja16Bit from '../components/ninjas/Ninja16Bit.astro';
+import Ninja32Bit from '../components/ninjas/Ninja32Bit.astro';
+import NinjaVoxel from '../components/ninjas/NinjaVoxel.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  enableScanlines?: boolean;
+}
+
+const {
+  title,
+  description = 'Dennis — Developer-turned-DevOps engineer | theminininja.dev',
+  enableScanlines = true,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+// Add future routes here as you build them
+const navItems = [
+  { href: '/', label: '/home' },
+  { href: 'mailto:dennis@theminininja.dev', label: '/contact' },
+];
+---
+<!-- 4d.69.6e.69.20.4e.69.6e.6a.61 -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="x-ninja-hex" content="4d.69.6e.69.20.4e.69.6e.6a.61" />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class:list={[{ 'crt-scanlines': enableScanlines }]}>
+    <div class="site-shell">
+      <header class="hud-bar">
+        <a href="/" class="brand-link" title="4d.69.6e.69.20.4e.69.6e.6a.61">
+          <Ninja8Bit size={30} />
+          <span>theminininja.dev</span>
+        </a>
+
+        <nav class="hud-nav" aria-label="Primary">
+          {
+            navItems.map((item) => (
+              <a
+                href={item.href}
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="hud-status">
+          <span class="status-dot"></span>
+          <span>REMOTE // READY</span>
+        </div>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="hud-footer">
+        <span
+          class="hex-egg"
+          title='4d.69.6e.69.20.4e.69.6e.6a.61 ("Mini Ninja")'
+        >
+          [미니 닌자 (mi-ni nin-ja)] // dennis
+        </span>
+        <div class="footer-links">
+          <a href="mailto:dennis@theminininja.dev">dennis@theminininja.dev</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
