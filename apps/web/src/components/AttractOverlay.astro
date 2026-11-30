@@ -1,0 +1,256 @@
+---
+// apps/web/src/components/AttractOverlay.astro
+interface Props {
+  prompt?: string;
+  controls?: string;
+}
+
+const {
+  prompt = 'CLICK TO TAKE CONTROL',
+  controls = '[SPACE] OR LEFT CLICK TO JUMP • 2X + HOLD: FLUTTER • R-CLICK / X: SHURIKEN',
+} = Astro.props;
+---
+
+<div class="attract-wrap" data-attract-root>
+  <div class="attract-stage" data-attract-stage>
+    <slot />
+  </div>
+
+  <div class="attract-overlay" data-attract-overlay>
+    <div class="attract-box">
+      <span class="attract-status" data-attract-status hidden></span>
+      <button
+        type="button"
+        class="attract-prompt-btn"
+        data-attract-trigger
+        aria-label={`${prompt}. ${controls}`}
+      >
+        {prompt}
+      </button>
+      <span class="attract-controls" data-attract-controls>{controls}</span>
+      <div class="attract-actions" data-attract-actions hidden>
+        <button type="button" class="attract-restart-btn" data-attract-restart>
+          [R] RESTART RUN
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .attract-wrap {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--retro-purple, #a855f7);
+    background: var(--bg-panel, #111320);
+  }
+
+  .attract-wrap.is-active {
+    border-color: var(--retro-cyan, #00f5d4);
+  }
+
+  .attract-stage {
+    filter: brightness(0.68) saturate(0.9);
+    transition: filter 0.18s ease;
+    pointer-events: none;
+  }
+
+  .attract-wrap.is-active .attract-stage {
+    filter: none;
+    pointer-events: auto;
+  }
+
+  .attract-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: rgba(9, 10, 16, 0.28);
+    color: var(--text-main, #e5e7eb);
+    font-family: var(--font-mono, monospace);
+    transition: opacity 0.16s ease, background-color 0.15s ease;
+    z-index: 10;
+  }
+
+  .attract-overlay:hover {
+    background: rgba(9, 10, 16, 0.16);
+  }
+
+  .attract-wrap.is-active .attract-overlay {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .attract-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.95rem;
+    background: rgba(9, 10, 16, 0.88);
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    box-shadow: 2px 2px 0 var(--retro-purple, #a855f7);
+  }
+
+  .attract-status {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--retro-cyan, #00f5d4);
+  }
+
+  .attract-prompt-btn {
+    border: 0;
+    background: transparent;
+    padding: 0.1rem 0.25rem;
+    cursor: pointer;
+    font-family: var(--font-pixel, monospace);
+    font-size: clamp(0.68rem, 1.8vw, 0.88rem);
+    color: var(--retro-yellow, #fde047);
+    text-shadow: 2px 2px 0 var(--retro-purple, #a855f7);
+  }
+
+  .attract-prompt-btn:hover,
+  .attract-prompt-btn:focus-visible,
+  .attract-restart-btn:hover,
+  .attract-restart-btn:focus-visible {
+    outline: 2px solid var(--retro-cyan, #00f5d4);
+    outline-offset: 2px;
+  }
+
+  .attract-controls {
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    color: var(--retro-lime, #4ade80);
+  }
+
+  .attract-actions {
+    margin-top: 0.15rem;
+  }
+
+  .attract-restart-btn {
+    cursor: pointer;
+    background: var(--bg-panel-alt, #171a2b);
+    color: var(--retro-cyan, #00f5d4);
+    border: 1px solid var(--retro-purple, #a855f7);
+    padding: 0.2rem 0.55rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .attract-restart-btn:hover {
+    color: var(--bg-void, #090a10);
+    background: var(--retro-yellow, #fde047);
+    border-color: var(--retro-yellow, #fde047);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .attract-stage,
+    .attract-overlay {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-attract-root]').forEach((root) => {
+    const overlay = root.querySelector<HTMLElement>('[data-attract-overlay]');
+    const trigger = root.querySelector<HTMLButtonElement>('[data-attract-trigger]');
+    const restartBtn = root.querySelector<HTMLButtonElement>('[data-attract-restart]');
+    const actionsEl = root.querySelector<HTMLElement>('[data-attract-actions]');
+    const statusEl = root.querySelector<HTMLElement>('[data-attract-status]');
+    const promptEl = trigger ?? null;
+    const controlsEl = root.querySelector<HTMLElement>('[data-attract-controls]');
+    const stage = root.querySelector<HTMLElement>('.arcade-stage');
+    if (!overlay || !trigger) return;
+
+    let hasStarted = false;
+
+    const activate = () => {
+      if (root.classList.contains('is-active')) return;
+      hasStarted = true;
+      root.classList.add('is-active');
+      root.dispatchEvent(new CustomEvent('attract:start', { bubbles: true }));
+      stage?.focus({ preventScroll: true });
+    };
+
+    const restart = () => {
+      if (!hasStarted) return;
+      root.classList.add('is-active');
+      root.dispatchEvent(new CustomEvent('attract:restart', { bubbles: true }));
+      stage?.focus({ preventScroll: true });
+    };
+
+    const pause = () => {
+      if (!root.classList.contains('is-active')) return;
+      root.classList.remove('is-active');
+
+      if (hasStarted) {
+        const currentScore = stage?.querySelector('[data-score]')?.textContent ?? '00000';
+        if (statusEl) {
+          statusEl.textContent = `PAUSED // SCORE: ${currentScore}`;
+          statusEl.hidden = false;
+        }
+        if (promptEl) {
+          promptEl.textContent = 'CLICK TO RESUME';
+        }
+        if (controlsEl) {
+          controlsEl.textContent = 'PRESS [R] OR CLICK RESTART FOR A FRESH RUN';
+        }
+        if (actionsEl) {
+          actionsEl.hidden = false;
+        }
+      }
+
+      root.dispatchEvent(new CustomEvent('attract:pause', { bubbles: true }));
+    };
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activate();
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement | null)?.closest('[data-attract-restart]')) return;
+      if (!root.classList.contains('is-active')) {
+        activate();
+      }
+    });
+
+    restartBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      restart();
+    });
+
+    window.addEventListener('keydown', (e: Event) => {
+      const kb = e as KeyboardEvent;
+      if (kb.code !== 'KeyR' || kb.repeat) return;
+      if (!hasStarted || root.classList.contains('is-active')) return;
+      const target = kb.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+      kb.preventDefault();
+      restart();
+    });
+
+    document.addEventListener('pointerdown', (e: Event) => {
+      const ptr = e as PointerEvent;
+      if (!root.classList.contains('is-active')) return;
+      if (!root.contains(ptr.target as Node)) {
+        pause();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause();
+    });
+  });
+</script>

@@ -1,0 +1,920 @@
+---
+// apps/web/src/components/NinjaRunner.astro
+interface Props {
+  scene?: 'rooftop' | 'server-rack';
+  label?: string;
+  debug?: boolean;
+}
+
+const {
+  scene = 'rooftop',
+  label = 'STAGE 01 // NIGHT RUN',
+  debug = false,
+} = Astro.props;
+---
+
+<div
+  class:list={['arcade-stage', `scene-${scene}`]}
+  data-airborne="false"
+  data-debug={String(debug)}
+  data-exhausted="false"
+  data-flutters="false"
+  role="button"
+  tabindex="0"
+  aria-label="Mini Ninja runner strip. Click or Space to jump; double-left-click to flutter; right-click to throw shurikens."
+>
+  <div class="stage-hud">
+    <div class="hud-left">
+      <span class="stage-label">{label}</span>
+    </div>
+
+    <div class="hud-center">
+      <div class="score-box" aria-label="Score">
+        <span class="score-readout">SCORE <strong data-score>00000</strong></span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <span class="stamina-wrap" title="Flutter stamina">
+        <span>STM</span>
+        <span class="stamina-bar"><i class="stamina-fill" data-stamina-fill></i></span>
+      </span>
+    </div>
+  </div>
+
+  <div class="parallax-sky" aria-hidden="true"></div>
+  <div class="parallax-skyline" aria-hidden="true"></div>
+
+  <!-- Scrolling ground obstacles (crate / server-node) -->
+  <div class="obstacle-lane" aria-hidden="true">
+    <div class="obstacle obs-crate" data-obstacle></div>
+    <div class="obstacle obs-node" data-obstacle></div>
+  </div>
+
+  <!-- Active shurikens layer -->
+  <div class="shuriken-lane" data-shuriken-lane aria-hidden="true"></div>
+
+  <div class="ninja-anchor" aria-hidden="true">
+    <span class="brace left-brace">{'{'}</span>
+
+    <div class="ninja-jump-box" data-jump-state="ground">
+      <span class="flutter-puff" data-flutter-puff>~</span>
+
+      <svg class="ninja-svg" width="52" height="52" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <!-- Flowing headband tails -->
+        <g>
+          <rect x="0" y="3" width="4" height="2" fill="#a855f7" />
+          <rect x="1" y="5" width="3" height="2" fill="#00f5d4" />
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="0,0; 0,-1.5; 0,1; 0,0"
+            dur="0.28s"
+            repeatCount="indefinite"
+          />
+        </g>
+
+        <!-- Hood / Head -->
+        <rect x="5" y="1" width="6" height="1" fill="#475569" />
+        <rect x="4" y="2" width="8" height="6" fill="#475569" />
+
+        <!-- Headband & Eyes -->
+        <rect x="4" y="3" width="8" height="1" fill="#a855f7" />
+        <rect x="5" y="4" width="6" height="2" fill="#f8fafc" />
+        <rect x="6" y="4" width="1" height="2" fill="#090a10" />
+        <rect x="9" y="4" width="1" height="2" fill="#090a10" />
+
+        <!-- Torso & Belt -->
+        <rect x="5" y="8" width="6" height="4" fill="#334155" />
+        <rect x="5" y="10" width="6" height="1" fill="#fde047" />
+
+        <!-- Left / Front-swinging leg -->
+        <g>
+          <rect x="4" y="12" width="2" height="3" fill="#cbd5e1" />
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="2,0; -2,-1; 2,0"
+            dur="0.25s"
+            repeatCount="indefinite"
+          />
+        </g>
+
+        <!-- Right / Back-swinging leg -->
+        <g>
+          <rect x="9" y="12" width="2" height="3" fill="#94a3b8" />
+          <animateTransform
+            attributeName="transform"
+            type="translate"
+            values="-2,-1; 2,0; -2,-1"
+            dur="0.25s"
+            repeatCount="indefinite"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <span class="brace right-brace">{'}'}</span>
+  </div>
+
+  <div class="ground-track" aria-hidden="true"></div>
+
+  <div class="stage-controls-bar" aria-hidden="true">
+    <span>[L-CLICK / SPACE: JUMP • 2X L-CLICK: FLUTTER • R-CLICK: SHURIKEN]</span>
+  </div>
+</div>
+
+<style>
+  .arcade-stage {
+    position: relative;
+    height: 136px;
+    background: linear-gradient(180deg, #090a10 0%, #111320 75%, #171a2b 100%);
+    border: 2px solid var(--border-dim);
+    border-left-color: var(--retro-cyan);
+    border-right-color: var(--retro-purple);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    outline: none;
+    transition: border-color 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .arcade-stage:focus-visible,
+  .arcade-stage:hover {
+    border-color: var(--retro-cyan);
+  }
+
+  .arcade-stage.is-hit {
+    border-color: #ef4444;
+    box-shadow: inset 0 0 22px rgba(239, 68, 68, 0.22);
+  }
+
+  .arcade-stage.is-paused .parallax-sky,
+  .arcade-stage.is-paused .parallax-skyline,
+  .arcade-stage.is-paused .obstacle,
+  .arcade-stage.is-paused .flutter-puff,
+  .arcade-stage.is-paused .ninja-svg,
+  .arcade-stage.is-paused .ground-track,
+  .arcade-stage.is-paused :global(.shuriken) {
+    animation-play-state: paused;
+  }
+
+  .scene-server-rack .parallax-skyline {
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 12px,
+      #1e293b 12px,
+      #1e293b 34px,
+      transparent 34px,
+      transparent 46px,
+      #334155 46px,
+      #334155 64px
+    );
+    background-size: 64px 100%;
+  }
+
+  .stage-hud {
+    position: relative;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.05em;
+  }
+
+  .hud-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+  }
+
+  .hud-center {
+    justify-self: center;
+  }
+
+  .hud-right {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+  }
+
+  .stage-label {
+    color: var(--retro-lime);
+    white-space: nowrap;
+  }
+
+  .score-box {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.6rem;
+    background: rgba(9, 10, 16, 0.88);
+    border: 1px solid var(--retro-cyan);
+    color: var(--text-main);
+  }
+
+  .score-readout strong {
+    color: var(--retro-yellow);
+    font-weight: 700;
+  }
+
+  .stamina-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.12rem 0.45rem;
+    background: rgba(9, 10, 16, 0.85);
+    border: 1px solid var(--border-dim);
+    color: var(--retro-cyan);
+  }
+
+  .stamina-bar {
+    display: inline-block;
+    width: 44px;
+    height: 7px;
+    background: #1b1f36;
+    border: 1px solid var(--border-dim);
+    overflow: hidden;
+  }
+
+  .stamina-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--retro-lime);
+    transition: width 0.06s linear, background-color 0.12s ease;
+  }
+
+  .arcade-stage[data-exhausted='true'] .stamina-fill {
+    background: #f97316;
+  }
+
+  .parallax-sky {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 14% 28%, var(--retro-cyan) 50%, transparent 51%),
+      radial-gradient(2px 2px at 42% 20%, var(--retro-yellow) 50%, transparent 51%),
+      radial-gradient(2px 2px at 72% 30%, var(--retro-purple) 50%, transparent 51%);
+    background-size: 320px 100%;
+    animation: ninja-sky-move 20s linear infinite;
+    opacity: 0.75;
+  }
+
+  .parallax-skyline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    height: 44px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 16px,
+      #1e243d 16px,
+      #1e243d 42px,
+      transparent 42px,
+      transparent 58px,
+      #272f4f 58px,
+      #272f4f 88px
+    );
+    background-size: 88px 100%;
+    animation: ninja-skyline-move 7s linear infinite;
+  }
+
+  .obstacle-lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    height: 28px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .obstacle {
+    position: absolute;
+    bottom: 0;
+    right: -48px;
+    animation: ninja-obs-scroll 4.4s linear infinite;
+  }
+
+  .obs-crate {
+    width: 14px;
+    height: 14px;
+    background: #1e293b;
+    border: 2px solid var(--retro-yellow);
+    box-shadow: inset 0 0 0 2px #090a10;
+  }
+
+  .obs-node {
+    width: 12px;
+    height: 20px;
+    background: #2e1065;
+    border: 2px solid var(--retro-purple);
+    animation-delay: -2.2s;
+  }
+
+  .shuriken-lane {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+  }
+
+  .shuriken-lane :global(.shuriken) {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-pixel);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 0 8px rgba(226, 232, 240, 0.65);
+    animation: shuriken-spin 0.14s linear infinite;
+  }
+
+  @keyframes shuriken-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .ninja-anchor {
+    position: absolute;
+    left: 50%;
+    bottom: 13px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 0.45rem;
+    z-index: 5;
+  }
+
+  .brace {
+    font-family: var(--font-pixel);
+    font-size: 1.5rem;
+    line-height: 1;
+    padding-bottom: 0.4rem;
+    color: var(--retro-cyan);
+    text-shadow: 2px 2px 0 var(--retro-purple);
+  }
+
+  .ninja-jump-box {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+  }
+
+  .flutter-puff {
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-pixel);
+    font-size: 0.8rem;
+    color: var(--retro-cyan);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .arcade-stage[data-flutters='true'] .flutter-puff {
+    opacity: 1;
+    animation: flutter-wave 0.09s steps(2, end) infinite;
+  }
+
+  .ninja-svg {
+    display: block;
+    overflow: visible;
+    animation: ninja-body-bob 0.28s ease-in-out infinite;
+  }
+
+  .arcade-stage[data-flutters='true'] .ninja-svg {
+    animation: smash-flutter-kick 0.08s linear infinite;
+  }
+
+  .ground-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 14px;
+    border-top: 2px solid var(--retro-cyan);
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--retro-purple) 0px,
+      var(--retro-purple) 16px,
+      #1b1f36 16px,
+      #1b1f36 32px
+    );
+    background-size: 32px 100%;
+    animation: ninja-ground-move 0.4s linear infinite;
+    z-index: 4;
+  }
+
+  .stage-controls-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    z-index: 6;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    font-size: 0.58rem;
+    letter-spacing: 0.05em;
+    color: rgba(226, 232, 240, 0.72);
+    text-shadow: 1px 1px 0 #090a10;
+  }
+
+  @keyframes flutter-wave {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(3px); }
+  }
+
+  @keyframes smash-flutter-kick {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+  }
+
+  @keyframes ninja-sky-move {
+    from { background-position-x: 0; }
+    to { background-position-x: -320px; }
+  }
+
+  @keyframes ninja-skyline-move {
+    from { background-position-x: 0; }
+    to { background-position-x: -88px; }
+  }
+
+  @keyframes ninja-ground-move {
+    from { background-position-x: 0; }
+    to { background-position-x: -32px; }
+  }
+
+  @keyframes ninja-obs-scroll {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(calc(-100vw - 96px), 0, 0);
+    }
+  }
+
+  @keyframes ninja-body-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  @media (max-width: 720px) {
+    .stage-hud {
+      grid-template-columns: auto 1fr auto;
+      gap: 0.4rem;
+      padding: 0.3rem 0.5rem;
+    }
+
+    .stage-controls-bar {
+      font-size: 0.52rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .parallax-sky,
+    .parallax-skyline,
+    .obstacle,
+    .ninja-jump-box,
+    .flutter-puff,
+    .ninja-svg,
+    .ground-track,
+    :global(.shuriken) {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .ninja-svg animateTransform {
+      display: none;
+    }
+  }
+
+  @media print {
+    .arcade-stage {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('.arcade-stage').forEach((stage) => {
+    const jumper = stage.querySelector('.ninja-jump-box') as HTMLElement | null;
+    const scoreEl = stage.querySelector('[data-score]') as HTMLElement | null;
+    const staminaFill = stage.querySelector('[data-stamina-fill]') as HTMLElement | null;
+    const shurikenLane = stage.querySelector('[data-shuriken-lane]') as HTMLElement | null;
+    const obstacles = Array.from(stage.querySelectorAll('[data-obstacle]')) as HTMLElement[];
+    const svgAnims = Array.from(stage.querySelectorAll('animateTransform')) as SVGAnimateTransformElement[];
+    if (!jumper) return;
+
+    const GRAVITY_DOWN = 820;
+    const GRAVITY_FLUTTER_HANG = 140;
+    const INITIAL_JUMP_VEL = 270;
+    const FLUTTER_LIFT_IMPULSE = 155;
+    const FLUTTER_SUSTAIN_ACCEL = 420;
+    const MAX_ALTITUDE = 58;
+    const FLUTTER_CUTOFF_ALTITUDE = 52;
+    const FLUTTER_MAX_HOLD_MS = 230;
+
+    const FLUTTER_START_COST = 22;
+    const MIN_FLUTTER_START_STAMINA = 20;
+    const FLUTTER_DRAIN_PER_SEC = 285;
+    const STAMINA_REGEN_PER_SEC = 44;
+    const FLUTTER_COOLDOWN_MS = 650;
+    const OVERUSE_COOLDOWN_MS = 1200;
+    const MAX_DOUBLE_JUMPS_BEFORE_COOLDOWN = 2;
+
+    const DOUBLE_CLICK_WINDOW_MS = 320;
+    const SHURIKEN_SPEED_PX_PER_SEC = 540;
+    const SHURIKEN_COOLDOWN_MS = 140;
+
+    type ActiveShuriken = {
+      el: HTMLElement;
+      x: number;
+      bottom: number;
+    };
+
+    const attractRoot = stage.closest('[data-attract-root]');
+    let isPaused = Boolean(attractRoot && !attractRoot.classList.contains('is-active'));
+    let hasStartedOnce = !isPaused;
+
+    let altitude = 0;
+    let vy = 0;
+    let jumpsUsed = 0;
+    let doubleJumpCount = 0;
+    let isHolding = false;
+    let isFluttering = false;
+    let flutterEndsAt = 0;
+    let stamina = 100;
+    let cooldownUntil = 0;
+    let distanceScore = 0;
+    let bonusScore = 0;
+    let hitCooldownUntil = 0;
+
+    let lastLeftClickAt = 0;
+    let lastShurikenAt = 0;
+    let shurikens: ActiveShuriken[] = [];
+    let lastTick = performance.now();
+
+    const clearShurikens = () => {
+      shurikens.forEach((s) => s.el.remove());
+      shurikens = [];
+    };
+
+    // Single right-click throws 1 shuriken with a fast cooldown
+    const throwShuriken = () => {
+      if (isPaused || !shurikenLane) return;
+      const now = performance.now();
+      if (now - lastShurikenAt < SHURIKEN_COOLDOWN_MS) return;
+      lastShurikenAt = now;
+
+      const x = Math.round(stage.clientWidth / 2 + 24);
+      const bottom = Math.round(24 + altitude);
+
+      const el = document.createElement('span');
+      el.className = 'shuriken';
+      el.textContent = '*';
+      el.style.left = `${x}px`;
+      el.style.bottom = `${bottom}px`;
+      shurikenLane.appendChild(el);
+      shurikens.push({ el, x, bottom });
+    };
+
+    const setSvgRunning = (running: boolean) => {
+      svgAnims.forEach((anim) => {
+        if (running) {
+          anim.beginElement?.();
+        } else {
+          anim.endElement?.();
+        }
+      });
+    };
+
+    const resetToGround = () => {
+      altitude = 0;
+      vy = 0;
+      jumpsUsed = 0;
+      isFluttering = false;
+    };
+
+    const resetRunState = () => {
+      altitude = 0;
+      vy = 0;
+      jumpsUsed = 0;
+      doubleJumpCount = 0;
+      isHolding = false;
+      isFluttering = false;
+      flutterEndsAt = 0;
+      stamina = 100;
+      cooldownUntil = 0;
+      distanceScore = 0;
+      bonusScore = 0;
+      hitCooldownUntil = 0;
+      lastLeftClickAt = 0;
+      lastShurikenAt = 0;
+      clearShurikens();
+      jumper.style.transform = 'translate3d(0, 0px, 0)';
+      stage.classList.remove('is-hit');
+    };
+
+    const syncHud = () => {
+      const now = performance.now();
+      const exhausted = stamina < MIN_FLUTTER_START_STAMINA || now < cooldownUntil;
+      stage.setAttribute('data-exhausted', String(exhausted));
+      stage.setAttribute('data-airborne', String(altitude > 0));
+      stage.setAttribute('data-flutters', String(isFluttering));
+
+      if (staminaFill) {
+        staminaFill.style.width = `${Math.max(0, Math.min(100, Math.round(stamina)))}%`;
+      }
+
+      if (scoreEl) {
+        const total = Math.floor(distanceScore) + bonusScore;
+        scoreEl.textContent = String(total).padStart(5, '0');
+      }
+    };
+
+    const tryStartFlutter = (now: number) => {
+      if (
+        altitude > 0 &&
+        jumpsUsed === 1 &&
+        stamina >= MIN_FLUTTER_START_STAMINA &&
+        now >= cooldownUntil
+      ) {
+        jumpsUsed = 2;
+        doubleJumpCount += 1;
+        stamina = Math.max(0, stamina - FLUTTER_START_COST);
+        isFluttering = true;
+        flutterEndsAt = now + FLUTTER_MAX_HOLD_MS;
+
+        const hitOveruseLimit =
+          doubleJumpCount >= MAX_DOUBLE_JUMPS_BEFORE_COOLDOWN ||
+          stamina < MIN_FLUTTER_START_STAMINA;
+        cooldownUntil = now + (hitOveruseLimit ? OVERUSE_COOLDOWN_MS : FLUTTER_COOLDOWN_MS);
+        if (hitOveruseLimit) {
+          doubleJumpCount = 0;
+        }
+
+        vy = Math.max(vy * 0.35 + FLUTTER_LIFT_IMPULSE, FLUTTER_LIFT_IMPULSE);
+        syncHud();
+      }
+    };
+
+    const handleLeftPressStart = () => {
+      if (isPaused) return;
+      const now = performance.now();
+      const isDoubleLeftClick = now - lastLeftClickAt <= DOUBLE_CLICK_WINDOW_MS;
+      lastLeftClickAt = now;
+      isHolding = true;
+
+      if (isDoubleLeftClick) {
+        tryStartFlutter(now);
+        return;
+      }
+
+      if (altitude <= 0 && vy <= 0) {
+        altitude = 0;
+        jumpsUsed = 1;
+        vy = INITIAL_JUMP_VEL;
+        isFluttering = false;
+        syncHud();
+      }
+    };
+
+    const handleSpacePressStart = () => {
+      if (isPaused) return;
+      const now = performance.now();
+      isHolding = true;
+
+      if (altitude <= 0 && vy <= 0) {
+        altitude = 0;
+        jumpsUsed = 1;
+        vy = INITIAL_JUMP_VEL;
+        isFluttering = false;
+        syncHud();
+      } else {
+        tryStartFlutter(now);
+      }
+    };
+
+    const handlePressEnd = () => {
+      isHolding = false;
+      isFluttering = false;
+      syncHud();
+    };
+
+    attractRoot?.addEventListener('attract:start', () => {
+      isPaused = false;
+      stage.classList.remove('is-paused');
+      setSvgRunning(true);
+
+      if (!hasStartedOnce) {
+        hasStartedOnce = true;
+        resetRunState();
+        syncHud();
+      }
+      lastTick = performance.now();
+    });
+
+    attractRoot?.addEventListener('attract:restart', () => {
+      hasStartedOnce = true;
+      isPaused = false;
+      stage.classList.remove('is-paused');
+      resetRunState();
+      setSvgRunning(true);
+      syncHud();
+      lastTick = performance.now();
+    });
+
+    attractRoot?.addEventListener('attract:pause', () => {
+      isPaused = true;
+      isHolding = false;
+      isFluttering = false;
+      stage.classList.add('is-paused');
+      setSvgRunning(false);
+      syncHud();
+    });
+
+    const loop = (now: number) => {
+      if (isPaused) {
+        lastTick = now;
+        window.requestAnimationFrame(loop);
+        return;
+      }
+
+      const dt = Math.min(0.05, (now - lastTick) / 1000);
+      lastTick = now;
+
+      const canSustainFlutter =
+        jumpsUsed >= 2 &&
+        isFluttering &&
+        isHolding &&
+        altitude > 0 &&
+        stamina > 0 &&
+        now < flutterEndsAt;
+
+      if (canSustainFlutter) {
+        stamina = Math.max(0, stamina - FLUTTER_DRAIN_PER_SEC * dt);
+
+        if (altitude < FLUTTER_CUTOFF_ALTITUDE) {
+          vy += FLUTTER_SUSTAIN_ACCEL * dt;
+          if (vy > 215) vy = 215;
+        } else {
+          isFluttering = false;
+          if (vy > 0) vy = 0;
+        }
+
+        if (stamina <= 0) {
+          isFluttering = false;
+          cooldownUntil = Math.max(cooldownUntil, now + OVERUSE_COOLDOWN_MS);
+        }
+      } else {
+        if (isFluttering) {
+          isFluttering = false;
+        }
+        stamina = Math.min(100, stamina + STAMINA_REGEN_PER_SEC * dt);
+        if (stamina >= 100) {
+          doubleJumpCount = 0;
+        }
+      }
+
+      if (altitude > 0 || vy > 0) {
+        const flutterHanging =
+          jumpsUsed >= 2 &&
+          isFluttering &&
+          isHolding &&
+          now < flutterEndsAt &&
+          stamina > 0 &&
+          vy <= 0;
+        const baseGravity = jumpsUsed >= 2 ? GRAVITY_DOWN : GRAVITY_DOWN * 1.15;
+        const accel = flutterHanging ? GRAVITY_FLUTTER_HANG : baseGravity;
+
+        vy -= accel * dt;
+        altitude += vy * dt;
+
+        if (altitude >= MAX_ALTITUDE) {
+          altitude = MAX_ALTITUDE;
+          if (vy > 0) vy = 0;
+          isFluttering = false;
+        }
+
+        if (altitude <= 0) {
+          resetToGround();
+        }
+      } else if (altitude <= 0 && (jumpsUsed !== 0 || vy !== 0)) {
+        resetToGround();
+      }
+
+      jumper.style.transform = `translate3d(0, ${(-altitude).toFixed(1)}px, 0)`;
+      distanceScore += dt * 12;
+
+      const stageWidth = stage.clientWidth;
+      const remainingShurikens: ActiveShuriken[] = [];
+      for (const s of shurikens) {
+        s.x += SHURIKEN_SPEED_PX_PER_SEC * dt;
+        if (s.x > stageWidth + 16) {
+          s.el.remove();
+          continue;
+        }
+        s.el.style.left = `${s.x.toFixed(1)}px`;
+
+        const sRect = s.el.getBoundingClientRect();
+        let hitObs = false;
+        for (const obs of obstacles) {
+          const obsRect = obs.getBoundingClientRect();
+          const overlaps =
+            sRect.right > obsRect.left &&
+            sRect.left < obsRect.right &&
+            sRect.bottom > obsRect.top &&
+            sRect.top < obsRect.bottom;
+          if (overlaps) {
+            bonusScore += 5;
+            s.el.remove();
+            hitObs = true;
+            break;
+          }
+        }
+        if (!hitObs) {
+          remainingShurikens.push(s);
+        }
+      }
+      shurikens = remainingShurikens;
+
+      const ninjaRect = jumper.getBoundingClientRect();
+      for (const obs of obstacles) {
+        const obsRect = obs.getBoundingClientRect();
+        const overlapsX =
+          obsRect.right > ninjaRect.left + 8 && obsRect.left < ninjaRect.right - 8;
+        const overlapsY =
+          obsRect.top < ninjaRect.bottom - 4 && obsRect.bottom > ninjaRect.top + 8;
+
+        if (overlapsX && overlapsY && now > hitCooldownUntil) {
+          hitCooldownUntil = now + 700;
+          stamina = Math.max(0, stamina - 25);
+          distanceScore = Math.max(0, distanceScore - 15);
+          isFluttering = false;
+          stage.classList.add('is-hit');
+          window.setTimeout(() => stage.classList.remove('is-hit'), 220);
+        }
+      }
+
+      syncHud();
+      window.requestAnimationFrame(loop);
+    };
+
+    stage.addEventListener('contextmenu', (e: Event) => {
+      e.preventDefault();
+      throwShuriken();
+    });
+
+    stage.addEventListener('pointerdown', (e: Event) => {
+      const ptr = e as PointerEvent;
+      if (ptr.button !== 0) return;
+      handleLeftPressStart();
+    });
+
+    stage.addEventListener('keydown', (e: Event) => {
+      const kb = e as KeyboardEvent;
+      if (kb.code === 'Space' || kb.code === 'Enter') {
+        kb.preventDefault();
+        if (kb.repeat) return;
+        handleSpacePressStart();
+      }
+    });
+
+    stage.addEventListener('keyup', (e: Event) => {
+      const kb = e as KeyboardEvent;
+      if (kb.code === 'Space' || kb.code === 'Enter') {
+        handlePressEnd();
+      }
+    });
+
+    window.addEventListener('pointerup', handlePressEnd);
+    window.addEventListener('pointercancel', handlePressEnd);
+    stage.addEventListener('blur', handlePressEnd);
+
+    if (isPaused) {
+      stage.classList.add('is-paused');
+      setSvgRunning(false);
+    }
+
+    syncHud();
+    window.requestAnimationFrame(loop);
+  });
+</script>
