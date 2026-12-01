@@ -1,10 +1,6 @@
 ---
 // apps/web/src/layouts/BaseLayout.astro
 import '../styles/global.css';
-import Ninja8Bit from '../components/ninjas/Ninja8Bit.astro';
-import Ninja16Bit from '../components/ninjas/Ninja16Bit.astro';
-import Ninja32Bit from '../components/ninjas/Ninja32Bit.astro';
-import NinjaVoxel from '../components/ninjas/NinjaVoxel.astro';
 
 interface Props {
   title: string;
@@ -20,21 +16,33 @@ const {
 
 const currentPath = Astro.url.pathname;
 
-// Add future routes here as you build them
 const navItems = [
   { href: '/', label: '/home' },
-  { href: 'mailto:dennis@theminininja.dev', label: '/contact' },
+  { href: '/resume', label: '/resume' },
+  { href: '/contact', label: '/contact' },
 ];
 ---
 <!-- 4d.69.6e.69.20.4e.69.6e.6a.61 -->
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="x-ninja-hex" content="4d.69.6e.69.20.4e.69.6e.6a.61" />
     <title>{title}</title>
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('ninja-theme');
+          const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,7 +55,25 @@ const navItems = [
     <div class="site-shell">
       <header class="hud-bar">
         <a href="/" class="brand-link" title="4d.69.6e.69.20.4e.69.6e.6a.61">
-          <Ninja8Bit size={30} />
+          <svg width="28" height="24" viewBox="0 0 64 52" fill="none" aria-hidden="true">
+            <path
+              d="M16 4C11 4 10 7 10 12V20C10 23 7 25 4 26C7 27 10 29 10 32V40C10 45 11 48 16 48"
+              stroke="var(--retro-cyan)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M48 4C53 4 54 7 54 12V20C54 23 57 25 60 26C57 27 54 29 54 32V40C54 45 53 48 48 48"
+              stroke="var(--retro-cyan)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <circle cx="32" cy="27" r="13" fill="#2d3142" stroke="var(--retro-purple)" stroke-width="2" />
+            <path d="M40 15L47 11L45 18L49 20L41 21Z" fill="#2d3142" />
+            <rect x="20" y="23" width="24" height="7" rx="2" fill="#f8fafc" />
+            <rect x="24" y="25" width="4" height="3" fill="#0b0c12" />
+            <rect x="36" y="25" width="4" height="3" fill="#0b0c12" />
+          </svg>
           <span>theminininja.dev</span>
         </a>
 
@@ -65,8 +91,19 @@ const navItems = [
         </nav>
 
         <div class="hud-status">
-          <span class="status-dot"></span>
-          <span>REMOTE // READY</span>
+          <span class="status-indicator">
+            <span class="status-dot"></span>
+            <span>REMOTE // READY</span>
+          </span>
+
+          <div class="theme-pill" role="group" aria-label="Color theme">
+            <button type="button" class="theme-pill-btn" data-theme-value="light" aria-pressed="false">
+              LIGHT
+            </button>
+            <button type="button" class="theme-pill-btn" data-theme-value="dark" aria-pressed="true">
+              DARK
+            </button>
+          </div>
         </div>
       </header>
 
@@ -82,9 +119,37 @@ const navItems = [
           [미니 닌자 (mi-ni nin-ja)] // dennis
         </span>
         <div class="footer-links">
-          <a href="mailto:dennis@theminininja.dev">dennis@theminininja.dev</a>
+          <a href="/resume">Javadoc Resume</a>
+          <a href="/contact">/contact</a>
         </div>
       </footer>
     </div>
+
+    <script>
+      const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-value]'));
+
+      const syncButtons = (theme: 'light' | 'dark') => {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem('ninja-theme', theme);
+        } catch {
+          // Ignore storage errors
+        }
+        buttons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.themeValue === theme));
+        });
+      };
+
+      const initialTheme =
+        document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      syncButtons(initialTheme);
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.themeValue === 'light' ? 'light' : 'dark';
+          syncButtons(next);
+        });
+      });
+    </script>
   </body>
 </html>
