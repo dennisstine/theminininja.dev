@@ -1,5 +1,28 @@
 import type { BugKind, HealKind, LootKind } from './types';
 
+export const STARTING_LIVES: number = 1;
+
+export const JUMP_VELOCITY: number = 270;
+export const JUMP_GRAVITY: number = 943;
+export const MAX_JUMP_ALTITUDE: number = 58;
+export const BOUNCE_VELOCITY: number = 245;
+
+export const MAX_SHURIKEN_CHARGES: number = 5;
+export const SHURIKEN_COOLDOWN_MS: number = 120;
+export const SHURIKEN_REGEN_SEC: number = 0.4;
+
+export const MAX_RESET_CHARGES: number = 2;
+
+export const SHIELD_DURATION_MS: number = 10000;
+export const SHIELD_ZAP_TRIM_MS: number = 650;
+
+export const MILESTONE_STEP_SEC: number = 10;
+export const MILESTONE_HP_BONUS: number = 10;
+export const BOUNCE_HP_BONUS: number = 5;
+export const MUSHROOM_HP_HEAL: number = 25;
+
+export const HIT_GHOST_MS: number = 1100;
+
 export const PHYSICS = {
   GRAVITY_DOWN: 820,
   GRAVITY_FLUTTER_HANG: 140,
