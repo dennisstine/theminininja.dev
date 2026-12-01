@@ -1,39 +1,38 @@
 ---
 // apps/web/src/pages/index.astro
-import AttractOverlay from '../components/AttractOverlay.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import NinjaRunner from '../components/NinjaRunner.astro';
+import AttractOverlay from "../components/AttractOverlay.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import NinjaRunner from "../components/NinjaRunner.astro";
 
 // Add future cartridges/pages here as your site expands
 const cartridges = [
   {
-    slot: '01',
-    path: 'mailto:',
-    title: 'Direct Comms',
-    desc: 'Reach Dennis at dennis@theminininja.dev.',
-    status: 'ONLINE',
-    accent: 'var(--retro-cyan)',
-    href: 'mailto:dennis@theminininja.dev',
+    slot: "01",
+    path: "mailto:",
+    title: "Direct Comms",
+    desc: "Reach Dennis at dennis@theminininja.dev.",
+    status: "ONLINE",
+    accent: "var(--retro-cyan)",
+    href: "mailto:dennis@theminininja.dev",
   },
 ];
 
 // Placeholder stats — ready to refine whenever you want
 const stats = [
-  { label: 'CLASS', value: 'Dev -> DevOps', highlight: '' },
-  { label: 'EXPERIENCE', value: '15+ Years', highlight: '' },
-  { label: 'CORE STACK', value: 'Java / Spring', highlight: '' },
-  { label: 'CLOUD / K8S', value: 'AWS / EKS', highlight: '' },
-  { label: 'OPS', value: '24/7/365', highlight: '' },
-  { label: 'WORK MODE', value: '100% Remote', highlight: 'lime' },
+  { label: "CLASS", value: "Dev -> DevOps", highlight: "" },
+  { label: "EXPERIENCE", value: "15+ Years", highlight: "" },
+  { label: "CORE STACK", value: "Java / Spring", highlight: "" },
+  { label: "CLOUD / K8S", value: "AWS / EKS", highlight: "" },
+  { label: "OPS", value: "24/7/365", highlight: "" },
+  { label: "WORK MODE", value: "100% Remote", highlight: "lime" },
 ];
 ---
 
 <BaseLayout title="theminininja.dev // 8-Bit Hub" enableScanlines={true}>
   <div class="stage-slot">
     <AttractOverlay
-      tokenText="1 OF 1 TOKENS INSERTED"
-      prompt="CLICK TO TAKE CONTROL"
-      controls="[SPACE] OR LEFT CLICK TO JUMP • 2X + HOLD: FLUTTER"
+      prompt="PRESS SPACE OR CLICK TO PLAY"
+      controls="SPACE: JUMP / 2X + HOLD: FLUTTER • LEFT CLICK: THROW SHURIKEN"
     >
       <NinjaRunner scene="rooftop" />
     </AttractOverlay>
@@ -45,27 +44,28 @@ const stats = [
       <p class="panel-label">> INSERT COIN // SELECT ROUTE</p>
       <h1 class="pixel-title glitch-text">MINI NINJA</h1>
       <p class="hero-copy">
-        Seasoned developer-turned-DevOps engineer building modern, secure systems and automating delivery pipelines.
+        Seasoned developer-turned-DevOps engineer building modern, secure
+        systems and automating delivery pipelines.
       </p>
 
       <div class="cartridge-grid">
-        {
-          cartridges.map((item) => (
-            <a href={item.href} class="cartridge">
-              <div class="cartridge-meta">
-                <span class="cartridge-slot">[{item.slot}] {item.path}</span>
-                <span
-                  class="cartridge-badge"
-                  style={`color: ${item.accent}; border-color: ${item.accent};`}
-                >
-                  {item.status}
-                </span>
-              </div>
-              <div class="cartridge-name">{item.title}</div>
-              <p class="cartridge-desc">{item.desc}</p>
-            </a>
-          ))
-        }
+        {cartridges.map((item) => (
+          <a href={item.href} class="cartridge">
+            <div class="cartridge-meta">
+              <span class="cartridge-slot">
+                [{item.slot}] {item.path}
+              </span>
+              <span
+                class="cartridge-badge"
+                style={`color: ${item.accent}; border-color: ${item.accent};`}
+              >
+                {item.status}
+              </span>
+            </div>
+            <div class="cartridge-name">{item.title}</div>
+            <p class="cartridge-desc">{item.desc}</p>
+          </a>
+        ))}
       </div>
     </section>
 
@@ -73,26 +73,34 @@ const stats = [
     <aside class="retro-panel retro-panel--purple char-panel">
       <p class="panel-label">> CHARACTER SHEET</p>
       <dl class="char-stats">
-        {
-          stats.map((stat) => (
-            <div class="char-row">
-              <dt>{stat.label}</dt>
-              <dd class={stat.highlight === 'lime' ? 'is-lime' : ''}>{stat.value}</dd>
-            </div>
-          ))
-        }
+        {stats.map((stat) => (
+          <div class="char-row">
+            <dt>{stat.label}</dt>
+            <dd class={stat.highlight === "lime" ? "is-lime" : ""}>
+              {stat.value}
+            </dd>
+          </div>
+        ))}
       </dl>
     </aside>
 
     <!-- Bottom: Interactive Mini-Shell -->
     <section id="terminal" class="retro-panel shell-panel">
-      <p class="panel-label">>_ SHELL // TRY: help, whoami, ko, hex, contact, clear</p>
+      <p class="panel-label">
+        >_ SHELL // TRY: help, whoami, ko, hex, contact, clear
+      </p>
       <div id="shell-log" class="shell-log" aria-live="polite">
-        <div>Booting <strong>theminininja.dev</strong>... OK.</div>
-        <div>Type <span class="is-yellow">help</span> to see available commands.</div>
+        <div>
+          Booting <strong>theminininja.dev</strong>... OK.
+        </div>
+        <div>
+          Type <span class="is-yellow">help</span> to see available commands.
+        </div>
       </div>
       <form id="shell-form" class="shell-form" autocomplete="off">
-        <label for="shell-input" class="shell-prompt">$</label>
+        <label for="shell-input" class="shell-prompt">
+          $
+        </label>
         <input
           id="shell-input"
           name="command"
@@ -142,7 +150,9 @@ const stats = [
     background: var(--bg-panel-alt);
     border: 1px solid var(--border-dim);
     color: var(--text-main);
-    transition: transform 0.12s ease, border-color 0.12s ease;
+    transition:
+      transform 0.12s ease,
+      border-color 0.12s ease;
   }
 
   .cartridge:hover {
@@ -274,28 +284,31 @@ const stats = [
 </style>
 
 <script>
-  const form = document.getElementById('shell-form') as HTMLFormElement | null;
-  const input = document.getElementById('shell-input') as HTMLInputElement | null;
-  const log = document.getElementById('shell-log');
+  const form = document.getElementById("shell-form") as HTMLFormElement | null;
+  const input = document.getElementById(
+    "shell-input",
+  ) as HTMLInputElement | null;
+  const log = document.getElementById("shell-log");
 
   const replies: Record<string, string> = {
-    help: 'Commands: help, whoami, ko, hex, contact, clear',
-    whoami: 'dennis // dev-turned-devops engineer (15+ yrs java/spring, aws, eks, 24/7/365).',
+    help: "Commands: help, whoami, ko, hex, contact, clear",
+    whoami:
+      "dennis // dev-turned-devops engineer (15+ yrs java/spring, aws, eks, 24/7/365).",
     ko: '미니 닌자 (mi-ni nin-ja) — "Mini Ninja" in Hangul.',
     hex: '4d.69.6e.69.20.4e.69.6e.6a.61 => "Mini Ninja" (미니 닌자).',
-    contact: 'dennis@theminininja.dev',
+    contact: "dennis@theminininja.dev",
   };
 
   function writeLine(text: string, isInput = false) {
     if (!log) return;
-    const div = document.createElement('div');
+    const div = document.createElement("div");
     div.textContent = isInput ? `$ ${text}` : text;
-    if (isInput) div.style.color = 'var(--retro-lime)';
+    if (isInput) div.style.color = "var(--retro-lime)";
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
   }
 
-  form?.addEventListener('submit', (event) => {
+  form?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!input) return;
     const raw = input.value.trim();
@@ -303,17 +316,19 @@ const stats = [
 
     const cmd = raw.toLowerCase();
     writeLine(raw, true);
-    input.value = '';
+    input.value = "";
 
-    if (cmd === 'clear') {
-      if (log) log.innerHTML = '';
+    if (cmd === "clear") {
+      if (log) log.innerHTML = "";
       return;
     }
 
     if (replies[cmd]) {
       writeLine(replies[cmd]);
     } else {
-      writeLine(`Unknown command: "${raw}". Type "help" for available commands.`);
+      writeLine(
+        `Unknown command: "${raw}". Type "help" for available commands.`,
+      );
     }
   });
 </script>
