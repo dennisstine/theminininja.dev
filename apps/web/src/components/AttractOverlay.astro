@@ -1,0 +1,977 @@
+---
+// apps/web/src/components/AttractOverlay.astro
+import { getBugSvg, getHealSvg, getLootSvg } from '../lib/ninja-runner/sprites';
+
+interface Props {
+  prompt?: string;
+  controls?: string;
+  demoTimeoutSec?: number;
+}
+
+const {
+  prompt = 'PRESS SPACE OR CLICK TO PLAY',
+  controls = 'SPACE: JUMP • LEFT CLICK: THROW SHURIKEN • RIGHT CLICK: MASTER RESET',
+  demoTimeoutSec = import.meta.env.DEV ? 10 : 30,
+} = Astro.props;
+---
+
+<div
+  class="attract-wrap"
+  data-attract-root
+  data-overlay-mode="attract"
+  data-demo-timeout={String(demoTimeoutSec)}
+>
+  <div class="attract-stage" data-attract-stage>
+    <slot />
+  </div>
+
+  <div class="attract-overlay" data-attract-overlay role="dialog" aria-label="Game overlay">
+    <div class="overlay-card boot-card" data-boot-card>
+      <span class="boot-label">POWERING ON CABINET...</span>
+      <span class="boot-sub">CRT SIGNAL // VHS TRACKING LOCK</span>
+    </div>
+
+    <button type="button" class="overlay-card attract-card" data-start-btn>
+      <span class="attract-prompt">{prompt}</span>
+      <span class="attract-controls">{controls}</span>
+    </button>
+
+    <div class="overlay-card pause-card" data-pause-card>
+      <div class="pause-header">
+        <span class="pause-title">PAUSED</span>
+        <span class="pause-meta" data-pause-meta>TIME 0.0s • HP 100</span>
+        <div class="pause-actions">
+          <span class="pause-countdown" data-pause-countdown>{String(demoTimeoutSec).padStart(2, '0')}</span>
+          <button type="button" class="mini-btn btn-resume" data-resume-btn>RESUME</button>
+          <button type="button" class="mini-btn btn-restart" data-restart-btn>RESTART</button>
+        </div>
+      </div>
+
+      <div class="pause-controls-hint">
+        SPACE: JUMP • L-CLICK: SHURIKEN • R-CLICK / 3s R-HOLD: MASTER RESET • ESC / II: PAUSE
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-col">
+          <span class="guide-heading">BUGS (RED AURA)</span>
+          <div class="guide-items">
+            <span class="guide-chip chip-bug" title="NullPointerException: -20 HP">
+              <Fragment set:html={getBugSvg('npe')} />
+              <span>NPE (-20)</span>
+            </span>
+            <span class="guide-chip chip-bug" title="StackOverflowError">
+              <Fragment set:html={getBugSvg('stackoverflow')} />
+              <span>StackOverflow</span>
+            </span>
+            <span class="guide-chip chip-bug" title="OutOfMemoryError: SLOW">
+              <Fragment set:html={getBugSvg('oom')} />
+              <span>OOM (SLOW)</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="guide-col">
+          <span class="guide-heading">LOOT & HEALS (+10s / +5 BOUNCE)</span>
+          <div class="guide-items">
+            <span class="guide-chip chip-loot" title="Floppy / VHS / Walkman">
+              <Fragment set:html={getLootSvg('floppy')} />
+              <Fragment set:html={getLootSvg('vhs')} />
+              <Fragment set:html={getLootSvg('walkman')} />
+              <span>100/200/500</span>
+            </span>
+            <span class="guide-chip chip-heal" title="Heal & Shuriken refills">
+              <Fragment set:html={getHealSvg('mushroom')} />
+              <Fragment set:html={getHealSvg('soda')} />
+              <Fragment set:html={getHealSvg('pizza')} />
+              <span>+25/+1SHU/FULL</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="guide-col">
+          <span class="guide-heading">SHIELD & EMP</span>
+          <div class="guide-items">
+            <span class="guide-chip chip-gear" title="10s Shield + 360° EMP">
+              <span>10s SHD / 360°</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay-card gameover-card" data-gameover-card>
+      <div class="go-top">
+        <div class="go-title-group">
+          <span class="go-title">RUN COMPLETE // GAME OVER</span>
+        </div>
+        <div class="go-actions">
+          <span class="go-countdown" data-go-countdown>{String(demoTimeoutSec).padStart(2, '0')}</span>
+          <button type="button" class="mini-btn btn-copy" data-copy-score>COPY</button>
+          <button type="button" class="mini-btn btn-restart" data-retry-btn>RETRY</button>
+        </div>
+      </div>
+
+      <div class="go-body">
+        <div class="go-rows" data-go-rows data-breakdown></div>
+        <div class="go-grand-score">
+          <span>FINAL SCORE</span>
+          <strong data-final-score>0</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .attract-wrap {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--retro-purple, #a855f7);
+    background: var(--bg-panel, #111320);
+  }
+
+  .attract-wrap.is-active {
+    border-color: var(--retro-cyan, #00f5d4);
+  }
+
+  .attract-stage {
+    filter: brightness(0.72) saturate(0.92);
+    transition: filter 0.18s ease;
+    pointer-events: none;
+  }
+
+  .attract-wrap.is-active .attract-stage {
+    filter: none;
+    pointer-events: auto;
+  }
+
+  .attract-wrap[data-overlay-mode='off'] .attract-overlay,
+  .attract-wrap[data-overlay-mode='loading'] .attract-overlay {
+    background: rgba(5, 6, 11, 0.85);
+  }
+
+  .attract-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem 0.5rem;
+    background: rgba(9, 10, 16, 0.42);
+    transition: opacity 0.16s ease;
+  }
+
+  .attract-wrap.is-active .attract-overlay {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .overlay-card {
+    display: none;
+    background: rgba(9, 10, 16, 0.95);
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    box-shadow: 2px 2px 0 var(--retro-purple, #a855f7);
+    color: var(--text-main, #e5e7eb);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .attract-wrap[data-overlay-mode='loading'] .boot-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.4rem 0.8rem;
+    border-color: var(--retro-purple, #a855f7);
+  }
+
+  .boot-label {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.64rem;
+    color: var(--retro-cyan, #00f5d4);
+    letter-spacing: 0.06em;
+  }
+
+  .boot-sub {
+    font-size: 0.54rem;
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .attract-wrap[data-overlay-mode='attract'] .attract-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.42rem 0.8rem;
+    cursor: pointer;
+  }
+
+  .attract-wrap[data-overlay-mode='paused'] .pause-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    width: min(100%, 720px);
+    padding: 0.34rem 0.56rem;
+    cursor: pointer;
+  }
+
+  .attract-wrap[data-overlay-mode='gameover'] .gameover-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.36rem;
+    width: min(100%, 680px);
+    padding: 0.44rem 0.68rem;
+    border: 2px solid var(--retro-yellow, #fde047);
+    box-shadow: 0 0 18px rgba(253, 224, 71, 0.22), 3px 3px 0 var(--retro-purple, #a855f7);
+    background: linear-gradient(180deg, rgba(17, 20, 36, 0.97) 0%, rgba(9, 10, 16, 0.97) 100%);
+  }
+
+  .attract-prompt {
+    font-family: var(--font-pixel, monospace);
+    font-size: clamp(0.64rem, 1.6vw, 0.82rem);
+    color: var(--retro-yellow, #fde047);
+    text-shadow: 2px 2px 0 var(--retro-purple, #a855f7);
+  }
+
+  .attract-controls {
+    font-size: 0.58rem;
+    color: var(--retro-lime, #4ade80);
+    text-align: center;
+  }
+
+  .pause-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.6rem;
+  }
+
+  .pause-controls-hint {
+    font-size: 0.52rem;
+    color: var(--retro-lime, #4ade80);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .go-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.56rem;
+  }
+
+  .go-title-group {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .go-trophy {
+    display: none;
+  }
+
+  .go-title {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    color: #f87171;
+    font-size: 0.62rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-shadow: 1px 1px 0 #7f1d1d;
+  }
+
+  .pause-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .go-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .pause-title {
+    font-family: var(--font-pixel, monospace);
+    color: var(--retro-yellow);
+    font-size: 0.62rem;
+  }
+
+  .pause-meta {
+    color: var(--retro-cyan);
+  }
+
+  .pause-countdown,
+  .go-countdown {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.52rem;
+    color: var(--retro-lime);
+    padding: 0.12rem 0.34rem;
+    border: 1px solid var(--border-dim);
+    background: #141829;
+  }
+
+  .go-body {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.55rem;
+  }
+
+  .go-grand-score {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.24rem;
+    padding: 0.24rem 0.55rem;
+    background: rgba(253, 224, 71, 0.12);
+    border: 1px solid var(--retro-yellow, #fde047);
+    color: #e2e8f0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.5rem;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .go-grand-score strong {
+    font-family: var(--font-mono, monospace);
+    font-weight: 700;
+    font-size: 0.78rem;
+    line-height: 1.1;
+    color: var(--retro-yellow, #fde047);
+    text-shadow: 0 0 8px rgba(253, 224, 71, 0.45);
+  }
+
+  .mini-btn {
+    border: 1px solid var(--retro-cyan);
+    background: #141829;
+    color: var(--text-main);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.54rem;
+    padding: 0.12rem 0.4rem;
+    cursor: pointer;
+    line-height: 1.1;
+  }
+
+  .mini-btn:hover {
+    background: var(--retro-cyan);
+    color: #090a10;
+  }
+
+  .btn-copy {
+    border-color: var(--retro-yellow, #fde047);
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .btn-copy:hover,
+  .btn-copy.is-copied {
+    background: var(--retro-lime, #4ade80);
+    border-color: var(--retro-lime, #4ade80);
+    color: #090a10;
+  }
+
+  .btn-restart {
+    border-color: var(--retro-purple);
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 0.9fr;
+    gap: 0.36rem;
+    font-size: 0.52rem;
+  }
+
+  .guide-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    padding: 0.18rem 0.24rem;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    min-width: 0;
+  }
+
+  .guide-heading {
+    color: var(--retro-lime);
+    letter-spacing: 0.05em;
+    font-size: 0.5rem;
+  }
+
+  .guide-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  .guide-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.18rem;
+    padding: 0.07rem 0.24rem;
+    background: #141829;
+    border: 1px solid var(--border-dim);
+    white-space: nowrap;
+  }
+
+  .chip-bug { border-color: rgba(239, 68, 68, 0.55); }
+  .chip-loot { border-color: rgba(56, 189, 248, 0.55); }
+  .chip-heal { border-color: rgba(74, 222, 128, 0.55); }
+  .chip-gear { border-color: rgba(253, 224, 71, 0.6); }
+
+  .go-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .go-rows :global(.go-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.28rem 0.34rem;
+    font-size: 0.5rem;
+    color: #cbd5e1;
+  }
+
+  .go-rows :global(.score-pill),
+  .go-rows :global(.loot-stat) {
+    min-height: 20px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.05rem 0.3rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .go-rows :global(.score-pill) {
+    background: #141829;
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    color: #f8fafc;
+    font-size: 0.5rem;
+  }
+
+  .go-rows :global(.score-pill strong) {
+    color: var(--retro-cyan);
+  }
+
+  .go-rows :global(.score-pill.is-bugs) {
+    border-color: rgba(248, 113, 113, 0.75);
+  }
+
+  .go-rows :global(.score-pill.is-bugs strong) {
+    color: #f87171;
+  }
+
+  .go-rows :global(.score-pill.is-time) {
+    border-color: rgba(74, 222, 128, 0.7);
+    margin-left: 0;
+  }
+
+  .go-rows :global(.score-pill.is-time strong) {
+    color: var(--retro-lime);
+  }
+
+  .go-rows :global(.loot-stat) {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+  }
+
+  .go-rows :global(.loot-stat svg),
+  .go-rows :global(.score-pill svg) {
+    flex-shrink: 0;
+    width: auto;
+    max-height: 13px;
+  }
+
+  .go-rows :global(.loot-stat.is-earned) {
+    border-color: rgba(253, 224, 71, 0.55);
+    color: #fef08a;
+  }
+
+  .go-rows :global(.loot-stat.is-bug-item.is-earned) {
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+  }
+
+  /* =========================================================
+     DAYLIGHT / LIGHT MODE OVERLAY OVERRIDES (:root[data-theme='light'])
+     ========================================================= */
+  :global(:root[data-theme='light']) .attract-wrap {
+    border-color: #6d28d9;
+    background: #f8fafc;
+  }
+
+  :global(:root[data-theme='light']) .attract-wrap.is-active {
+    border-color: #0e7490;
+  }
+
+  :global(:root[data-theme='light']) .attract-stage {
+    filter: brightness(0.94) saturate(0.88);
+  }
+
+  :global(:root[data-theme='light']) .attract-wrap.is-active .attract-stage {
+    filter: none;
+  }
+
+  :global(:root[data-theme='light']) .attract-overlay {
+    background: rgba(241, 245, 249, 0.42);
+  }
+
+  :global(:root[data-theme='light']) .attract-wrap[data-overlay-mode='off'] .attract-overlay,
+  :global(:root[data-theme='light']) .attract-wrap[data-overlay-mode='loading'] .attract-overlay {
+    background: rgba(241, 245, 249, 0.85);
+  }
+
+  :global(:root[data-theme='light']) .overlay-card {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #0e7490;
+    box-shadow: 2px 2px 0 #6d28d9;
+    color: #0f172a;
+  }
+
+  :global(:root[data-theme='light']) .attract-prompt {
+    color: #b45309;
+    text-shadow: 1px 1px 0 rgba(109, 40, 217, 0.25);
+  }
+
+  :global(:root[data-theme='light']) .attract-controls,
+  :global(:root[data-theme='light']) .pause-controls-hint {
+    color: #15803d;
+    font-weight: 600;
+  }
+
+  :global(:root[data-theme='light']) .pause-title {
+    color: #b45309;
+  }
+
+  :global(:root[data-theme='light']) .pause-meta {
+    color: #0e7490;
+  }
+
+  :global(:root[data-theme='light']) .pause-countdown,
+  :global(:root[data-theme='light']) .go-countdown {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #15803d;
+  }
+
+  :global(:root[data-theme='light']) .mini-btn {
+    background: #f1f5f9;
+    border-color: #0e7490;
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  :global(:root[data-theme='light']) .mini-btn:hover {
+    background: #0e7490;
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme='light']) .btn-copy {
+    border-color: #d97706;
+    color: #92400e;
+  }
+
+  :global(:root[data-theme='light']) .btn-copy:hover,
+  :global(:root[data-theme='light']) .btn-copy.is-copied {
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
+  }
+
+  :global(:root[data-theme='light']) .guide-col {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+
+  :global(:root[data-theme='light']) .guide-heading {
+    color: #15803d;
+    font-weight: 700;
+  }
+
+  :global(:root[data-theme='light']) .guide-chip {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  :global(:root[data-theme='light']) .attract-wrap[data-overlay-mode='gameover'] .gameover-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.98) 100%);
+    border-color: #d97706;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12), 3px 3px 0 #6d28d9;
+  }
+
+  :global(:root[data-theme='light']) .go-title {
+    color: #dc2626;
+    text-shadow: none;
+  }
+
+  :global(:root[data-theme='light']) .go-grand-score {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #451a03;
+  }
+
+  :global(:root[data-theme='light']) .go-grand-score strong {
+    color: #92400e;
+    text-shadow: none;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.score-pill) {
+    background: #f1f5f9;
+    border-color: #0e7490;
+    color: #0f172a;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.score-pill strong) {
+    color: #0e7490;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.score-pill.is-bugs) {
+    border-color: #dc2626;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.score-pill.is-bugs strong) {
+    color: #dc2626;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.score-pill.is-time) {
+    border-color: #15803d;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.score-pill.is-time strong) {
+    color: #15803d;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.loot-stat) {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #475569;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.loot-stat.is-earned) {
+    background: #fefce8;
+    border-color: #eab308;
+    color: #854d0e;
+    font-weight: 600;
+  }
+
+  :global(:root[data-theme='light']) .go-rows :global(.loot-stat.is-bug-item.is-earned) {
+    background: #fef2f2;
+    border-color: #f87171;
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .guide-grid {
+      grid-template-columns: 1fr;
+      gap: 0.22rem;
+    }
+
+    .go-body {
+      flex-direction: column;
+    }
+
+    .go-rows :global(.score-pill.is-time) {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  import type { RunSummary } from '../lib/ninja-runner/types';
+  import { getBugSvg, getLootSvg } from '../lib/ninja-runner/sprites';
+
+  const PAUSE_GRACE_SEC = 3;
+  const GAMEOVER_GRACE_SEC = 3;
+
+  const safeBugSvg = (kind: string) => {
+    try {
+      return getBugSvg(kind);
+    } catch {
+      return getBugSvg('npe');
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-attract-root]').forEach((root) => {
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-start-btn]');
+    const pauseCard = root.querySelector<HTMLElement>('[data-pause-card]');
+    const gameoverCard = root.querySelector<HTMLElement>('[data-gameover-card]');
+    const resumeBtn = root.querySelector<HTMLButtonElement>('[data-resume-btn]');
+    const restartBtn = root.querySelector<HTMLButtonElement>('[data-restart-btn]');
+    const retryBtn = root.querySelector<HTMLButtonElement>('[data-retry-btn]');
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-score]');
+    const pauseMeta = root.querySelector<HTMLElement>('[data-pause-meta]');
+    const finalScoreEl = root.querySelector<HTMLElement>('[data-final-score]');
+    const pauseCountdownEl = root.querySelector<HTMLElement>('[data-pause-countdown]');
+    const goCountdownEl = root.querySelector<HTMLElement>('[data-go-countdown], [data-countdown]');
+    const rowsEl = root.querySelector<HTMLElement>('[data-go-rows], [data-breakdown]');
+    const stageEl = root.querySelector<HTMLElement>('.attract-stage, .arcade-stage');
+
+    const timeoutSec = Number(root.dataset.demoTimeout || '30');
+    let countdownTimer = 0;
+    let graceTimer = 0;
+    let remainingSec = timeoutSec;
+    let lastSummaryText = '';
+
+    const clearTimers = () => {
+      window.clearInterval(countdownTimer);
+      window.clearTimeout(graceTimer);
+      countdownTimer = 0;
+      graceTimer = 0;
+    };
+
+    const setCountdownDisplay = (target: HTMLElement | null, value: number) => {
+      if (target) target.textContent = String(Math.max(0, value)).padStart(2, '0');
+    };
+
+    const startCountdown = (target: HTMLElement | null) => {
+      clearTimers();
+      remainingSec = timeoutSec;
+      setCountdownDisplay(target, remainingSec);
+      countdownTimer = window.setInterval(() => {
+        remainingSec -= 1;
+        setCountdownDisplay(target, remainingSec);
+        if (remainingSec <= 0) {
+          enterAttractDemo();
+        }
+      }, 1000);
+    };
+
+    const armGraceCountdown = (
+      mode: 'paused' | 'gameover',
+      target: HTMLElement | null,
+      graceSec: number
+    ) => {
+      if (root.dataset.overlayMode !== mode) return;
+      clearTimers();
+      remainingSec = timeoutSec;
+      setCountdownDisplay(target, remainingSec);
+      graceTimer = window.setTimeout(() => {
+        if (root.dataset.overlayMode === mode) {
+          startCountdown(target);
+        }
+      }, graceSec * 1000);
+    };
+
+    const setActive = () => {
+      clearTimers();
+      root.dataset.overlayMode = 'playing';
+      root.classList.add('is-active');
+      root.dispatchEvent(new CustomEvent('attract:start', { bubbles: true }));
+    };
+
+    const restartRun = () => {
+      clearTimers();
+      root.dataset.overlayMode = 'playing';
+      root.classList.add('is-active');
+      root.dispatchEvent(new CustomEvent('attract:restart', { bubbles: true }));
+    };
+
+    const pauseRun = () => {
+      if (root.dataset.overlayMode !== 'playing') return;
+      root.dataset.overlayMode = 'paused';
+      root.classList.remove('is-active');
+      if (pauseMeta && stageEl) {
+        const elapsed = stageEl.dataset.elapsed || '0.0';
+        const lives = stageEl.dataset.lives || '3';
+        pauseMeta.textContent = `TIME ${elapsed}s • LIVES ${lives}/3`;
+      }
+      armGraceCountdown('paused', pauseCountdownEl, PAUSE_GRACE_SEC);
+      root.dispatchEvent(new CustomEvent('attract:pause', { bubbles: true }));
+    };
+
+    const enterAttractDemo = () => {
+      clearTimers();
+      root.dataset.overlayMode = 'attract';
+      root.classList.remove('is-active');
+      root.dispatchEvent(new CustomEvent('attract:demo', { bubbles: true }));
+    };
+
+    startBtn?.addEventListener('click', setActive);
+
+    pauseCard?.addEventListener('pointermove', () => {
+      if (root.dataset.overlayMode === 'paused') {
+        armGraceCountdown('paused', pauseCountdownEl, PAUSE_GRACE_SEC);
+      }
+    });
+
+    gameoverCard?.addEventListener('pointermove', () => {
+      if (root.dataset.overlayMode === 'gameover') {
+        armGraceCountdown('gameover', goCountdownEl, GAMEOVER_GRACE_SEC);
+      }
+    });
+
+    pauseCard?.addEventListener('click', (e) => {
+      if (root.dataset.overlayMode !== 'paused') return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-restart-btn]')) return;
+      setActive();
+    });
+
+    resumeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setActive();
+    });
+
+    restartBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      restartRun();
+    });
+
+    retryBtn?.addEventListener('click', restartRun);
+
+    copyBtn?.addEventListener('click', async () => {
+      if (root.dataset.overlayMode === 'gameover') {
+        armGraceCountdown('gameover', goCountdownEl, GAMEOVER_GRACE_SEC);
+      }
+      if (!lastSummaryText) return;
+      try {
+        await navigator.clipboard.writeText(lastSummaryText);
+        copyBtn.classList.add('is-copied');
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = 'COPIED';
+        window.setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          copyBtn.textContent = prev || 'COPY';
+        }, 1200);
+      } catch {
+        // Ignore clipboard permission errors
+      }
+    });
+
+    root.addEventListener('runner:request-pause', pauseRun);
+    root.addEventListener('runner:request-resume', setActive);
+
+    root.addEventListener('runner:gameover', (e: Event) => {
+      const detail = (e as CustomEvent<RunSummary>).detail;
+      root.dataset.overlayMode = 'gameover';
+      root.classList.remove('is-active');
+
+      const d = (detail || {}) as unknown as Record<string, unknown>;
+      const lootCounts = (d.lootCounts || {}) as Record<string, number>;
+      const bugCounts = (d.bugCounts || {}) as Record<string, number>;
+
+      const floppyCount = Number(lootCounts.floppy ?? d.floppyCount ?? 0);
+      const vhsCount = Number(lootCounts.vhs ?? d.vhsCount ?? 0);
+      const walkmanCount = Number(lootCounts.walkman ?? d.walkmanCount ?? 0);
+
+      const floppyPts = floppyCount * 100;
+      const vhsPts = vhsCount * 200;
+      const walkmanPts = walkmanCount * 500;
+      const lootScore = Number(d.itemsScore ?? d.lootScore ?? floppyPts + vhsPts + walkmanPts);
+
+      const npeCount = Number(bugCounts.npe ?? d.npeHits ?? 0);
+      const stackCount = Number(bugCounts.stackoverflow ?? d.stackHits ?? 0);
+      const oomCount = Number(bugCounts.oom ?? d.oomHits ?? 0);
+      const heapCount = Number(bugCounts.heapdump ?? d.heapHits ?? 0);
+      const totalBugs = Number(d.bugsCleared ?? npeCount + stackCount + oomCount + heapCount);
+      const bugScore = Number(d.bugsBonus ?? d.bugScore ?? 0);
+
+      const elapsedSec = Number(d.elapsedSec ?? 0);
+      const timeBonus = Number(d.timeBonus ?? d.timeScore ?? 0);
+
+      const rawScore =
+        d.overallScore !== undefined
+          ? Number(d.overallScore)
+          : detail?.finalScore !== undefined
+            ? Number(detail.finalScore)
+            : lootScore + bugScore + timeBonus;
+      const formattedScore = rawScore.toLocaleString();
+      if (finalScoreEl) finalScoreEl.textContent = formattedScore;
+
+      lastSummaryText = [
+        `FINAL SCORE: ${formattedScore}`,
+        `LOOT: +${lootScore} (FLOPPY ×${floppyCount}, VHS ×${vhsCount}, WALKMAN ×${walkmanCount})`,
+        `BUGS: (${totalBugs}) +${bugScore} (NPE ×${npeCount}, STACK ×${stackCount}, OOM ×${oomCount}, HEAP ×${heapCount})`,
+        `TIME: ${elapsedSec.toFixed(1)}s (+${timeBonus})`,
+      ].join(' | ');
+
+      if (rowsEl) {
+        rowsEl.innerHTML = `
+          <div class="go-row">
+            <span class="score-pill">${getLootSvg('floppy')} LOOT <strong>+${lootScore}</strong></span>
+            <span class="loot-stat ${floppyCount > 0 ? 'is-earned' : ''}">${getLootSvg('floppy')} FLOPPY ×${floppyCount} (${floppyPts})</span>
+            <span class="loot-stat ${vhsCount > 0 ? 'is-earned' : ''}">${getLootSvg('vhs')} VHS ×${vhsCount} (${vhsPts})</span>
+            <span class="loot-stat ${walkmanCount > 0 ? 'is-earned' : ''}">${getLootSvg('walkman')} WALKMAN ×${walkmanCount} (${walkmanPts})</span>
+            <span class="score-pill is-time">${elapsedSec.toFixed(1)}s <strong>+${timeBonus}</strong></span>
+          </div>
+          <div class="go-row">
+            <span class="score-pill is-bugs">${safeBugSvg('npe')} BUGS (${totalBugs}) <strong>+${bugScore}</strong></span>
+            <span class="loot-stat is-bug-item ${npeCount > 0 ? 'is-earned' : ''}">${safeBugSvg('npe')} NPE ×${npeCount}</span>
+            <span class="loot-stat is-bug-item ${stackCount > 0 ? 'is-earned' : ''}">${safeBugSvg('stackoverflow')} STACK ×${stackCount}</span>
+            <span class="loot-stat is-bug-item ${oomCount > 0 ? 'is-earned' : ''}">${safeBugSvg('oom')} OOM ×${oomCount}</span>
+            <span class="loot-stat is-bug-item ${heapCount > 0 ? 'is-earned' : ''}">${safeBugSvg('heapdump')} HEAP ×${heapCount}</span>
+          </div>
+        `;
+      }
+
+      armGraceCountdown('gameover', goCountdownEl, GAMEOVER_GRACE_SEC);
+    });
+
+    window.addEventListener('keydown', (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (inInput || e.repeat) return;
+
+      const mode = root.dataset.overlayMode;
+      if (e.code === 'Escape') {
+        if (mode === 'playing') {
+          e.preventDefault();
+          pauseRun();
+        } else if (mode === 'paused') {
+          e.preventDefault();
+          setActive();
+        }
+      } else if (e.code === 'Space') {
+        if (mode === 'attract' || mode === 'paused') {
+          e.preventDefault();
+          setActive();
+        } else if (mode === 'gameover') {
+          e.preventDefault();
+          restartRun();
+        }
+      } else if (e.code === 'KeyR' && (mode === 'paused' || mode === 'gameover')) {
+        e.preventDefault();
+        restartRun();
+      } else if (mode === 'paused') {
+        armGraceCountdown('paused', pauseCountdownEl, PAUSE_GRACE_SEC);
+      } else if (mode === 'gameover') {
+        armGraceCountdown('gameover', goCountdownEl, GAMEOVER_GRACE_SEC);
+      }
+    });
+
+    document.addEventListener('pointerdown', (e: PointerEvent) => {
+      if (root.dataset.overlayMode === 'playing' && !root.contains(e.target as Node)) {
+        pauseRun();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && root.dataset.overlayMode === 'playing') {
+        pauseRun();
+      }
+    });
+  });
+</script>
