@@ -1,0 +1,33 @@
+# Rust & Cargo build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+rustc-ice-*.txt
+
+# Cloudflare Wrangler & worker-build artifacts
+.wrangler/
+build/
+worker/
+node_modules/
+
+# Local secrets & environment variables
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# IDEs & Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+Thumbs.db

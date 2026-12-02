@@ -1,0 +1,42 @@
+---
+interface Props {
+  size?: number;
+}
+const { size = 48 } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 16 14"
+  shape-rendering="crispEdges"
+  fill="none"
+  aria-label="8-Bit Mini Ninja"
+>
+  <!-- Left Curly Brace { -->
+  <rect x="2" y="1" width="2" height="1" fill="var(--retro-cyan)" />
+  <rect x="1" y="2" width="1" height="4" fill="var(--retro-cyan)" />
+  <rect x="0" y="6" width="1" height="2" fill="var(--retro-cyan)" />
+  <rect x="1" y="8" width="1" height="4" fill="var(--retro-cyan)" />
+  <rect x="2" y="12" width="2" height="1" fill="var(--retro-cyan)" />
+
+  <!-- Right Curly Brace } -->
+  <rect x="12" y="1" width="2" height="1" fill="var(--retro-cyan)" />
+  <rect x="14" y="2" width="1" height="4" fill="var(--retro-cyan)" />
+  <rect x="15" y="6" width="1" height="2" fill="var(--retro-cyan)" />
+  <rect x="14" y="8" width="1" height="4" fill="var(--retro-cyan)" />
+  <rect x="12" y="12" width="2" height="1" fill="var(--retro-cyan)" />
+
+  <!-- Head & Hood -->
+  <rect x="5" y="2" width="6" height="1" fill="#334155" />
+  <rect x="4" y="3" width="8" height="8" fill="#334155" />
+  <rect x="5" y="11" width="6" height="1" fill="#1e293b" />
+
+  <!-- Purple Headband -->
+  <rect x="4" y="4" width="8" height="1" fill="var(--retro-purple)" />
+
+  <!-- Eye Slit & Eyes -->
+  <rect x="5" y="5" width="6" height="2" fill="#f8fafc" />
+  <rect x="6" y="5" width="1" height="2" fill="#090a10" />
+  <rect x="9" y="5" width="1" height="2" fill="#090a10" />
+</svg>
