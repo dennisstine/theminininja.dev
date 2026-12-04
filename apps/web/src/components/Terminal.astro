@@ -1,0 +1,1094 @@
+---
+// apps/web/src/components/Terminal.astro
+const currentPath = Astro.url.pathname;
+const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : currentPath}$`;
+---
+
+<aside
+  id="terminal"
+  class="dock-terminal no-anim"
+  data-terminal-root
+  data-minimized="true"
+  aria-label="Interactive terminal"
+>
+  <div class="dock-header">
+    <div class="dock-title-group">
+      <span class="dock-badge">{">"}_ TERM</span>
+      <span class="dock-meta">
+        [
+        <button
+          type="button"
+          id="hangul-egg"
+          class="egg-toggle"
+          aria-pressed="false"
+        >
+          미니 닌자
+        </button>{" "}
+        OS{" "}
+        <button
+          type="button"
+          id="ninja-os-version"
+          class="egg-toggle"
+          data-anniversary="2019-06-14T00:00:00Z"
+          aria-pressed="false"
+        >
+          v7.5.18-ANNIVERSARY
+        </button>
+        ] // astro + rust.workers
+      </span>
+    </div>
+
+    <div class="dock-controls">
+      <button
+        type="button"
+        id="term-ninja-uptime"
+        class="dock-uptime"
+        data-boot="1988-10-28T00:00:00Z"
+        aria-pressed="false"
+      >
+        uptime: --
+      </button>
+      <span class="dock-history-hint">[↑/↓]</span>
+      <button
+        type="button"
+        class="dock-min-btn"
+        data-terminal-toggle
+        aria-expanded="false"
+        aria-controls="terminal-body"
+        aria-label="Expand terminal"
+        title="Expand terminal"
+      >
+        +
+      </button>
+    </div>
+  </div>
+
+  <div id="terminal-body" class="dock-body" data-terminal-body>
+    <div
+      id="shell-log"
+      class="shell-log"
+      role="log"
+      aria-live="polite"
+      aria-label="Terminal output"
+    >
+      <div class="log-line">
+        <span class="log-prefix">[SYS]</span> Booting{" "}
+        <strong>theminininja.dev</strong>... <span class="is-lime">OK</span>.
+      </div>
+      <div class="log-line" data-initial-banner></div>
+      <div class="log-line">
+        <span class="log-prefix">[TIP]</span> Type{" "}
+        <span class="is-yellow">help</span> for commands, or use{" "}
+        <span class="is-cyan">cd /about</span> and{" "}
+        <span class="is-cyan">cd /contact</span>.
+      </div>
+    </div>
+
+    <form id="shell-form" class="shell-form" autocomplete="off">
+      <label for="shell-input" class="shell-prompt" title={promptDisplay}>
+        {promptDisplay}
+      </label>
+      <input
+        id="shell-input"
+        name="command"
+        type="text"
+        placeholder="enter a command..."
+        spellcheck="false"
+        aria-label="Terminal command input"
+      />
+      <button type="submit" class="shell-run-btn">
+        RUN
+      </button>
+    </form>
+  </div>
+</aside>
+
+<script is:inline>
+  (() => {
+    try {
+      const root = document.querySelector("[data-terminal-root]");
+      const toggle = document.querySelector("[data-terminal-toggle]");
+      if (!root) return;
+      const saved = sessionStorage.getItem("ninja-term-minimized");
+      const isMin = saved === null ? true : saved === "true";
+      root.dataset.minimized = String(isMin);
+      if (toggle) {
+        toggle.setAttribute("aria-expanded", String(!isMin));
+        toggle.setAttribute(
+          "aria-label",
+          isMin ? "Expand terminal" : "Minimize terminal",
+        );
+        toggle.setAttribute(
+          "title",
+          isMin ? "Expand terminal" : "Minimize terminal (_)",
+        );
+        toggle.textContent = isMin ? "+" : "_";
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  })();
+</script>
+
+<style>
+  .dock-terminal {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin-inline: auto;
+    transform: none;
+    width: min(100%, 1040px);
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    z-index: 40;
+    background: var(--bg-void, #0b0c12);
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    border-bottom: none;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.55);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .dock-terminal.no-anim,
+  .dock-terminal.no-anim * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .dock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.36rem 0.7rem;
+    background: var(--bg-panel, #111320);
+    border-bottom: 1px solid var(--border-dim, #272b40);
+    min-width: 0;
+  }
+
+  .dock-terminal[data-minimized="true"] .shell-log {
+    display: none;
+  }
+
+  .dock-terminal[data-minimized="true"] .dock-body {
+    padding: 0.35rem 0.7rem 0.45rem;
+  }
+
+  .dock-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .dock-badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--retro-cyan, #00f5d4);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .dock-meta {
+    font-size: 0.72rem;
+    color: var(--text-muted, #94a3b8);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .egg-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .egg-toggle:hover,
+  .egg-toggle:focus-visible,
+  .egg-toggle[aria-pressed="true"] {
+    color: var(--retro-cyan, #00f5d4);
+    outline: none;
+  }
+
+  .dock-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .dock-uptime {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-size: 0.72rem;
+    color: var(--text-muted, #94a3b8);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .dock-uptime:hover,
+  .dock-uptime:focus-visible {
+    color: var(--retro-cyan, #00f5d4);
+    outline: none;
+  }
+
+  .dock-history-hint {
+    font-size: 0.7rem;
+    color: var(--text-muted, #94a3b8);
+    white-space: nowrap;
+  }
+
+  .dock-min-btn {
+    width: 1.55rem;
+    height: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-panel-alt, #171a2b);
+    color: var(--retro-yellow, #fde047);
+    border: 1px solid var(--border-dim, #272b40);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .dock-min-btn:hover,
+  .dock-min-btn:focus-visible {
+    border-color: var(--retro-cyan, #00f5d4);
+    color: var(--retro-cyan, #00f5d4);
+    outline: none;
+  }
+
+  .dock-body {
+    padding: 0.55rem 0.7rem 0.65rem;
+  }
+
+  .shell-log {
+    font-size: 0.82rem;
+    color: var(--text-muted, #94a3b8);
+    margin-bottom: 0.55rem;
+    padding: 0.5rem 0.65rem;
+    background: var(--bg-panel, #111320);
+    border: 1px solid var(--border-dim, #272b40);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-height: 135px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--retro-cyan, #00f5d4) var(--bg-panel-alt, #171a2b);
+  }
+
+  .shell-log.is-empty {
+    display: none;
+  }
+
+  .shell-log::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .shell-log::-webkit-scrollbar-track {
+    background: var(--bg-panel-alt, #171a2b);
+  }
+
+  .shell-log::-webkit-scrollbar-thumb {
+    background: var(--retro-cyan, #00f5d4);
+    border: 1px solid var(--bg-panel, #111320);
+  }
+
+  .log-line {
+    word-break: break-word;
+  }
+
+  .log-prefix {
+    color: var(--retro-purple, #a855f7);
+    font-weight: 700;
+    margin-right: 0.3rem;
+  }
+
+  .is-lime {
+    color: var(--retro-lime, #4ade80);
+  }
+
+  .is-yellow {
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .is-cyan {
+    color: var(--retro-cyan, #00f5d4);
+  }
+
+  .shell-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.55rem;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 1px solid var(--border-dim, #272b40);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .shell-form:focus-within {
+    border-color: var(--retro-lime, #4ade80);
+  }
+
+  .shell-prompt {
+    color: var(--retro-lime, #4ade80);
+    font-weight: 700;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  #shell-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-main, #e5e7eb);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.84rem;
+    outline: none;
+  }
+
+  .shell-run-btn {
+    background: var(--bg-panel, #111320);
+    color: var(--retro-cyan, #00f5d4);
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .shell-run-btn:hover {
+    background: var(--retro-cyan, #00f5d4);
+    color: var(--bg-void, #0b0c12);
+  }
+
+  :global(.boot-banner) {
+    margin: 0.25rem 0 0.35rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.68rem;
+    line-height: 1.2;
+    color: var(--retro-cyan, #00f5d4);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  @media (max-width: 780px) {
+    .dock-meta,
+    .dock-history-hint {
+      display: none;
+    }
+
+    .shell-prompt {
+      font-size: 0.72rem;
+    }
+  }
+</style>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+
+  const getRoot = () =>
+    document.querySelector<HTMLElement>("[data-terminal-root]");
+  const getToggleBtn = () =>
+    document.querySelector<HTMLButtonElement>("[data-terminal-toggle]");
+  const getInput = () =>
+    document.getElementById("shell-input") as HTMLInputElement | null;
+  const getLog = () => document.getElementById("shell-log");
+  const getPromptLabel = () =>
+    document.querySelector<HTMLElement>(".shell-prompt");
+
+  const getPromptForPath = (pathname: string) =>
+    `ninja@theminininja.dev:${pathname === "/" ? "~" : pathname}$`;
+
+  let promptText =
+    getPromptLabel()?.textContent?.trim() ||
+    getPromptForPath(window.location.pathname);
+
+  const syncPromptToRoute = () => {
+    const nextPrompt = getPromptForPath(window.location.pathname);
+    promptText = nextPrompt;
+    const label = getPromptLabel();
+    if (label) {
+      label.textContent = nextPrompt;
+      label.setAttribute("title", nextPrompt);
+    }
+  };
+
+  const syncLogEmptyState = () => {
+    const log = getLog();
+    if (!log) return;
+    log.classList.toggle("is-empty", log.children.length === 0);
+  };
+
+  const MIN_STORAGE_KEY = "ninja-term-minimized";
+  const LOG_STORAGE_KEY = "ninja-term-log-v1";
+  const CLEARED_STORAGE_KEY = "ninja-term-cleared";
+  const REFOCUS_STORAGE_KEY = "ninja-term-refocus";
+  const PENDING_NAV_KEY = "ninja-term-pending-nav";
+  const MAX_STORED_LINES = 80;
+
+  const osVersionEl = document.getElementById(
+    "ninja-os-version",
+  ) as HTMLButtonElement | null;
+
+  const BIRTH_DATE = new Date("1988-10-28T00:00:00Z");
+  const CAREER_START = new Date("2011-09-12T00:00:00Z");
+  const ANNIVERSARY_DATE = new Date(
+    osVersionEl?.dataset.anniversary || "2019-06-14T00:00:00Z",
+  );
+
+  let showPhonetics = false;
+  let showAnnivDate = false;
+  let showLongUptime = false;
+  let lastLoggedNavKey = "";
+
+  function getElapsedYmd(
+    from: Date,
+    to: Date,
+  ): { years: number; months: number; days: number } {
+    let years = to.getUTCFullYear() - from.getUTCFullYear();
+    let months = to.getUTCMonth() - from.getUTCMonth();
+    let days = to.getUTCDate() - from.getUTCDate();
+
+    if (days < 0) {
+      const prevMonthDays = new Date(
+        Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), 0),
+      ).getUTCDate();
+      days += prevMonthDays;
+      months -= 1;
+    }
+    if (months < 0) {
+      months += 12;
+      years -= 1;
+    }
+
+    return {
+      years: Math.max(0, years),
+      months: Math.max(0, months),
+      days: Math.max(0, days),
+    };
+  }
+
+  function renderTermUptime() {
+    const btn = document.getElementById(
+      "term-ninja-uptime",
+    ) as HTMLButtonElement | null;
+    if (!btn) return;
+    const boot = new Date(btn.dataset.boot || "1988-10-28T00:00:00Z");
+    const now = new Date();
+    const totalSec = Math.max(
+      0,
+      Math.floor((now.getTime() - boot.getTime()) / 1000),
+    );
+
+    if (showLongUptime) {
+      const { years, months, days } = getElapsedYmd(boot, now);
+      btn.textContent = `uptime: ${years}y ${months}m ${days}d`;
+    } else {
+      btn.textContent = `uptime: 0x${totalSec.toString(16)}s`;
+    }
+    btn.setAttribute("aria-pressed", String(showLongUptime));
+  }
+
+  function renderHangulEgg() {
+    const btn = document.getElementById(
+      "hangul-egg",
+    ) as HTMLButtonElement | null;
+    if (!btn) return;
+    btn.textContent = showPhonetics ? "미니 닌자 (mi-ni nin-ja)" : "미니 닌자";
+    btn.setAttribute("aria-pressed", String(showPhonetics));
+  }
+
+  function getOsVersionString(now = new Date()): string {
+    const { years, months, days } = getElapsedYmd(ANNIVERSARY_DATE, now);
+    const base = `v${years}.${months}.${days}-ANNIVERSARY`;
+    return showAnnivDate ? `${base} · 2019-06-14` : base;
+  }
+
+  const syncOsVersion = () => {
+    const el = document.getElementById(
+      "ninja-os-version",
+    ) as HTMLButtonElement | null;
+    if (el) {
+      el.textContent = getOsVersionString();
+      el.setAttribute("aria-pressed", String(showAnnivDate));
+    }
+  };
+
+  const ASCII_BANNER = `:::=======  ::: :::= === :::      :::= === ::: :::= ===     ::: :::====       :::====  :::=== 
+::: === === ::: :::===== :::      :::===== ::: :::=====     ::: :::  ===      :::  === :::    
+=== === === === ======== ===      ======== === ========     === ========      ===  ===  ===== 
+===     === === === ==== ===      === ==== === === ==== ==  === ===  ===      ===  ===     ===
+===     === === ===  === ===      ===  === === ===  === ======  ===  ===       ======  ====== `;
+
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, "&")
+      .replace(/</g, "<")
+      .replace(/>/g, ">")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatLogBannerHtml(): string {
+    const now = new Date();
+    const birthElapsed = getElapsedYmd(BIRTH_DATE, now);
+    const careerElapsed = getElapsedYmd(CAREER_START, now);
+    const {
+      years: annYears,
+      months: annMonths,
+      days: annDays,
+    } = getElapsedYmd(ANNIVERSARY_DATE, now);
+
+    const birthHexSec = Math.max(
+      0,
+      Math.floor((now.getTime() - BIRTH_DATE.getTime()) / 1000),
+    ).toString(16);
+    const careerHexSec = Math.max(
+      0,
+      Math.floor((now.getTime() - CAREER_START.getTime()) / 1000),
+    ).toString(16);
+
+    const lines = [
+      escapeHtml(ASCII_BANNER),
+      "",
+      `  OS Build : [미니 닌자 OS v${annYears}.${annMonths}.${annDays}-ANNIVERSARY]`,
+      `  Uptime   : <span class="is-lime">0x${birthHexSec}s</span> (${birthElapsed.years}y ${birthElapsed.months}m ${birthElapsed.days}d)`,
+      `  Runtime  : <span class="is-lime">0x${careerHexSec}s</span> (${careerElapsed.years}y ${careerElapsed.months}m ${careerElapsed.days}d)`,
+    ];
+
+    return `<pre class="boot-banner">${lines.join("\n")}</pre>`;
+  }
+
+  const populateInitialBanner = () => {
+    const slot = document.querySelector<HTMLElement>("[data-initial-banner]");
+    if (slot && !slot.innerHTML.trim()) {
+      slot.innerHTML = formatLogBannerHtml();
+    }
+  };
+
+  const clearClearedFlag = () => {
+    try {
+      sessionStorage.removeItem(CLEARED_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const persistLog = () => {
+    const log = getLog();
+    if (!log) return;
+    try {
+      const items = Array.from(log.querySelectorAll<HTMLElement>(".log-line"))
+        .slice(-MAX_STORED_LINES)
+        .map((el) => el.innerHTML);
+      sessionStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const appendStoredLogHtml = (html: string) => {
+    clearClearedFlag();
+    try {
+      const raw = sessionStorage.getItem(LOG_STORAGE_KEY);
+      const items: string[] = raw ? JSON.parse(raw) : [];
+      const next = (Array.isArray(items) ? items : [])
+        .concat(html)
+        .slice(-MAX_STORED_LINES);
+      sessionStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const restoreLog = () => {
+    const log = getLog();
+    if (!log) return;
+    try {
+      const wasCleared = sessionStorage.getItem(CLEARED_STORAGE_KEY) === "1";
+      const raw = sessionStorage.getItem(LOG_STORAGE_KEY);
+      if (raw) {
+        const items = JSON.parse(raw);
+        if (Array.isArray(items) && items.length > 0) {
+          log.innerHTML = "";
+          for (const html of items) {
+            if (typeof html !== "string") continue;
+            const div = document.createElement("div");
+            div.className = "log-line";
+            div.innerHTML = html;
+            log.appendChild(div);
+          }
+          syncLogEmptyState();
+          log.scrollTop = log.scrollHeight;
+          return;
+        }
+      }
+
+      if (wasCleared) {
+        log.innerHTML = "";
+      }
+      syncLogEmptyState();
+    } catch {
+      syncLogEmptyState();
+    }
+  };
+
+  const focusShellInput = () => {
+    const input = getInput();
+    if (!input || input.disabled || input.offsetParent === null) return;
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        if (document.activeElement !== input) {
+          input.focus({ preventScroll: true });
+        }
+      });
+    });
+  };
+
+  const setMinimized = (minimized: boolean, focusInput = false) => {
+    const root = getRoot();
+    const toggleBtn = getToggleBtn();
+    const input = getInput();
+    if (!root || !toggleBtn) return;
+
+    root.dataset.minimized = String(minimized);
+    toggleBtn.setAttribute("aria-expanded", String(!minimized));
+    toggleBtn.setAttribute(
+      "aria-label",
+      minimized ? "Expand terminal" : "Minimize terminal",
+    );
+    toggleBtn.setAttribute(
+      "title",
+      minimized ? "Expand terminal" : "Minimize terminal (_)",
+    );
+    toggleBtn.textContent = minimized ? "+" : "_";
+
+    if (!minimized) {
+      populateInitialBanner();
+      restoreLog();
+      syncLogEmptyState();
+    }
+
+    try {
+      sessionStorage.setItem(MIN_STORAGE_KEY, String(minimized));
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (focusInput && input) {
+      focusShellInput();
+    }
+  };
+
+  const syncMinimizedFromStorage = () => {
+    try {
+      const savedMin = sessionStorage.getItem(MIN_STORAGE_KEY);
+      const shouldBeMinimized = savedMin === null ? true : savedMin === "true";
+      setMinimized(shouldBeMinimized, false);
+    } catch {
+      setMinimized(true, false);
+    }
+  };
+
+  const releaseNoAnimNextFrame = () => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        getRoot()?.classList.remove("no-anim");
+      });
+    });
+  };
+
+  const consumeRefocusRequest = () => {
+    try {
+      const shouldRefocus = sessionStorage.getItem(REFOCUS_STORAGE_KEY) === "1";
+      if (!shouldRefocus) return;
+      sessionStorage.removeItem(REFOCUS_STORAGE_KEY);
+      focusShellInput();
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const armRefocusOnNextLoad = () => {
+    try {
+      sessionStorage.setItem(REFOCUS_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const queueNavLog = (cdCommand: string, targetHref: string) => {
+    try {
+      const destPath = targetHref === "/home" ? "/" : targetHref;
+      sessionStorage.setItem(
+        PENDING_NAV_KEY,
+        JSON.stringify({ cmd: cdCommand, destPath }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const flushPendingNavLog = () => {
+    try {
+      const raw = sessionStorage.getItem(PENDING_NAV_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(PENDING_NAV_KEY);
+
+      const data = JSON.parse(raw) as { cmd?: string; destPath?: string };
+      if (!data?.cmd) return;
+
+      const currentPath = window.location.pathname;
+      if (data.destPath && data.destPath !== currentPath) return;
+
+      const dedupeKey = `${currentPath}::${data.cmd}`;
+      if (dedupeKey === lastLoggedNavKey) return;
+      lastLoggedNavKey = dedupeKey;
+
+      // promptText is already synced to currentPath (the destination route)
+      writeLine(data.cmd, "nav");
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const hydrateTerminal = () => {
+    getRoot()?.classList.add("no-anim");
+    syncPromptToRoute();
+    populateInitialBanner();
+    restoreLog();
+    flushPendingNavLog();
+    syncLogEmptyState();
+    syncMinimizedFromStorage();
+    renderTermUptime();
+    renderHangulEgg();
+    syncOsVersion();
+    consumeRefocusRequest();
+    releaseNoAnimNextFrame();
+  };
+
+  const win = window as unknown as {
+    __ninjaTerminalBound?: boolean;
+    __ninjaTerminalIntervalsBound?: boolean;
+  };
+
+  const history: string[] = [];
+  let historyIndex = -1;
+
+  const staticResponses: Record<string, string> = {
+    help: "Commands: help, whoami, ops, hex, log, clear | Navigation: cd /home, cd /about, cd /contact",
+    whoami:
+      "dev -> devops engineer // move fast & break nothing, 24/7/365, 100% remote.",
+    ops: "24/7/365 battle-tested reliability, automation, and modernization.",
+    hex: '4d.69.6e.69.20.4e.69.6e.6a.61 => "Mini Ninja" [미니 닌자 (mi-ni nin-ja)].',
+  };
+
+  const cdTargetMap: Record<string, { href: string; cdLabel: string }> = {
+    "/": { href: "/", cdLabel: "cd /" },
+    "/home": { href: "/", cdLabel: "cd /home" },
+    "/about": { href: "/about", cdLabel: "cd /about" },
+    "/contact": { href: "/contact", cdLabel: "cd /contact" },
+    "/ninjas": { href: "/ninjas", cdLabel: "cd /ninjas" },
+  };
+
+  const routeHints: Record<string, string> = {
+    home: "/home",
+    about: "/about",
+    contact: "/contact",
+    ninjas: "/ninjas",
+    "/home": "/home",
+    "/about": "/about",
+    "/contact": "/contact",
+    "/ninjas": "/ninjas",
+  };
+
+  function buildLineHtml(
+    content: string,
+    variant: "cmd" | "info" | "warn" | "raw" | "runner" | "nav" = "info",
+    customPrompt?: string,
+  ): string {
+    if (variant === "cmd") {
+      const p = customPrompt || promptText;
+      return `<span class="is-lime">${escapeHtml(p)}</span> <span>${escapeHtml(content)}</span>`;
+    }
+    if (variant === "nav") {
+      const p = customPrompt || promptText;
+      return `<span class="is-lime">${escapeHtml(p)}</span> <span class="is-cyan">${escapeHtml(content)}</span>`;
+    }
+    if (variant === "runner") {
+      return `<span class="log-prefix">[RUNNER]</span> ${content}`;
+    }
+    if (variant === "warn") {
+      return `<span class="is-yellow">[ERR]</span> ${escapeHtml(content)}`;
+    }
+    if (variant === "raw") {
+      return content;
+    }
+    return `<span class="is-cyan">[OUT]</span> ${content}`;
+  }
+
+  function writeLine(
+    content: string,
+    variant: "cmd" | "info" | "warn" | "raw" | "runner" | "nav" = "info",
+    customPrompt?: string,
+  ) {
+    clearClearedFlag();
+    const html = buildLineHtml(content, variant, customPrompt);
+    const log = getLog();
+    if (!log) {
+      appendStoredLogHtml(html);
+      return;
+    }
+    const div = document.createElement("div");
+    div.className = "log-line";
+    div.innerHTML = html;
+    log.appendChild(div);
+    syncLogEmptyState();
+    log.scrollTop = log.scrollHeight;
+    persistLog();
+  }
+
+  const onRunnerFinished = (ev: Event) => {
+    const detail = (ev as CustomEvent<Record<string, unknown>>).detail || {};
+    const scoreVal =
+      detail.overallScore ?? detail.finalScore ?? detail.score ?? 0;
+    const lootVal = detail.loot ?? detail.coins;
+    const formattedScore = Number(scoreVal || 0).toLocaleString();
+    const lootText = lootVal !== undefined ? ` · loot=${Number(lootVal)}` : "";
+    const elapsed =
+      detail.elapsedSec !== undefined
+        ? ` · time=${Number(detail.elapsedSec).toFixed(1)}s`
+        : "";
+
+    writeLine(
+      `Run completed — final score: <strong class="is-yellow">${escapeHtml(formattedScore)}</strong>${escapeHtml(lootText)}${escapeHtml(elapsed)}`,
+      "runner",
+    );
+  };
+
+  if (!win.__ninjaTerminalIntervalsBound) {
+    win.__ninjaTerminalIntervalsBound = true;
+    window.setInterval(renderTermUptime, 1000);
+    window.setInterval(syncOsVersion, 60 * 60 * 1000);
+  }
+
+  if (!win.__ninjaTerminalBound) {
+    win.__ninjaTerminalBound = true;
+
+    document.addEventListener("astro:page-load", () => {
+      hydrateTerminal();
+    });
+
+    window.addEventListener("ninja:theme-change", () => {
+      focusShellInput();
+    });
+
+    window.addEventListener("ninja:nav-click", (ev: Event) => {
+      const detail = (ev as CustomEvent<{ href?: string; cdCommand?: string }>)
+        .detail;
+      if (!detail?.cdCommand) return;
+      queueNavLog(detail.cdCommand, detail.href || "/");
+      armRefocusOnNextLoad();
+    });
+
+    window.addEventListener("runner:gameover", onRunnerFinished);
+    window.addEventListener("runner:complete", onRunnerFinished);
+
+    document.addEventListener("click", (e) => {
+      if (
+        e.target instanceof Element &&
+        e.target.closest("[data-theme-value]")
+      ) {
+        focusShellInput();
+        return;
+      }
+
+      const target =
+        e.target instanceof Element
+          ? e.target.closest<HTMLElement>(
+              "[data-terminal-toggle], #term-ninja-uptime, #hangul-egg, #ninja-os-version",
+            )
+          : null;
+      if (!target) return;
+
+      if (target.matches("[data-terminal-toggle]")) {
+        const currentlyMin = getRoot()?.dataset.minimized === "true";
+        const nextMin = !currentlyMin;
+        setMinimized(nextMin, !nextMin);
+        return;
+      }
+
+      if (target.id === "term-ninja-uptime") {
+        e.stopPropagation();
+        showLongUptime = !showLongUptime;
+        renderTermUptime();
+        return;
+      }
+
+      if (target.id === "hangul-egg") {
+        e.stopPropagation();
+        showPhonetics = !showPhonetics;
+        renderHangulEgg();
+        return;
+      }
+
+      if (target.id === "ninja-os-version") {
+        e.stopPropagation();
+        showAnnivDate = !showAnnivDate;
+        syncOsVersion();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const activeInput = getInput();
+      if (!activeInput || document.activeElement !== activeInput) return;
+
+      if (event.key === "ArrowUp") {
+        if (history.length === 0) return;
+        event.preventDefault();
+        if (historyIndex === -1) {
+          historyIndex = history.length - 1;
+        } else {
+          historyIndex = Math.max(0, historyIndex - 1);
+        }
+        activeInput.value = history[historyIndex] ?? "";
+      } else if (event.key === "ArrowDown") {
+        if (history.length === 0 || historyIndex === -1) return;
+        event.preventDefault();
+        historyIndex += 1;
+        if (historyIndex >= history.length) {
+          historyIndex = -1;
+          activeInput.value = "";
+        } else {
+          activeInput.value = history[historyIndex] ?? "";
+        }
+      }
+    });
+
+    document.addEventListener("submit", (event) => {
+      const targetForm =
+        event.target instanceof HTMLFormElement ? event.target : null;
+      if (!targetForm || targetForm.id !== "shell-form") return;
+
+      event.preventDefault();
+      const activeInput = getInput();
+      const activeLog = getLog();
+      if (!activeInput) return;
+      const raw = activeInput.value.trim();
+      if (!raw) return;
+
+      history.push(raw);
+      historyIndex = -1;
+
+      const cmd = raw.toLowerCase();
+      activeInput.value = "";
+
+      if (cmd === "clear") {
+        if (activeLog) {
+          activeLog.innerHTML = "";
+          syncLogEmptyState();
+        }
+        try {
+          sessionStorage.removeItem(LOG_STORAGE_KEY);
+          sessionStorage.setItem(CLEARED_STORAGE_KEY, "1");
+        } catch {
+          // Ignore storage errors
+        }
+        return;
+      }
+
+      if (cmd === "cd" || cmd.startsWith("cd ")) {
+        const arg = cmd === "cd" ? "/" : raw.slice(3).trim().toLowerCase();
+        const normalizedArg = arg === "~" ? "/" : arg;
+        const target = cdTargetMap[normalizedArg];
+
+        if (target) {
+          queueNavLog(raw, target.href);
+          armRefocusOnNextLoad();
+          window.setTimeout(() => {
+            navigate(target.href);
+          }, 120);
+          return;
+        }
+
+        writeLine(raw, "cmd");
+
+        if (routeHints[normalizedArg]) {
+          writeLine(
+            `cd: unknown route "${raw.slice(3).trim()}". Try cd ${routeHints[normalizedArg]}?`,
+            "warn",
+          );
+          return;
+        }
+
+        writeLine(
+          `cd: no such route "${raw.slice(3).trim()}". Try cd /home, cd /about, or cd /contact.`,
+          "warn",
+        );
+        return;
+      }
+
+      writeLine(raw, "cmd");
+
+      if (cmd === "log") {
+        writeLine(formatLogBannerHtml(), "raw");
+        return;
+      }
+
+      if (staticResponses[cmd]) {
+        writeLine(staticResponses[cmd], "info");
+        return;
+      }
+
+      if (routeHints[cmd]) {
+        writeLine(
+          `Unknown command: "${raw}". cd ${routeHints[cmd]}, perhaps?`,
+          "warn",
+        );
+        return;
+      }
+
+      writeLine(
+        `Unknown command: "${raw}". Type "help" for available commands.`,
+        "warn",
+      );
+    });
+  }
+
+  hydrateTerminal();
+</script>

@@ -1,0 +1,318 @@
+---
+// apps/web/src/pages/contact.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="theminininja.dev // Direct Comms"
+    description="Send a message to Dennis via the direct comms form."
+    enableScanlines={true}
+>
+    <div class="contact-layout">
+        <section class="retro-panel main-panel">
+            <p class="panel-label">{">"} DIRECT COMMS // /contact</p>
+            <h1 class="pixel-title glitch-text">CONTACT</h1>
+            <p class="lead-copy">
+                Have a project, role, or infrastructure challenge in mind? Fill
+                out the form below to send a transmission.
+            </p>
+
+            <form
+                class="comms-form"
+                id="contact-form"
+                action="/api/contact"
+                method="POST"
+            >
+                <div class="field-grid">
+                    <label class="field-row">
+                        <span>HANDLE / NAME</span>
+                        <input
+                            type="text"
+                            name="name"
+                            required
+                            autocomplete="name"
+                            placeholder="Player 1"
+                        />
+                    </label>
+
+                    <label class="field-row">
+                        <span>RETURN ADDRESS</span>
+                        <input
+                            type="email"
+                            name="email"
+                            required
+                            autocomplete="email"
+                            placeholder="you@domain.com"
+                        />
+                    </label>
+                </div>
+
+                <label class="field-row">
+                    <span>CHANNEL TOPIC</span>
+                    <select name="topic">
+                        <option value="devops">
+                            DevOps / Cloud Modernization
+                        </option>
+                        <option value="engineering">
+                            Software Engineering
+                        </option>
+                        <option value="consulting">
+                            Consulting / Architecture
+                        </option>
+                        <option value="hello">General / Say Hello</option>
+                    </select>
+                </label>
+
+                <label class="field-row">
+                    <span>TRANSMISSION</span>
+                    <textarea
+                        name="message"
+                        required
+                        placeholder="Write your message here..."
+                    ></textarea>
+                </label>
+
+                <div class="form-actions">
+                    <button type="submit" class="send-btn">
+                        TRANSMIT MESSAGE
+                    </button>
+                    <span
+                        class="form-status"
+                        id="contact-status"
+                        role="status"
+                        aria-live="polite"
+                    ></span>
+                </div>
+            </form>
+        </section>
+
+        <aside class="retro-panel retro-panel--purple side-panel">
+            <p class="panel-label">{">"} ENDPOINT DETAILS</p>
+            <dl class="endpoint-list">
+                <div class="endpoint-row">
+                    <dt>CHANNEL</dt>
+                    <dd>Web Form Relay</dd>
+                </div>
+                <div class="endpoint-row">
+                    <dt>STATUS</dt>
+                    <dd class="is-lime">ONLINE // ACCEPTING COMMS</dd>
+                </div>
+            </dl>
+
+            <div class="terminal-tip">
+                <span class="tip-label">{">"}_ NAV TIP</span>
+                <p>Jump routes anytime from the top bar, or run:</p>
+                <code class="tip-cmd">
+                    cd /{"<"}page{">"}
+                </code>
+            </div>
+        </aside>
+    </div>
+</BaseLayout>
+
+<style>
+    .contact-layout {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 1.25rem;
+    }
+
+    .pixel-title {
+        font-family: var(--font-pixel);
+        font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+        color: var(--retro-cyan);
+        margin: 0.25rem 0 0.65rem 0;
+        text-shadow: 3px 3px 0 var(--retro-purple);
+    }
+
+    .lead-copy {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin: 0 0 1.25rem 0;
+    }
+
+    .comms-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+
+    .field-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.9rem;
+    }
+
+    .field-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.76rem;
+    }
+
+    .field-row span {
+        color: var(--retro-yellow);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+    }
+
+    .field-row input,
+    .field-row select,
+    .field-row textarea {
+        width: 100%;
+        padding: 0.55rem 0.7rem;
+        background: var(--bg-panel-alt);
+        border: 1px solid var(--border-dim);
+        color: var(--text-main);
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+    }
+
+    .field-row textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .field-row input:focus,
+    .field-row select:focus,
+    .field-row textarea:focus {
+        outline: none;
+        border-color: var(--retro-lime);
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.85rem;
+        margin-top: 0.25rem;
+    }
+
+    .send-btn {
+        padding: 0.55rem 1rem;
+        background: var(--bg-panel-alt);
+        border: 2px solid var(--retro-cyan);
+        color: var(--retro-cyan);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+    }
+
+    .send-btn:hover {
+        background: var(--retro-cyan);
+        color: var(--bg-void);
+    }
+
+    .form-status {
+        font-size: 0.8rem;
+        color: var(--retro-lime);
+    }
+
+    .endpoint-list {
+        margin: 0 0 1.15rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .endpoint-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        padding-bottom: 0.55rem;
+        border-bottom: 1px dashed var(--border-dim);
+        font-size: 0.82rem;
+    }
+
+    .endpoint-row dt {
+        color: var(--retro-purple);
+        font-weight: 700;
+        font-size: 0.74rem;
+    }
+
+    .endpoint-row dd {
+        margin: 0;
+    }
+
+    .is-lime {
+        color: var(--retro-lime);
+    }
+
+    .terminal-tip {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 0.75rem 0.85rem;
+        background: var(--bg-panel-alt);
+        border-left: 2px solid var(--retro-cyan);
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .tip-label {
+        font-weight: 700;
+        color: var(--retro-yellow);
+    }
+
+    .terminal-tip p {
+        margin: 0;
+    }
+
+    .tip-cmd {
+        align-self: flex-start;
+        padding: 0.18rem 0.5rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-dim);
+        color: var(--retro-lime);
+        font-size: 0.78rem;
+    }
+
+    @media (max-width: 780px) {
+        .contact-layout,
+        .field-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    const bindContactForm = () => {
+        const form = document.getElementById(
+            "contact-form",
+        ) as HTMLFormElement | null;
+        const statusEl = document.getElementById("contact-status");
+        if (!form || !statusEl || form.dataset.bound === "true") return;
+        form.dataset.bound = "true";
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            statusEl.textContent = "Transmitting...";
+
+            const formData = new FormData(form);
+            const payload = Object.fromEntries(formData.entries());
+
+            try {
+                const res = await fetch(form.action, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+
+                if (res.ok) {
+                    statusEl.textContent = "Transmission received.";
+                    form.reset();
+                } else {
+                    statusEl.textContent = "Relay offline — try again later.";
+                }
+            } catch {
+                statusEl.textContent = "Relay offline — try again later.";
+            }
+        });
+    };
+
+    bindContactForm();
+    document.addEventListener("astro:page-load", bindContactForm);
+</script>
