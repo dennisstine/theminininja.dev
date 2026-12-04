@@ -1,0 +1,283 @@
+---
+// apps/web/src/pages/about.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const loadoutSpecs = [
+    { label: "ARC", value: "Dev -> DevOps", accent: "" },
+    { label: "EXPERIENCE", value: "15+ Years", accent: "" },
+    { label: "WORK MODE", value: "100% Remote", accent: "lime" },
+    { label: "TRAVEL", value: "As Needed", accent: "" },
+    { label: "OPS", value: "24/7/365", accent: "" },
+];
+
+const stackGroups = [
+    {
+        name: "LANGUAGES & FRAMEWORKS",
+        items: "Java (through Java 25), Spring & Spring Boot (through Spring Boot 4), Python, Go, TypeScript, React, Angular",
+    },
+    {
+        name: "CLOUD, CONTAINERS & OS",
+        items: "AWS (isolated multi-account setups, EKS, EC2, Elastic Beanstalk, Docker / Swarm), Linux",
+    },
+    {
+        name: "CI/CD & QUALITY",
+        items: "GitLab, GitHub, Jenkins, SonarQube, Nexus",
+    },
+    {
+        name: "RELIABILITY & SECURITY",
+        items: "Platform/system patching, vulnerability upkeep, incident response, 24/7/365 on-call",
+    },
+];
+---
+
+<BaseLayout
+    title="theminininja.dev // Origin & Loadout"
+    description="Background, Dev -> DevOps arc, and stack notes on theminininja.dev."
+    enableScanlines={true}
+>
+    <div class="about-layout">
+        <section class="retro-panel main-panel">
+            <p class="panel-label">{">"} ORIGIN & LOADOUT // /about</p>
+            <h1 class="pixel-title glitch-text">ABOUT</h1>
+            <p class="lead-copy">
+                Seasoned developer-turned-DevOps engineer focused on fast
+                execution, modernizing systems, and automating reliable
+                delivery.
+            </p>
+
+            <div class="section-block">
+                <h2 class="sub-heading">{">"}_ THE ARC</h2>
+                <p>
+                    Over 15+ years in software and infrastructure, I progressed
+                    through Programmer I, II, and Senior roles and transitioned
+                    into DevOps at my first post-college job before going
+                    full-time DevOps at my current role.
+                </p>
+                <p>
+                    Currently, I own CI/CD across GitLab (migrating to GitHub),
+                    Jenkins, SonarQube, and Nexus, manage isolated AWS accounts
+                    (including private/payment network environments), migrated
+                    from on-prem to AWS-native services, and am driving
+                    container modernization from multi-tenant/"shared" EC2 and
+                    dedicated Elastic Beanstalk instances to Amazon EKS
+                    alongside 24/7/365 operations and ever-increasing security
+                    patching.
+                </p>
+            </div>
+
+            <div class="section-block">
+                <h2 class="sub-heading">{">"}_ STACK & TOOLING</h2>
+                <dl class="stack-list">
+                    {stackGroups.map((group) => (
+                        <div class="stack-row">
+                            <dt>{group.name}</dt>
+                            <dd>{group.items}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </section>
+
+        <aside class="retro-panel retro-panel--purple side-panel">
+            <p class="panel-label">{">"} FIELD SPECS</p>
+            <dl class="spec-list">
+                {loadoutSpecs.map((spec) => (
+                    <div class="spec-row">
+                        <dt>{spec.label}</dt>
+                        <dd class={spec.accent === "lime" ? "is-lime" : ""}>
+                            {spec.value}
+                        </dd>
+                    </div>
+                ))}
+            </dl>
+
+            <div class="lore-box">
+                <span class="lore-label">{">"}_ LORE</span>
+                <p>
+                    Built as a personal playground around{" "}
+                    <code>[미니 닌자 (mi-ni nin-ja)]</code> and{" "}
+                    <code>4d.69.6e.69.20.4e.69.6e.6a.61</code>.
+                </p>
+            </div>
+
+            <div class="terminal-tip">
+                <span class="tip-label">{">"}_ NAV TIP</span>
+                <p>Jump routes anytime from the top bar, or run:</p>
+                <code class="tip-cmd">
+                    cd /{"<"}page{">"}
+                </code>
+            </div>
+        </aside>
+    </div>
+</BaseLayout>
+
+<style>
+    .about-layout {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 1.25rem;
+    }
+
+    .pixel-title {
+        font-family: var(--font-pixel);
+        font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+        color: var(--retro-cyan);
+        margin: 0.25rem 0 0.65rem 0;
+        text-shadow: 3px 3px 0 var(--retro-purple);
+    }
+
+    .lead-copy {
+        color: var(--text-main);
+        font-size: 0.94rem;
+        margin: 0 0 1.25rem 0;
+    }
+
+    .section-block + .section-block {
+        margin-top: 1.35rem;
+        padding-top: 1.15rem;
+        border-top: 1px dashed var(--border-dim);
+    }
+
+    .sub-heading {
+        font-family: var(--font-pixel);
+        font-size: 0.72rem;
+        color: var(--retro-yellow);
+        margin: 0 0 0.65rem 0;
+        letter-spacing: 0.03em;
+    }
+
+    .section-block p {
+        margin: 0 0 0.75rem 0;
+        font-size: 0.86rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+    }
+
+    .section-block p:last-child {
+        margin-bottom: 0;
+    }
+
+    .stack-list {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    .stack-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.22rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px dashed var(--border-dim);
+        font-size: 0.83rem;
+    }
+
+    .stack-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .stack-row dt {
+        color: var(--retro-cyan);
+        font-weight: 700;
+        font-size: 0.76rem;
+    }
+
+    .stack-row dd {
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    .spec-list {
+        margin: 0 0 1.15rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .spec-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px dashed var(--border-dim);
+        font-size: 0.82rem;
+    }
+
+    .spec-row dt {
+        color: var(--retro-purple);
+        font-weight: 700;
+    }
+
+    .spec-row dd {
+        margin: 0;
+        text-align: right;
+    }
+
+    .is-lime {
+        color: var(--retro-lime);
+    }
+
+    .lore-box {
+        padding: 0.75rem 0.85rem;
+        margin-bottom: 1rem;
+        background: var(--bg-panel-alt);
+        border-left: 2px solid var(--retro-purple);
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .lore-label {
+        display: block;
+        font-weight: 700;
+        color: var(--retro-cyan);
+        margin-bottom: 0.3rem;
+    }
+
+    .lore-box p {
+        margin: 0;
+    }
+
+    .lore-box code {
+        color: var(--retro-yellow);
+    }
+
+    .terminal-tip {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 0.75rem 0.85rem;
+        background: var(--bg-panel-alt);
+        border-left: 2px solid var(--retro-cyan);
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .tip-label {
+        font-weight: 700;
+        color: var(--retro-yellow);
+    }
+
+    .terminal-tip p {
+        margin: 0;
+    }
+
+    .tip-cmd {
+        align-self: flex-start;
+        padding: 0.18rem 0.5rem;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-dim);
+        color: var(--retro-lime);
+        font-size: 0.78rem;
+    }
+
+    @media (max-width: 780px) {
+        .about-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
