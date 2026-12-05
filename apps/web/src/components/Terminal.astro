@@ -281,13 +281,21 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   }
 
   .dock-body {
-    padding: 0.55rem 0.7rem 0.65rem;
+    padding: 0.45rem 0.7rem 0.55rem;
+  }
+
+  .dock-terminal[data-minimized="true"] .shell-log {
+    display: none;
+  }
+
+  .dock-terminal[data-minimized="true"] .dock-body {
+    padding: 0.45rem 0.7rem 0.55rem;
   }
 
   .shell-log {
     font-size: 0.82rem;
     color: var(--text-muted, #94a3b8);
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.5rem;
     padding: 0.5rem 0.65rem;
     background: var(--bg-panel, #111320);
     border: 1px solid var(--border-dim, #272b40);
@@ -556,12 +564,19 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 ===     === === === ==== ===      === ==== === === ==== ==  === ===  ===      ===  ===     ===
 ===     === === ===  === ===      ===  === === ===  === ======  ===  ===       ======  ====== `;
 
+  const AMP = String.fromCharCode(38);
+  const QUOT = String.fromCharCode(34);
+
   function escapeHtml(value: string): string {
     return value
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, "&quot;");
+      .split("&")
+      .join(`${AMP}amp;`)
+      .split("<")
+      .join(`${AMP}lt;`)
+      .split(">")
+      .join(`${AMP}gt;`)
+      .split('"')
+      .join(`${AMP}quot;`);
   }
 
   function formatLogBannerHtml(): string {
@@ -594,7 +609,16 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     return `<pre class="boot-banner">${lines.join("\n")}</pre>`;
   }
 
+  const isLogCleared = () => {
+    try {
+      return sessionStorage.getItem(CLEARED_STORAGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  };
+
   const populateInitialBanner = () => {
+    if (isLogCleared()) return;
     const slot = document.querySelector<HTMLElement>("[data-initial-banner]");
     if (slot && !slot.innerHTML.trim()) {
       slot.innerHTML = formatLogBannerHtml();
@@ -640,7 +664,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     const log = getLog();
     if (!log) return;
     try {
-      const wasCleared = sessionStorage.getItem(CLEARED_STORAGE_KEY) === "1";
+      const wasCleared = isLogCleared();
       const raw = sessionStorage.getItem(LOG_STORAGE_KEY);
       if (raw) {
         const items = JSON.parse(raw);
@@ -669,14 +693,18 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   };
 
   const focusShellInput = () => {
-    const input = getInput();
-    if (!input || input.disabled || input.offsetParent === null) return;
+    const apply = () => {
+      const el = getInput();
+      if (!el || el.disabled) return;
+      if (document.activeElement !== el) {
+        el.focus({ preventScroll: true });
+      }
+    };
+
+    apply();
     window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        if (document.activeElement !== input) {
-          input.focus({ preventScroll: true });
-        }
-      });
+      apply();
+      window.setTimeout(apply, 20);
     });
   };
 
@@ -780,7 +808,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       if (dedupeKey === lastLoggedNavKey) return;
       lastLoggedNavKey = dedupeKey;
 
-      // promptText is already synced to currentPath (the destination route)
       writeLine(data.cmd, "nav");
     } catch {
       // Ignore storage errors
@@ -815,7 +842,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     whoami:
       "dev -> devops engineer // move fast & break nothing, 24/7/365, 100% remote.",
     ops: "24/7/365 battle-tested reliability, automation, and modernization.",
-    hex: '4d.69.6e.69.20.4e.69.6e.6a.61 => "Mini Ninja" [미니 닌자 (mi-ni nin-ja)].',
+    hex: `4d.69.6e.69.20.4e.69.6e.6a.61 => ${QUOT}Mini Ninja${QUOT} [미니 닌자 (mi-ni nin-ja)].`,
   };
 
   const cdTargetMap: Record<string, { href: string; cdLabel: string }> = {
@@ -887,16 +914,14 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     const detail = (ev as CustomEvent<Record<string, unknown>>).detail || {};
     const scoreVal =
       detail.overallScore ?? detail.finalScore ?? detail.score ?? 0;
-    const lootVal = detail.loot ?? detail.coins;
     const formattedScore = Number(scoreVal || 0).toLocaleString();
-    const lootText = lootVal !== undefined ? ` · loot=${Number(lootVal)}` : "";
     const elapsed =
       detail.elapsedSec !== undefined
         ? ` · time=${Number(detail.elapsedSec).toFixed(1)}s`
         : "";
 
     writeLine(
-      `Run completed — final score: <strong class="is-yellow">${escapeHtml(formattedScore)}</strong>${escapeHtml(lootText)}${escapeHtml(elapsed)}`,
+      `Run completed — final score: <strong class="is-yellow">${escapeHtml(formattedScore)}</strong>${escapeHtml(elapsed)}`,
       "runner",
     );
   };
@@ -922,7 +947,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       const detail = (ev as CustomEvent<{ href?: string; cdCommand?: string }>)
         .detail;
       if (!detail?.cdCommand) return;
-      queueNavLog(detail.cdCommand, detail.href || "/");
+      const destPath =
+        (detail.href || "/") === "/home" ? "/" : detail.href || "/";
+      if (destPath === window.location.pathname) return;
+      queueNavLog(detail.cdCommand, destPath);
       armRefocusOnNextLoad();
     });
 
@@ -949,7 +977,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       if (target.matches("[data-terminal-toggle]")) {
         const currentlyMin = getRoot()?.dataset.minimized === "true";
         const nextMin = !currentlyMin;
-        setMinimized(nextMin, !nextMin);
+        setMinimized(nextMin, true);
         return;
       }
 
@@ -1006,11 +1034,15 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       if (!targetForm || targetForm.id !== "shell-form") return;
 
       event.preventDefault();
+      event.stopPropagation();
       const activeInput = getInput();
       const activeLog = getLog();
       if (!activeInput) return;
       const raw = activeInput.value.trim();
-      if (!raw) return;
+      if (!raw) {
+        focusShellInput();
+        return;
+      }
 
       history.push(raw);
       historyIndex = -1;
@@ -1029,6 +1061,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         } catch {
           // Ignore storage errors
         }
+        focusShellInput();
         return;
       }
 
@@ -1038,6 +1071,13 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         const target = cdTargetMap[normalizedArg];
 
         if (target) {
+          if (target.href === window.location.pathname) {
+            writeLine(raw, "cmd");
+            writeLine(`Already at ${normalizedArg || "/"}.`, "info");
+            focusShellInput();
+            return;
+          }
+
           queueNavLog(raw, target.href);
           armRefocusOnNextLoad();
           window.setTimeout(() => {
@@ -1050,16 +1090,18 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
         if (routeHints[normalizedArg]) {
           writeLine(
-            `cd: unknown route "${raw.slice(3).trim()}". Try cd ${routeHints[normalizedArg]}?`,
+            `cd: unknown route ${QUOT}${raw.slice(3).trim()}${QUOT}. Try cd ${routeHints[normalizedArg]}?`,
             "warn",
           );
+          focusShellInput();
           return;
         }
 
         writeLine(
-          `cd: no such route "${raw.slice(3).trim()}". Try cd /home, cd /about, or cd /contact.`,
+          `cd: no such route ${QUOT}${raw.slice(3).trim()}${QUOT}. Try cd /home, cd /about, or cd /contact.`,
           "warn",
         );
+        focusShellInput();
         return;
       }
 
@@ -1067,26 +1109,30 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
       if (cmd === "log") {
         writeLine(formatLogBannerHtml(), "raw");
+        focusShellInput();
         return;
       }
 
       if (staticResponses[cmd]) {
         writeLine(staticResponses[cmd], "info");
+        focusShellInput();
         return;
       }
 
       if (routeHints[cmd]) {
         writeLine(
-          `Unknown command: "${raw}". cd ${routeHints[cmd]}, perhaps?`,
+          `Unknown command: ${QUOT}${raw}${QUOT}. cd ${routeHints[cmd]}, perhaps?`,
           "warn",
         );
+        focusShellInput();
         return;
       }
 
       writeLine(
-        `Unknown command: "${raw}". Type "help" for available commands.`,
+        `Unknown command: ${QUOT}${raw}${QUOT}. Type ${QUOT}help${QUOT} for available commands.`,
         "warn",
       );
+      focusShellInput();
     });
   }
 

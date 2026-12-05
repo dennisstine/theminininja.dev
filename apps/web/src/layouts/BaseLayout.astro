@@ -254,6 +254,7 @@ const navItems = [
         const prepEvent = e as Event & { to?: URL };
         const pathname = prepEvent.to?.pathname;
         if (!pathname) return;
+        if (pathname === window.location.pathname) return;
         const cdCommand = pathname === "/" ? "cd /home" : `cd ${pathname}`;
         window.dispatchEvent(
           new CustomEvent("ninja:nav-click", {
