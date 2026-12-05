@@ -1,39 +1,39 @@
 ---
 // apps/web/src/pages/ninjas.astro
 
-import Ninja8Bit from '../components/ninjas/Ninja8Bit.astro';
-import Ninja16Bit from '../components/ninjas/Ninja16Bit.astro';
-import Ninja32Bit from '../components/ninjas/Ninja32Bit.astro';
-import NinjaVoxel from '../components/ninjas/NinjaVoxel.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Ninja8Bit from "../components/ninjas/Ninja8Bit.astro";
+import Ninja16Bit from "../components/ninjas/Ninja16Bit.astro";
+import Ninja32Bit from "../components/ninjas/Ninja32Bit.astro";
+import NinjaVoxel from "../components/ninjas/NinjaVoxel.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 
 const variants = [
   {
-    id: '01',
-    name: '8-Bit Cartridge',
-    spec: '16x14 grid // NES-era',
-    desc: 'Minimalist pixel silhouette for tight HUD badges and favicons.',
+    id: "01",
+    name: "8-Bit Cartridge",
+    spec: "16x14 grid // NES-era",
+    desc: "Minimalist pixel silhouette for tight HUD badges and favicons.",
     Component: Ninja8Bit,
   },
   {
-    id: '02',
-    name: '16-Bit Arcade',
-    spec: '24x20 grid // SNES-era',
-    desc: 'Drop-shadowed braces, shaded hood, and cyan eye glints.',
+    id: "02",
+    name: "16-Bit Arcade",
+    spec: "24x20 grid // SNES-era",
+    desc: "Drop-shadowed braces, shaded hood, and cyan eye glints.",
     Component: Ninja16Bit,
   },
   {
-    id: '03',
-    name: '32-Bit Cyber',
-    spec: '32x28 grid // GBA-era',
-    desc: 'Multi-tone mask folds, armored headband plate, and lime optics.',
+    id: "03",
+    name: "32-Bit Cyber",
+    spec: "32x28 grid // GBA-era",
+    desc: "Multi-tone mask folds, armored headband plate, and lime optics.",
     Component: Ninja32Bit,
   },
   {
-    id: '04',
-    name: 'Voxel Block',
-    spec: 'Isometric Cube // Sandbox',
-    desc: 'Blocky voxel tribute built for late-night crafting sessions.',
+    id: "04",
+    name: "Voxel Block",
+    spec: "Isometric Cube // Sandbox",
+    desc: "Blocky voxel tribute built for late-night crafting sessions.",
     Component: NinjaVoxel,
   },
 ];
@@ -44,25 +44,27 @@ const variants = [
     <p class="panel-label">> SECRET ARCHIVE // 4d.69.6e.69.20.4e.69.6e.6a.61</p>
     <h1 class="dex-title">MINI NINJA // SPRITE DEX</h1>
     <p class="dex-sub">
-      Alternate builds of the <code>{ ninja }</code> mark—from 8-bit pixels to blocky voxels.
+      Alternate builds of the
+      <code>
+        {"{"}ninja{"}"}
+      </code>{" "}
+      mark—from 8-bit pixels to blocky voxels.
     </p>
 
     <div class="dex-grid">
-      {
-        variants.map(({ id, name, spec, desc, Component }) => (
-          <article class="dex-card">
-            <div class="dex-top">
-              <span class="dex-id">#{id}</span>
-              <span class="dex-spec">{spec}</span>
-            </div>
-            <div class="dex-stage">
-              <Component size={76} />
-            </div>
-            <h2 class="dex-name">{name}</h2>
-            <p class="dex-desc">{desc}</p>
-          </article>
-        ))
-      }
+      {variants.map(({ id, name, spec, desc, Component }) => (
+        <article class="dex-card">
+          <div class="dex-top">
+            <span class="dex-id">#{id}</span>
+            <span class="dex-spec">{spec}</span>
+          </div>
+          <div class="dex-stage">
+            <Component size={76} />
+          </div>
+          <h2 class="dex-name">{name}</h2>
+          <p class="dex-desc">{desc}</p>
+        </article>
+      ))}
     </div>
   </section>
 </BaseLayout>
@@ -95,7 +97,9 @@ const variants = [
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    transition: border-color 0.12s ease, transform 0.12s ease;
+    transition:
+      border-color 0.12s ease,
+      transform 0.12s ease;
   }
 
   .dex-card:hover {

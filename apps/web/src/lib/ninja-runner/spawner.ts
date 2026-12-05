@@ -25,9 +25,9 @@ export function pickTierY(rare: boolean): number {
 	const tier: HeightTier = rare
 		? ITEM_HEIGHT_TIERS.high
 		: pickWeighted<HeightTier>([
-				[ITEM_HEIGHT_TIERS.low, 34],
-				[ITEM_HEIGHT_TIERS.mid, 34],
-				[ITEM_HEIGHT_TIERS.high, 32],
-			]);
+			[ITEM_HEIGHT_TIERS.low, 34],
+			[ITEM_HEIGHT_TIERS.mid, 34],
+			[ITEM_HEIGHT_TIERS.high, 32],
+		]);
 	return tier.min + Math.round(Math.random() * (tier.max - tier.min));
 }
