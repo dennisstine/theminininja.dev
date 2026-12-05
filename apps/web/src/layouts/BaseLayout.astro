@@ -277,6 +277,14 @@ const navItems = [
           });
       };
 
+      const syncStatusDotPhase = () => {
+        const dot = document.querySelector<HTMLElement>(".hud-bar .status-dot");
+        if (!dot) return;
+        const periodMs = 1800;
+        const offsetSec = ((Date.now() % periodMs) / 1000).toFixed(3);
+        dot.style.animationDelay = `-${offsetSec}s`;
+      };
+
       const findDock = (): HTMLElement | null => {
         const explicit = document.querySelector<HTMLElement>(
           "[data-terminal-root], #terminal",
@@ -310,6 +318,7 @@ const navItems = [
       const onPageReady = () => {
         syncThemeButtons();
         syncNavCurrent();
+        syncStatusDotPhase();
         syncDockClearance();
       };
 
