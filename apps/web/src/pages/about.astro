@@ -13,19 +13,27 @@ const loadoutSpecs = [
 const stackGroups = [
     {
         name: "LANGUAGES & FRAMEWORKS",
-        items: "Java (through Java 25), Spring & Spring Boot (through Spring Boot 4), Python, Go, TypeScript, React, Angular",
+        items: "Java, Spring & Spring Boot, Python, Node.js, TypeScript, React",
     },
     {
         name: "CLOUD, CONTAINERS & OS",
-        items: "AWS (isolated multi-account setups, EKS, EC2, Elastic Beanstalk, Docker / Swarm), Linux",
+        items: "AWS (isolated multi-account setups, EKS, EC2, Elastic Beanstalk, Docker / Swarm), Linux (any headless flavor)",
     },
     {
         name: "CI/CD & QUALITY",
-        items: "GitLab, GitHub, Jenkins, SonarQube, Nexus",
+        items: "GitLab, GitHub, GitHub Actions / Workflows, Jenkins, Artifactory / Nexus, SonarQube, Trivy",
     },
     {
         name: "RELIABILITY & SECURITY",
-        items: "Platform/system patching, vulnerability upkeep, incident response, 24/7/365 on-call",
+        items: "Platform/system patching, vulnerability upkeep, incident response, 24/7/365 on-call support",
+    },
+    {
+        name: "DATABASES & STORAGE",
+        items: "PostgreSQL, MySQL, Oracle / SQL Server, Redis, Document / NoSQL stores",
+    },
+    {
+        name: "TINKERING & EXPLORING",
+        items: "Go, Rust, Astro (this site), Arch Linux (local Docker runtime)",
     },
 ];
 ---
@@ -42,39 +50,28 @@ const stackGroups = [
             <p class="lead-copy">
                 Seasoned developer-turned-DevOps engineer focused on fast
                 execution, modernizing systems, and automating reliable
-                delivery.
+                releases.
             </p>
 
             <div class="section-block">
                 <h2 class="sub-heading">{">"}_ THE ARC</h2>
                 <p>
-                    Over 15+ years in software and infrastructure, I progressed
-                    through Programmer I, II, and Senior roles and transitioned
-                    into DevOps at my first post-college job before going
-                    full-time DevOps at my current role.
+                    With 15+ years across software engineering and
+                    infrastructure, I came up through Programmer I, II, and
+                    Senior roles—transitioning into DevOps in my first
+                    post-college role before stepping into DevOps full-time.
                 </p>
                 <p>
-                    Currently, I own CI/CD across GitLab (migrating to GitHub),
-                    Jenkins, SonarQube, and Nexus, manage isolated AWS accounts
-                    (including private/payment network environments), migrated
-                    from on-prem to AWS-native services, and am driving
-                    container modernization from multi-tenant/"shared" EC2 and
-                    dedicated Elastic Beanstalk instances to Amazon EKS
-                    alongside 24/7/365 operations and ever-increasing security
+                    In my current role, I own end-to-end CI/CD across GitLab
+                    (moving to GitHub), Jenkins, SonarQube, and Nexus (formerly
+                    used Artifactory), and administer isolated AWS accounts
+                    spanning standard and private/payment-network environments.
+                    After migrating from on-prem to AWS-native services, I'm
+                    leading container modernization from multi-tenant / "shared"
+                    EC2 and dedicated Elastic Beanstalk instances toward Amazon
+                    EKS, alongside 24/7/365 support and continuous security
                     patching.
                 </p>
-            </div>
-
-            <div class="section-block">
-                <h2 class="sub-heading">{">"}_ STACK & TOOLING</h2>
-                <dl class="stack-list">
-                    {stackGroups.map((group) => (
-                        <div class="stack-row">
-                            <dt>{group.name}</dt>
-                            <dd>{group.items}</dd>
-                        </div>
-                    ))}
-                </dl>
             </div>
         </section>
 
@@ -91,23 +88,29 @@ const stackGroups = [
                 ))}
             </dl>
 
-            <div class="lore-box">
-                <span class="lore-label">{">"}_ LORE</span>
-                <p>
-                    Built as a personal playground around{" "}
-                    <code>[미니 닌자 (mi-ni nin-ja)]</code> and{" "}
-                    <code>4d.69.6e.69.20.4e.69.6e.6a.61</code>.
-                </p>
-            </div>
-
             <div class="terminal-tip">
                 <span class="tip-label">{">"}_ NAV TIP</span>
-                <p>Jump routes anytime from the top bar, or run:</p>
+                <p>
+                    Jump routes anytime from the top bar, or run (in the
+                    terminal):
+                </p>
                 <code class="tip-cmd">
                     cd /{"<"}page{">"}
                 </code>
             </div>
         </aside>
+
+        <section class="retro-panel stack-panel">
+            <h2 class="sub-heading">{">"}_ STACK & TOOLING</h2>
+            <dl class="stack-list">
+                {stackGroups.map((group) => (
+                    <div class="stack-row">
+                        <dt>{group.name}</dt>
+                        <dd>{group.items}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
     </div>
 </BaseLayout>
 
@@ -116,6 +119,7 @@ const stackGroups = [
         display: grid;
         grid-template-columns: 1.55fr 1fr;
         gap: 1.25rem;
+        align-items: stretch;
     }
 
     .pixel-title {
@@ -132,8 +136,8 @@ const stackGroups = [
         margin: 0 0 1.25rem 0;
     }
 
-    .section-block + .section-block {
-        margin-top: 1.35rem;
+    .section-block {
+        margin-top: 1.25rem;
         padding-top: 1.15rem;
         border-top: 1px dashed var(--border-dim);
     }
@@ -142,7 +146,7 @@ const stackGroups = [
         font-family: var(--font-pixel);
         font-size: 0.72rem;
         color: var(--retro-yellow);
-        margin: 0 0 0.65rem 0;
+        margin: 0 0 0.75rem 0;
         letter-spacing: 0.03em;
     }
 
@@ -157,41 +161,14 @@ const stackGroups = [
         margin-bottom: 0;
     }
 
-    .stack-list {
-        margin: 0;
+    .side-panel {
         display: flex;
         flex-direction: column;
-        gap: 0.7rem;
-    }
-
-    .stack-row {
-        display: flex;
-        flex-direction: column;
-        gap: 0.22rem;
-        padding-bottom: 0.6rem;
-        border-bottom: 1px dashed var(--border-dim);
-        font-size: 0.83rem;
-    }
-
-    .stack-row:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-
-    .stack-row dt {
-        color: var(--retro-cyan);
-        font-weight: 700;
-        font-size: 0.76rem;
-    }
-
-    .stack-row dd {
-        margin: 0;
-        color: var(--text-muted);
-        line-height: 1.5;
+        justify-content: flex-start;
     }
 
     .spec-list {
-        margin: 0 0 1.15rem 0;
+        margin: 0 0 1.25rem 0;
         display: flex;
         flex-direction: column;
         gap: 0.65rem;
@@ -218,31 +195,6 @@ const stackGroups = [
 
     .is-lime {
         color: var(--retro-lime);
-    }
-
-    .lore-box {
-        padding: 0.75rem 0.85rem;
-        margin-bottom: 1rem;
-        background: var(--bg-panel-alt);
-        border-left: 2px solid var(--retro-purple);
-        font-size: 0.8rem;
-        line-height: 1.45;
-        color: var(--text-muted);
-    }
-
-    .lore-label {
-        display: block;
-        font-weight: 700;
-        color: var(--retro-cyan);
-        margin-bottom: 0.3rem;
-    }
-
-    .lore-box p {
-        margin: 0;
-    }
-
-    .lore-box code {
-        color: var(--retro-yellow);
     }
 
     .terminal-tip {
@@ -275,9 +227,60 @@ const stackGroups = [
         font-size: 0.78rem;
     }
 
+    .stack-panel {
+        grid-column: 1 / -1;
+    }
+
+    .stack-list {
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem 1.5rem;
+    }
+
+    .stack-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 1px dashed var(--border-dim);
+        font-size: 0.83rem;
+    }
+
+    .stack-row:nth-last-child(-n + 2) {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .stack-row dt {
+        color: var(--retro-cyan);
+        font-weight: 700;
+        font-size: 0.76rem;
+    }
+
+    .stack-row dd {
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
     @media (max-width: 780px) {
         .about-layout {
             grid-template-columns: 1fr;
+        }
+
+        .stack-list {
+            grid-template-columns: 1fr;
+        }
+
+        .stack-row:nth-last-child(-n + 2) {
+            border-bottom: 1px dashed var(--border-dim);
+            padding-bottom: 0.65rem;
+        }
+
+        .stack-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
         }
     }
 </style>

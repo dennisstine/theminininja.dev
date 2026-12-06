@@ -1,75 +1,134 @@
 ---
 // apps/web/src/pages/ninjas.astro
-
+import BaseLayout from "../layouts/BaseLayout.astro";
 import Ninja8Bit from "../components/ninjas/Ninja8Bit.astro";
 import Ninja16Bit from "../components/ninjas/Ninja16Bit.astro";
 import Ninja32Bit from "../components/ninjas/Ninja32Bit.astro";
 import NinjaVoxel from "../components/ninjas/NinjaVoxel.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
 
 const variants = [
   {
     id: "01",
     name: "8-Bit Cartridge",
-    spec: "16x14 grid // NES-era",
+    spec: "16x14 // NES",
     desc: "Minimalist pixel silhouette for tight HUD badges and favicons.",
     Component: Ninja8Bit,
   },
   {
     id: "02",
     name: "16-Bit Arcade",
-    spec: "24x20 grid // SNES-era",
+    spec: "24x20 // SNES",
     desc: "Drop-shadowed braces, shaded hood, and cyan eye glints.",
     Component: Ninja16Bit,
   },
   {
     id: "03",
     name: "32-Bit Cyber",
-    spec: "32x28 grid // GBA-era",
+    spec: "32x28 // GBA",
     desc: "Multi-tone mask folds, armored headband plate, and lime optics.",
     Component: Ninja32Bit,
   },
   {
     id: "04",
     name: "Voxel Block",
-    spec: "Isometric Cube // Sandbox",
+    spec: "Iso Cube // Sandbox",
     desc: "Blocky voxel tribute built for late-night crafting sessions.",
     Component: NinjaVoxel,
   },
 ];
+
+const paletteSwatches = [
+  { name: "Void / Stage", token: "#090a10", varName: "--bg-void" },
+  { name: "Cyan Brace", token: "#00f5d4", varName: "--retro-cyan" },
+  { name: "Purple Band", token: "#a855f7", varName: "--retro-purple" },
+  { name: "Lime Accent", token: "#4ade80", varName: "--retro-lime" },
+  { name: "Yellow Highlight", token: "#fde047", varName: "--retro-yellow" },
+];
 ---
 
 <BaseLayout title="theminininja.dev // Ninja Dex" enableScanlines={true}>
-  <section class="retro-panel">
-    <p class="panel-label">> SECRET ARCHIVE // 4d.69.6e.69.20.4e.69.6e.6a.61</p>
-    <h1 class="dex-title">MINI NINJA // SPRITE DEX</h1>
-    <p class="dex-sub">
-      Alternate builds of the
-      <code>
-        {"{"}ninja{"}"}
-      </code>{" "}
-      mark—from 8-bit pixels to blocky voxels.
-    </p>
+  <div class="dex-stack">
+    <section class="retro-panel dex-section">
+      <p class="panel-label">
+        > SECRET ARCHIVE // 4d.69.6e.69.20.4e.69.6e.6a.61
+      </p>
+      <h1 class="dex-title">MINI NINJA // SPRITE DEX</h1>
+      <p class="dex-sub">
+        Alternate builds of the <code>{"{ninja}"}</code> mark—from 8-bit pixels
+        to blocky voxels.
+      </p>
 
-    <div class="dex-grid">
-      {variants.map(({ id, name, spec, desc, Component }) => (
-        <article class="dex-card">
-          <div class="dex-top">
-            <span class="dex-id">#{id}</span>
-            <span class="dex-spec">{spec}</span>
-          </div>
-          <div class="dex-stage">
-            <Component size={76} />
-          </div>
-          <h2 class="dex-name">{name}</h2>
-          <p class="dex-desc">{desc}</p>
-        </article>
-      ))}
+      <div class="dex-grid">
+        {variants.map(({ id, name, spec, desc, Component }) => (
+          <article class="dex-card">
+            <div class="dex-top">
+              <span class="dex-id">#{id}</span>
+              <span class="dex-spec">{spec}</span>
+            </div>
+            <div class="dex-stage">
+              <div class="dex-sprite-frame">
+                <Component size={72} />
+              </div>
+            </div>
+            <h2 class="dex-name">{name}</h2>
+            <p class="dex-desc">{desc}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <div class="dex-subgrid">
+      <section class="retro-panel dex-section">
+        <p class="panel-label">> PALETTE & BRACE SPEC</p>
+        <ul class="swatch-list">
+          {paletteSwatches.map(({ name, token, varName }) => (
+            <li class="swatch-item">
+              <span
+                class="swatch-chip"
+                style={`background: ${token};`}
+                aria-hidden="true"
+              />
+              <div class="swatch-meta">
+                <span class="swatch-name">{name}</span>
+                <code class="swatch-code">
+                  {token} · {varName}
+                </code>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="retro-panel dex-section">
+        <p class="panel-label">> FIELD NOTES // EXPANSION SLOTS</p>
+        <ul class="notes-list">
+          <li>
+            <strong>Navigation:</strong> Reachable directly via{" "}
+            <code>cd /ninjas</code> or <code>Tab</code> route cycling in the
+            bottom terminal.
+          </li>
+          <li>
+            <strong>Next Slots:</strong> Room to add animated walk cycles,
+            theme-aware previews, or additional mascot variants as separate
+            components in <code>components/ninjas/</code>.
+          </li>
+        </ul>
+      </section>
     </div>
-  </section>
+  </div>
 </BaseLayout>
 
 <style>
+  .dex-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .dex-section {
+    margin: 0;
+  }
+
   .dex-title {
     font-family: var(--font-pixel);
     font-size: clamp(1.1rem, 2.5vw, 1.65rem);
@@ -86,7 +145,7 @@ const variants = [
 
   .dex-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
     gap: 1rem;
   }
 
@@ -97,6 +156,7 @@ const variants = [
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
+    min-width: 0;
     transition:
       border-color 0.12s ease,
       transform 0.12s ease;
@@ -109,7 +169,9 @@ const variants = [
 
   .dex-top {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 0.5rem;
     font-size: 0.72rem;
     color: var(--text-muted);
   }
@@ -117,6 +179,14 @@ const variants = [
   .dex-id {
     color: var(--retro-lime);
     font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .dex-spec {
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .dex-stage {
@@ -126,6 +196,23 @@ const variants = [
     justify-content: center;
     background: #090a10;
     border: 1px dashed var(--border-dim);
+    padding: 0.5rem;
+  }
+
+  .dex-sprite-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .dex-sprite-frame :global(svg) {
+    display: block;
+    max-width: 100%;
+    max-height: 92px;
+    width: auto;
+    height: auto;
   }
 
   .dex-name {
@@ -138,5 +225,63 @@ const variants = [
     margin: 0;
     font-size: 0.8rem;
     color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .dex-subgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .swatch-list,
+  .notes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .swatch-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .swatch-chip {
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 1px solid var(--border-dim);
+    flex-shrink: 0;
+  }
+
+  .swatch-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .swatch-name {
+    font-size: 0.82rem;
+    color: var(--text-main);
+    font-weight: 700;
+  }
+
+  .swatch-code {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .notes-list li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .notes-list strong {
+    color: var(--retro-cyan);
   }
 </style>

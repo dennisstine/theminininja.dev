@@ -16,18 +16,19 @@ const {
   enableScanlines = true,
 } = Astro.props;
 
+const isEmbedded = Astro.url.searchParams.get("embed") === "1";
 const currentPath = Astro.url.pathname;
-
-const navItems = [
-  { href: "/", label: "/home" },
-  { href: "/about", label: "/about" },
-  { href: "/contact", label: "/contact" },
-];
+const isGamesActive =
+  currentPath === "/games" || currentPath.startsWith("/games/");
 ---
 
 <!-- 4d.69.6e.69.20.4e.69.6e.6a.61 -->
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html
+  lang="en"
+  data-theme="dark"
+  data-embedded={isEmbedded ? "true" : undefined}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,6 +40,27 @@ const navItems = [
 
     <script is:inline>
       (() => {
+        const isFrameEmbed = () => {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("embed") === "1" || window.self !== window.top;
+          } catch {
+            return false;
+          }
+        };
+
+        const applyEmbedState = (doc = document) => {
+          const embedded = isFrameEmbed();
+          if (embedded) {
+            doc.documentElement.setAttribute("data-embedded", "true");
+            doc.body?.classList.add("is-embedded");
+            doc.documentElement.style.setProperty("--term-extra-pad", "0px");
+          } else {
+            doc.documentElement.removeAttribute("data-embedded");
+            doc.body?.classList.remove("is-embedded");
+          }
+        };
+
         const updateFavicon = (theme, doc = document) => {
           const target =
             theme === "light" ? "/favicon-light.svg" : "/favicon-dark.svg";
@@ -61,6 +83,7 @@ const navItems = [
         };
 
         applySavedTheme(document);
+        applyEmbedState(document);
 
         new MutationObserver(() => {
           const current =
@@ -72,7 +95,14 @@ const navItems = [
         });
 
         document.addEventListener("astro:before-swap", (e) => {
-          if (e && e.newDocument) applySavedTheme(e.newDocument);
+          if (e && e.newDocument) {
+            applySavedTheme(e.newDocument);
+            applyEmbedState(e.newDocument);
+          }
+        });
+
+        document.addEventListener("astro:page-load", () => {
+          applyEmbedState(document);
         });
       })();
     </script>
@@ -85,93 +115,148 @@ const navItems = [
     />
   </head>
 
-  <body class:list={[{ "crt-scanlines": enableScanlines }]}>
+  <body
+    class:list={[
+      { "crt-scanlines": enableScanlines, "is-embedded": isEmbedded },
+    ]}
+  >
     <div class="site-shell">
-      <header class="hud-bar">
-        <a href="/" class="brand-link" title="4d.69.6e.69.20.4e.69.6e.6a.61">
-          <svg
-            width="28"
-            height="24"
-            viewBox="0 0 64 52"
-            fill="none"
-            aria-hidden="true"
+      {!isEmbedded && (
+        <header class="hud-bar">
+          <a
+            href="/"
+            class="brand-link"
+            data-cd-command="cd /home"
+            title="4d.69.6e.69.20.4e.69.6e.6a.61"
           >
-            <path
-              d="M16 4C11 4 10 7 10 12V20C10 23 7 25 4 26C7 27 10 29 10 32V40C10 45 11 48 16 48"
-              stroke="var(--retro-cyan)"
-              stroke-width="4"
-              stroke-linecap="round"
-            />
-            <path
-              d="M48 4C53 4 54 7 54 12V20C54 23 57 25 60 26C57 27 54 29 54 32V40C54 45 53 48 48 48"
-              stroke="var(--retro-cyan)"
-              stroke-width="4"
-              stroke-linecap="round"
-            />
-            <circle
-              cx="32"
-              cy="27"
-              r="13"
-              fill="#2d3142"
-              stroke="var(--retro-purple)"
-              stroke-width="2"
-            />
-            <path d="M40 15L47 11L45 18L49 20L41 21Z" fill="#2d3142" />
-            <rect x="20" y="23" width="24" height="7" rx="2" fill="#f8fafc" />
-            <rect x="24" y="25" width="4" height="3" fill="#0b0c12" />
-            <rect x="36" y="25" width="4" height="3" fill="#0b0c12" />
-          </svg>
-          <span>theminininja.dev</span>
-        </a>
+            <svg
+              width="28"
+              height="24"
+              viewBox="0 0 64 52"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M16 4C11 4 10 7 10 12V20C10 23 7 25 4 26C7 27 10 29 10 32V40C10 45 11 48 16 48"
+                stroke="var(--retro-cyan)"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M48 4C53 4 54 7 54 12V20C54 23 57 25 60 26C57 27 54 29 54 32V40C54 45 53 48 48 48"
+                stroke="var(--retro-cyan)"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="32"
+                cy="27"
+                r="13"
+                fill="#2d3142"
+                stroke="var(--retro-purple)"
+                stroke-width="2"
+              />
+              <path d="M40 15L47 11L45 18L49 20L41 21Z" fill="#2d3142" />
+              <rect x="20" y="23" width="24" height="7" rx="2" fill="#f8fafc" />
+              <rect x="24" y="25" width="4" height="3" fill="#0b0c12" />
+              <rect x="36" y="25" width="4" height="3" fill="#0b0c12" />
+            </svg>
+            <span>theminininja.dev</span>
+          </a>
 
-        <nav class="hud-nav" aria-label="Primary">
-          {navItems.map((item) => (
+          <nav class="hud-nav" aria-label="Primary">
             <a
-              href={item.href}
-              aria-current={currentPath === item.href ? "page" : undefined}
+              href="/"
+              data-cd-command="cd /home"
+              aria-current={
+                currentPath === "/" || currentPath === "/home"
+                  ? "page"
+                  : undefined
+              }
             >
-              {item.label}
+              /home
             </a>
-          ))}
-        </nav>
-
-        <div class="hud-status">
-          <span class="status-indicator">
-            <span class="status-dot"></span>
-            <span>REMOTE // READY</span>
-          </span>
-
-          <fieldset class="theme-pill" aria-label="Color theme">
-            <button
-              type="button"
-              class="theme-pill-btn"
-              data-theme-value="light"
-              aria-pressed="false"
+            <a
+              href="/about"
+              data-cd-command="cd /about"
+              aria-current={currentPath === "/about" ? "page" : undefined}
             >
-              LIGHT
-            </button>
-            <button
-              type="button"
-              class="theme-pill-btn"
-              data-theme-value="dark"
-              aria-pressed="true"
+              /about
+            </a>
+            <a
+              href="/games"
+              data-cd-command="cd /games"
+              aria-current={isGamesActive ? "page" : undefined}
             >
-              DARK
-            </button>
-          </fieldset>
-        </div>
-      </header>
+              /games
+            </a>
+            <a
+              href="/contact"
+              data-cd-command="cd /contact"
+              aria-current={currentPath === "/contact" ? "page" : undefined}
+            >
+              /contact
+            </a>
+          </nav>
+
+          <div class="hud-status">
+            <span class="status-indicator">
+              <span class="status-dot"></span>
+              <span>REMOTE // READY</span>
+            </span>
+
+            <fieldset class="theme-pill" aria-label="Color theme">
+              <button
+                type="button"
+                class="theme-pill-btn"
+                data-theme-value="light"
+                aria-pressed="false"
+              >
+                LIGHT
+              </button>
+              <button
+                type="button"
+                class="theme-pill-btn"
+                data-theme-value="dark"
+                aria-pressed="true"
+              >
+                DARK
+              </button>
+            </fieldset>
+          </div>
+        </header>
+      )}
 
       <main>
         <slot />
       </main>
 
-      <div class="dock-clearance" aria-hidden="true"></div>
+      {!isEmbedded && <div class="dock-clearance" aria-hidden="true"></div>}
     </div>
 
-    <Terminal />
+    {!isEmbedded && <Terminal />}
 
     <style>
+      :global(html[data-embedded="true"]) .hud-bar,
+      :global(html[data-embedded="true"]) .dock-clearance,
+      :global(html[data-embedded="true"]) [data-terminal-root],
+      :global(html[data-embedded="true"]) #terminal,
+      body.is-embedded .hud-bar,
+      body.is-embedded .dock-clearance,
+      body.is-embedded [data-terminal-root],
+      body.is-embedded #terminal {
+        display: none !important;
+      }
+
+      body.is-embedded .site-shell {
+        min-height: 100%;
+        padding: 0;
+      }
+
+      body.is-embedded main {
+        padding: 0;
+      }
+
       .dock-clearance {
         display: block;
         width: 100%;
@@ -199,6 +284,27 @@ const navItems = [
     </style>
 
     <script>
+      const syncEmbeddedFrame = () => {
+        try {
+          const embedded =
+            new URLSearchParams(window.location.search).get("embed") === "1" ||
+            window.self !== window.top;
+          if (embedded) {
+            document.documentElement.setAttribute("data-embedded", "true");
+            document.body.classList.add("is-embedded");
+            document.documentElement.style.setProperty(
+              "--term-extra-pad",
+              "0px",
+            );
+          } else {
+            document.documentElement.removeAttribute("data-embedded");
+            document.body.classList.remove("is-embedded");
+          }
+        } catch {
+          // Ignore frame access errors
+        }
+      };
+
       const getSavedTheme = (): "light" | "dark" => {
         try {
           const saved = localStorage.getItem("ninja-theme");
@@ -250,11 +356,34 @@ const navItems = [
         applyTheme(next, true);
       });
 
+      document.addEventListener("click", (e) => {
+        const link =
+          e.target instanceof Element
+            ? e.target.closest<HTMLAnchorElement>("[data-cd-command]")
+            : null;
+        if (!link) return;
+
+        const cdCommand = link.dataset.cdCommand;
+        const href = link.getAttribute("href") || "/";
+        if (!cdCommand) return;
+
+        window.dispatchEvent(
+          new CustomEvent("ninja:nav-click", {
+            detail: { href, cdCommand },
+          }),
+        );
+      });
+
       document.addEventListener("astro:before-preparation", (e) => {
         const prepEvent = e as Event & { to?: URL };
         const pathname = prepEvent.to?.pathname;
         if (!pathname) return;
-        if (pathname === window.location.pathname) return;
+
+        const normalizedDest = pathname === "/home" ? "/" : pathname;
+        const current =
+          window.location.pathname === "/home" ? "/" : window.location.pathname;
+        if (normalizedDest === current) return;
+
         const cdCommand = pathname === "/" ? "cd /home" : `cd ${pathname}`;
         window.dispatchEvent(
           new CustomEvent("ninja:nav-click", {
@@ -264,12 +393,17 @@ const navItems = [
       });
 
       const syncNavCurrent = () => {
-        const path = window.location.pathname;
+        const rawPath = window.location.pathname;
+        const activePath = rawPath === "/home" ? "/" : rawPath;
         document
           .querySelectorAll<HTMLAnchorElement>(".hud-nav a")
           .forEach((link) => {
-            const href = link.getAttribute("href");
-            if (href === path) {
+            const rawHref = link.getAttribute("href") || "/";
+            const normalizedHref = rawHref === "/home" ? "/" : rawHref;
+            const isGamesMatch =
+              normalizedHref === "/games" &&
+              (activePath === "/games" || activePath.startsWith("/games/"));
+            if (normalizedHref === activePath || isGamesMatch) {
               link.setAttribute("aria-current", "page");
             } else {
               link.removeAttribute("aria-current");
@@ -305,6 +439,20 @@ const navItems = [
       };
 
       const syncDockClearance = () => {
+        try {
+          if (
+            new URLSearchParams(window.location.search).get("embed") === "1" ||
+            window.self !== window.top
+          ) {
+            document.documentElement.style.setProperty(
+              "--term-extra-pad",
+              "0px",
+            );
+            return;
+          }
+        } catch {
+          // Ignore frame access errors
+        }
         const dock = findDock();
         if (!dock) return;
         const height = Math.ceil(dock.getBoundingClientRect().height);
@@ -316,6 +464,7 @@ const navItems = [
       };
 
       const onPageReady = () => {
+        syncEmbeddedFrame();
         syncThemeButtons();
         syncNavCurrent();
         syncStatusDotPhase();
