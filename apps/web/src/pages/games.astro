@@ -1,0 +1,1097 @@
+---
+// apps/web/src/pages/games.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface GameCart {
+    id: string;
+    code: string;
+    title: string;
+    exeName: string;
+    description: string;
+    route: string;
+    shell: "nes" | "snes";
+    accent: string;
+    status: string;
+}
+
+const cartridges: GameCart[] = [
+    {
+        id: "tetromino",
+        code: "NES-TET-89",
+        title: "TETROMINO",
+        exeName: "tetromino.exe",
+        description:
+            "Stack falling four-block pieces, clear rows, and survive before the well tops out.",
+        route: "/games/tetromino",
+        shell: "nes",
+        accent: "var(--retro-cyan)",
+        status: "READY",
+    },
+];
+
+const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRIDGE" : "CARTRIDGES"}`;
+---
+
+<BaseLayout title="theminininja.dev // Games" enableScanlines={true}>
+    <section class="retro-panel cabinet-panel">
+        <div class="cabinet-head">
+            <div>
+                <p class="panel-label">> /GAMES // BYTESTATION 64 RACK</p>
+                <h1 class="cabinet-title">CARTRIDGE SHELF</h1>
+            </div>
+            <span class="cabinet-pill" id="cabinet-count">
+                {cartCountLabel}
+            </span>
+        </div>
+
+        <p class="cabinet-lead">
+            Playable mini-games on console-style cartridges. Select a cart to
+            power up the 4:3 CRT, or use <kbd>load</kbd> in the terminal.
+        </p>
+
+        <div class="cart-shelf">
+            <div class="cart-grid">
+                {cartridges.map((cart) => (
+                    <button
+                        type="button"
+                        class:list={["console-cart", `is-${cart.shell}`]}
+                        style={`--cart-accent: ${cart.accent};`}
+                        data-cart-id={cart.id}
+                        data-cart-title={cart.title}
+                        data-cart-exe={cart.exeName}
+                        data-cart-code={cart.code}
+                        data-cart-route={cart.route}
+                    >
+                        <div class="cart-top-lip" aria-hidden="true">
+                            <span class="top-ridge"></span>
+                            <span class="top-ridge"></span>
+                            <span class="top-ridge"></span>
+                            <span class="top-ridge"></span>
+                        </div>
+
+                        <div class="cart-body">
+                            <div class="cart-side-ribs" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+
+                            <div class="cart-main">
+                                <div class="cart-meta-row">
+                                    <span class="cart-code">{cart.code}</span>
+                                    <span class="cart-status">
+                                        {cart.status}
+                                    </span>
+                                </div>
+
+                                <div class="cart-label">
+                                    <strong class="cart-name">
+                                        {cart.title}
+                                    </strong>
+                                    <p class="cart-desc">{cart.description}</p>
+                                    <span class="cart-play">LOAD CART →</span>
+                                </div>
+                            </div>
+
+                            <div class="cart-side-ribs" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                        </div>
+                    </button>
+                ))}
+
+                <div class="open-slot" aria-label="Future cartridge slot">
+                    <span class="open-slot-title">+ MORE CARTRIDGES SOON</span>
+                    <span class="open-slot-sub">
+                        NEW CARTS & DISKS WILL SLOT IN HERE
+                    </span>
+                </div>
+            </div>
+
+            <div class="shelf-ledge" aria-hidden="true"></div>
+        </div>
+    </section>
+
+    <!-- Shared 4:3 CRT Modal / Drawer strictly clear of docked terminal -->
+    <div
+        class="crt-modal"
+        id="bytestation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="crt-active-title"
+        hidden
+    >
+        <div class="crt-backdrop" id="crt-backdrop"></div>
+
+        <div class="crt-stage-wrap">
+            <div class="crt-bezel" id="crt-bezel" data-power="off">
+                <div class="crt-top-bar">
+                    <div class="crt-identity">
+                        <span class="crt-led" aria-hidden="true"></span>
+                        <span class="crt-sys">BYTESTATION 64</span>
+                        <span class="crt-cart-tag" id="crt-active-title">
+                            NO CART
+                        </span>
+                    </div>
+
+                    <div class="crt-actions">
+                        <button
+                            type="button"
+                            class="crt-btn"
+                            id="crt-reboot-btn"
+                            title="Reboot ByteStation 64"
+                        >
+                            REBOOT
+                        </button>
+                        <button
+                            type="button"
+                            class="crt-btn is-eject"
+                            id="crt-eject-btn"
+                            title="Eject cartridge & power down CRT"
+                        >
+                            EJECT ×
+                        </button>
+                    </div>
+                </div>
+
+                <div class="crt-outer-mold">
+                    <div class="crt-screen-box">
+                        <div class="crt-tube" id="crt-tube">
+                            <div
+                                class="crt-boot-banner"
+                                id="crt-boot-banner"
+                                hidden
+                            >
+                                <span class="boot-line" id="crt-boot-text">
+                                    BYTESTATION 64 BOOTING...
+                                </span>
+                            </div>
+
+                            <iframe
+                                id="crt-game-frame"
+                                class="crt-game-frame"
+                                title="ByteStation 64 Cartridge Viewport"
+                                loading="eager"
+                            ></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="crt-bottom-bar">
+                    <span class="crt-ratio">4:3 CRT // 60HZ</span>
+                    <span class="crt-hint">
+                        TERMINAL: <code>load</code> • <code>reload</code> •{" "}
+                        <code>reboot</code> • <code>exit</code>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</BaseLayout>
+
+<style>
+    .cabinet-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .cabinet-title {
+        font-family: var(--font-pixel);
+        font-size: clamp(1.15rem, 2.6vw, 1.65rem);
+        color: var(--retro-cyan);
+        text-shadow: 3px 3px 0 var(--retro-purple);
+        margin: 0.25rem 0 0 0;
+    }
+
+    .cabinet-pill {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--retro-lime);
+        border: 1px solid var(--retro-lime);
+        padding: 0.18rem 0.5rem;
+        white-space: nowrap;
+    }
+
+    .cabinet-lead {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin: 0 0 1.35rem 0;
+    }
+
+    .cabinet-lead kbd {
+        font-family: var(--font-mono);
+        color: var(--retro-cyan);
+        background: var(--bg-panel-alt);
+        border: 1px solid var(--border-dim);
+        padding: 0.05rem 0.35rem;
+    }
+
+    .cart-shelf {
+        background: var(--bg-void);
+        border: 1px solid var(--border-dim);
+        box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .cart-grid {
+        padding: 1.1rem 1rem 0.9rem;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .shelf-ledge {
+        height: 11px;
+        background: linear-gradient(180deg, #35304d 0%, #1d192e 100%);
+        border-top: 2px solid var(--retro-purple);
+        border-bottom: 2px solid var(--border-dim);
+    }
+
+    .console-cart {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        font-family: var(--font-mono);
+        cursor: pointer;
+        color: #e5e7eb;
+        transition:
+            transform 0.12s ease,
+            box-shadow 0.14s ease,
+            border-color 0.14s ease;
+    }
+
+    .console-cart:hover {
+        transform: translateY(-4px);
+    }
+
+    .console-cart.is-nes {
+        background: linear-gradient(180deg, #4b5268 0%, #323748 100%);
+        border: 2px solid #64748b;
+        border-radius: 5px 5px 3px 3px;
+        box-shadow: 3px 3px 0 #090a10;
+    }
+
+    .console-cart.is-snes {
+        background: linear-gradient(180deg, #47425e 0%, #2b273d 100%);
+        border: 2px solid #7c6fa6;
+        border-radius: 10px 10px 4px 4px;
+        box-shadow: 3px 3px 0 #090a10;
+    }
+
+    .console-cart:hover {
+        border-color: var(--cart-accent, var(--retro-cyan));
+        box-shadow:
+            0 8px 16px rgba(0, 0, 0, 0.5),
+            3px 3px 0 var(--retro-purple);
+    }
+
+    .cart-top-lip {
+        display: flex;
+        gap: 5px;
+        padding: 0.38rem 0.65rem 0.28rem;
+        border-bottom: 1px solid rgba(9, 10, 16, 0.55);
+    }
+
+    .top-ridge {
+        flex: 1;
+        height: 4px;
+        background: #1e2230;
+        border-radius: 1px;
+    }
+
+    .cart-body {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 8px 1fr 8px;
+        gap: 0.45rem;
+        padding: 0.5rem 0.45rem 0.65rem;
+        align-items: stretch;
+    }
+
+    .cart-side-ribs {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 0.2rem 0;
+    }
+
+    .cart-side-ribs span {
+        display: block;
+        height: 3px;
+        background: #181b26;
+        border-radius: 1px;
+    }
+
+    .cart-main {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        min-width: 0;
+    }
+
+    .cart-meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.62rem;
+    }
+
+    .cart-code {
+        color: #e2e8f0;
+        font-weight: 700;
+    }
+
+    .cart-status {
+        color: var(--cart-accent, var(--retro-cyan));
+        font-weight: 700;
+    }
+
+    .cart-label {
+        flex: 1;
+        background: #0d1018;
+        border: 1px solid #334155;
+        border-top: 3px solid var(--cart-accent, var(--retro-cyan));
+        padding: 0.55rem 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+    }
+
+    .cart-name {
+        font-family: var(--font-pixel);
+        font-size: 0.82rem;
+        color: #fde047;
+        text-shadow: 2px 2px 0 var(--retro-purple);
+    }
+
+    .cart-desc {
+        margin: 0;
+        font-size: 0.72rem;
+        line-height: 1.45;
+        color: #cbd5e1;
+    }
+
+    .cart-play {
+        margin-top: auto;
+        padding-top: 0.3rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--cart-accent, var(--retro-cyan));
+    }
+
+    .open-slot {
+        border: 1px dashed var(--border-dim);
+        background: rgba(17, 19, 32, 0.55);
+        padding: 0.9rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 0.25rem;
+        min-height: 124px;
+    }
+
+    .open-slot-title {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.06em;
+    }
+
+    .open-slot-sub {
+        font-size: 0.64rem;
+        color: var(--text-muted);
+        opacity: 0.75;
+    }
+
+    /* 4:3 CRT Modal / Drawer strictly clear of docked terminal */
+    .crt-modal {
+        --real-term-h: 82px;
+        position: fixed;
+        top: 6px;
+        left: 0;
+        right: 0;
+        bottom: calc(var(--real-term-h) + 8px);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.2rem 0.75rem;
+        box-sizing: border-box;
+    }
+
+    .crt-modal[hidden] {
+        display: none;
+    }
+
+    .crt-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(5, 6, 11, 0.82);
+        backdrop-filter: blur(2px);
+    }
+
+    .crt-stage-wrap {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        max-width: 1120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .crt-bezel {
+        --crt-avail-h: calc(100dvh - var(--real-term-h) - 24px);
+        --crt-chrome-h: 48px;
+        --crt-tube-h: min(
+            calc(var(--crt-avail-h) - var(--crt-chrome-h)),
+            calc((100vw - 2.2rem) * 3 / 4),
+            640px
+        );
+        display: flex;
+        flex-direction: column;
+        height: calc(var(--crt-tube-h) + var(--crt-chrome-h));
+        width: min(100%, calc(var(--crt-tube-h) * 4 / 3 + 1.1rem));
+        margin: 0 auto;
+        background: #141724;
+        border: 2px solid var(--retro-cyan);
+        box-shadow:
+            0 10px 28px rgba(0, 0, 0, 0.65),
+            4px 4px 0 var(--retro-purple);
+        border-radius: 14px;
+        padding: 0.38rem 0.55rem 0.34rem;
+        gap: 0.28rem;
+        box-sizing: border-box;
+    }
+
+    .crt-top-bar,
+    .crt-bottom-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        color: #cbd5e1;
+        flex-shrink: 0;
+        line-height: 1.2;
+    }
+
+    .crt-identity {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+    }
+
+    .crt-led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--retro-lime);
+        box-shadow: 0 0 8px var(--retro-lime);
+        flex-shrink: 0;
+    }
+
+    .crt-sys {
+        font-weight: 700;
+        color: var(--retro-cyan);
+        white-space: nowrap;
+    }
+
+    .crt-cart-tag {
+        color: #fde047;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .crt-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-shrink: 0;
+    }
+
+    .crt-btn {
+        background: #0d1018;
+        border: 1px solid #334155;
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        padding: 0.16rem 0.46rem;
+        cursor: pointer;
+    }
+
+    .crt-btn:hover {
+        border-color: var(--retro-cyan);
+        color: var(--retro-cyan);
+    }
+
+    .crt-btn.is-eject:hover {
+        border-color: #fb7185;
+        color: #fb7185;
+    }
+
+    .crt-outer-mold {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        height: 100%;
+        padding: 8px;
+        background: linear-gradient(
+            155deg,
+            #3c4257 0%,
+            #202433 52%,
+            #131621 100%
+        );
+        border: 2px solid #4c536e;
+        border-radius: 24px / 20px;
+        box-shadow:
+            inset 0 2px 3px rgba(255, 255, 255, 0.14),
+            inset 0 -4px 8px rgba(0, 0, 0, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .crt-screen-box {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #07080e;
+        border: 2px solid #0b0d14;
+        border-radius: 20px / 16px;
+        overflow: hidden;
+        box-shadow:
+            inset 0 6px 14px rgba(0, 0, 0, 0.85),
+            inset 0 -5px 12px rgba(0, 0, 0, 0.75),
+            inset 6px 0 12px rgba(0, 0, 0, 0.65),
+            inset -6px 0 12px rgba(0, 0, 0, 0.65);
+    }
+
+    .crt-tube {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .crt-game-frame {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+        background: transparent;
+    }
+
+    .crt-boot-banner {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(5, 6, 11, 0.9);
+        font-family: var(--font-pixel);
+        font-size: clamp(0.72rem, 1.8vw, 1rem);
+        color: var(--retro-cyan);
+        text-shadow: 2px 2px 0 var(--retro-purple);
+        padding: 1rem;
+        text-align: center;
+    }
+
+    .crt-boot-banner[hidden] {
+        display: none;
+    }
+
+    .crt-bottom-bar code {
+        color: var(--retro-lime);
+    }
+
+    .crt-bezel[data-power="booting"] .crt-tube {
+        animation: crt-power-on 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .crt-bezel[data-power="shutting-down"] .crt-tube {
+        animation: crt-power-off 0.32s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+    }
+
+    @keyframes crt-power-on {
+        0% {
+            opacity: 0.2;
+            transform: scaleY(0.015) scaleX(0.45);
+            filter: brightness(2.4);
+        }
+        55% {
+            opacity: 1;
+            transform: scaleY(0.03) scaleX(1.02);
+            filter: brightness(1.7);
+        }
+        100% {
+            opacity: 1;
+            transform: scaleY(1) scaleX(1);
+            filter: brightness(1);
+        }
+    }
+
+    @keyframes crt-power-off {
+        0% {
+            opacity: 1;
+            transform: scaleY(1) scaleX(1);
+            filter: brightness(1.2);
+        }
+        60% {
+            opacity: 1;
+            transform: scaleY(0.02) scaleX(1.03);
+            filter: brightness(2.2);
+        }
+        100% {
+            opacity: 0;
+            transform: scaleY(0.004) scaleX(0.08);
+            filter: brightness(3);
+        }
+    }
+
+    :global(:root[data-theme="light"]) .cabinet-title {
+        text-shadow: 2px 2px 0 rgba(109, 40, 217, 0.2);
+    }
+
+    :global(:root[data-theme="light"]) .cart-shelf {
+        box-shadow: inset 0 6px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    :global(:root[data-theme="light"]) .shelf-ledge {
+        background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+        border-top-color: var(--retro-purple);
+        border-bottom-color: var(--border-dim);
+    }
+
+    :global(:root[data-theme="light"]) .console-cart {
+        color: var(--text-main);
+    }
+
+    :global(:root[data-theme="light"]) .console-cart.is-nes,
+    :global(:root[data-theme="light"]) .console-cart.is-snes {
+        background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+        border-color: #94a3b8;
+        box-shadow: 2px 2px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    :global(:root[data-theme="light"]) .top-ridge,
+    :global(:root[data-theme="light"]) .cart-side-ribs span {
+        background: #94a3b8;
+    }
+
+    :global(:root[data-theme="light"]) .cart-code {
+        color: #0f172a;
+    }
+
+    :global(:root[data-theme="light"]) .cart-label {
+        background: var(--bg-panel);
+        border-color: #cbd5e1;
+        border-top-color: var(--retro-cyan);
+    }
+
+    :global(:root[data-theme="light"]) .cart-name {
+        color: #0f172a;
+        text-shadow: none;
+    }
+
+    :global(:root[data-theme="light"]) .cart-desc {
+        color: var(--text-muted);
+    }
+
+    :global(:root[data-theme="light"]) .open-slot {
+        background: rgba(255, 255, 255, 0.78);
+    }
+
+    :global(:root[data-theme="light"]) .crt-bezel {
+        background: #e2e8f0;
+        border-color: #334155;
+        box-shadow:
+            0 12px 32px rgba(15, 23, 42, 0.25),
+            4px 4px 0 #6d28d9;
+    }
+
+    :global(:root[data-theme="light"]) .crt-outer-mold {
+        background: linear-gradient(
+            155deg,
+            #cbd5e1 0%,
+            #94a3b8 55%,
+            #64748b 100%
+        );
+        border-color: #475569;
+        box-shadow:
+            inset 0 2px 3px rgba(255, 255, 255, 0.65),
+            inset 0 -4px 8px rgba(15, 23, 42, 0.35);
+    }
+
+    :global(:root[data-theme="light"]) .crt-screen-box {
+        background: #f8fafc;
+        border-color: #334155;
+        box-shadow:
+            inset 0 5px 12px rgba(15, 23, 42, 0.22),
+            inset 0 -4px 10px rgba(15, 23, 42, 0.16),
+            inset 5px 0 10px rgba(15, 23, 42, 0.15),
+            inset -5px 0 10px rgba(15, 23, 42, 0.15);
+    }
+
+    :global(:root[data-theme="light"]) .crt-top-bar,
+    :global(:root[data-theme="light"]) .crt-bottom-bar {
+        color: #1e293b;
+    }
+
+    :global(:root[data-theme="light"]) .crt-sys {
+        color: #0e7490;
+    }
+
+    :global(:root[data-theme="light"]) .crt-cart-tag {
+        color: #6d28d9;
+        font-weight: 700;
+    }
+
+    :global(:root[data-theme="light"]) .crt-btn {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    :global(:root[data-theme="light"]) .crt-bottom-bar code {
+        color: #15803d;
+        font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .console-cart,
+        .crt-bezel,
+        .crt-bezel[data-power="booting"] .crt-tube,
+        .crt-bezel[data-power="shutting-down"] .crt-tube {
+            animation: none;
+            transition: none;
+        }
+
+        .console-cart:hover {
+            transform: none;
+        }
+    }
+</style>
+
+<script>
+    const AUTOLOAD_CART_KEY = "bytestation:autoload";
+    const ACTIVE_CART_KEY = "bytestation:active-cart";
+
+    const initGamesShelf = () => {
+        const modal = document.getElementById(
+            "bytestation-modal",
+        ) as HTMLElement | null;
+        const bezel = document.getElementById(
+            "crt-bezel",
+        ) as HTMLElement | null;
+        const backdrop = document.getElementById("crt-backdrop");
+        const ejectBtn = document.getElementById("crt-eject-btn");
+        const rebootBtn = document.getElementById("crt-reboot-btn");
+        const activeTitleEl = document.getElementById("crt-active-title");
+        const bootBannerEl = document.getElementById(
+            "crt-boot-banner",
+        ) as HTMLElement | null;
+        const bootTextEl = document.getElementById("crt-boot-text");
+        const frameEl = document.getElementById(
+            "crt-game-frame",
+        ) as HTMLIFrameElement | null;
+
+        if (!modal || !bezel || !frameEl) return;
+
+        const syncTerminalClearance = () => {
+            const dock = document.querySelector<HTMLElement>(
+                "[data-terminal-root], #terminal",
+            );
+            const h = dock
+                ? Math.ceil(dock.getBoundingClientRect().height)
+                : 82;
+            modal.style.setProperty("--real-term-h", `${Math.max(44, h)}px`);
+        };
+
+        syncTerminalClearance();
+        if (modal.dataset.bound === "true") return;
+        modal.dataset.bound = "true";
+
+        window.addEventListener("resize", syncTerminalClearance);
+        document.addEventListener("click", (e) => {
+            if (
+                e.target instanceof Element &&
+                e.target.closest("[data-terminal-root], #terminal")
+            ) {
+                window.requestAnimationFrame(syncTerminalClearance);
+            }
+        });
+
+        const cartCatalog: Record<
+            string,
+            {
+                id: string;
+                title: string;
+                exeName: string;
+                code: string;
+                route: string;
+            }
+        > = {
+            tetromino: {
+                id: "tetromino",
+                title: "TETROMINO",
+                exeName: "tetromino.exe",
+                code: "NES-TET-89",
+                route: "/games/tetromino",
+            },
+        };
+
+        let activeCart: {
+            id: string;
+            title: string;
+            exeName: string;
+            code: string;
+            route: string;
+        } | null = null;
+        let isLoadingCart = false;
+        let bootTimer = 0;
+        let shutdownTimer = 0;
+
+        const getEmbedSrc = (route: string) =>
+            `${route}${route.includes("?") ? "&" : "?"}embed=1`;
+
+        const setStoredActiveCart = (title: string | null) => {
+            try {
+                if (title) {
+                    sessionStorage.setItem(ACTIVE_CART_KEY, title);
+                } else {
+                    sessionStorage.removeItem(ACTIVE_CART_KEY);
+                }
+            } catch {
+                // Ignore storage errors
+            }
+        };
+
+        const emitConsoleState = (
+            state: "loaded" | "unloaded" | "rebooted" | "already-running",
+            cartTitle = "",
+            exeName = "",
+            fromShelf = false,
+        ) => {
+            window.dispatchEvent(
+                new CustomEvent("bytestation:state", {
+                    detail: {
+                        system: "ByteStation 64",
+                        codename: "SegFault 64",
+                        state,
+                        cart: cartTitle,
+                        exe: exeName,
+                        fromShelf,
+                    },
+                }),
+            );
+        };
+
+        const showBootMessage = (msg: string, durationMs = 340) => {
+            window.clearTimeout(bootTimer);
+            if (bootBannerEl && bootTextEl) {
+                bootTextEl.textContent = msg;
+                bootBannerEl.hidden = false;
+            }
+            bootTimer = window.setTimeout(() => {
+                if (bootBannerEl) bootBannerEl.hidden = true;
+            }, durationMs);
+        };
+
+        const loadCartridge = (
+            cart: {
+                id: string;
+                title: string;
+                exeName?: string;
+                code: string;
+                route: string;
+            },
+            options?: { fromTerminal?: boolean; fromShelf?: boolean },
+        ) => {
+            const normalized = {
+                ...cart,
+                exeName: cart.exeName || `${cart.id.toLowerCase()}.exe`,
+            };
+            if (isLoadingCart) return;
+            if (
+                activeCart &&
+                activeCart.id === normalized.id &&
+                !modal.hidden
+            ) {
+                if (options?.fromTerminal) {
+                    emitConsoleState(
+                        "already-running",
+                        normalized.title,
+                        normalized.exeName,
+                    );
+                }
+                return;
+            }
+
+            isLoadingCart = true;
+            window.clearTimeout(shutdownTimer);
+            syncTerminalClearance();
+            activeCart = normalized;
+            setStoredActiveCart(normalized.title);
+            modal.hidden = false;
+            if (activeTitleEl) {
+                activeTitleEl.textContent = `[ ${normalized.title} // ${normalized.code} ]`;
+            }
+
+            bezel.dataset.power = "booting";
+            showBootMessage(
+                `BYTESTATION 64 // LOADING ${normalized.title}...`,
+                360,
+            );
+            frameEl.src = getEmbedSrc(normalized.route);
+
+            window.setTimeout(() => {
+                isLoadingCart = false;
+                if (bezel.dataset.power === "booting") {
+                    bezel.dataset.power = "on";
+                }
+            }, 350);
+
+            emitConsoleState(
+                "loaded",
+                normalized.title,
+                normalized.exeName,
+                Boolean(options?.fromShelf),
+            );
+        };
+
+        const rebootSystem = () => {
+            if (modal.hidden) return;
+            const current = activeCart;
+            bezel.dataset.power = "shutting-down";
+            showBootMessage("BYTESTATION 64 REBOOTING...", 520);
+
+            window.setTimeout(() => {
+                bezel.dataset.power = "booting";
+                showBootMessage(
+                    current
+                        ? `BYTESTATION 64 // RELOADING ${current.title}...`
+                        : "BYTESTATION 64 READY",
+                    360,
+                );
+                if (current) {
+                    frameEl.src = "about:blank";
+                    requestAnimationFrame(() => {
+                        frameEl.src = getEmbedSrc(current.route);
+                    });
+                }
+                window.setTimeout(() => {
+                    if (bezel.dataset.power === "booting")
+                        bezel.dataset.power = "on";
+                }, 350);
+                emitConsoleState(
+                    "rebooted",
+                    current?.title || "",
+                    current?.exeName || "",
+                );
+            }, 280);
+        };
+
+        const shutdownAndReturnToShelf = () => {
+            if (modal.hidden) return;
+            window.clearTimeout(bootTimer);
+            window.clearTimeout(shutdownTimer);
+            isLoadingCart = false;
+
+            const previousTitle = activeCart?.title || "";
+            const previousExe = activeCart?.exeName || "cartridge.exe";
+            setStoredActiveCart(null);
+            bezel.dataset.power = "shutting-down";
+
+            shutdownTimer = window.setTimeout(() => {
+                modal.hidden = true;
+                bezel.dataset.power = "off";
+                if (bootBannerEl) bootBannerEl.hidden = true;
+                frameEl.src = "about:blank";
+                activeCart = null;
+                if (activeTitleEl) activeTitleEl.textContent = "NO CART";
+                emitConsoleState("unloaded", previousTitle, previousExe);
+            }, 310);
+        };
+
+        document
+            .querySelectorAll<HTMLButtonElement>("[data-cart-id]")
+            .forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    loadCartridge(
+                        {
+                            id: btn.dataset.cartId || "tetromino",
+                            title: btn.dataset.cartTitle || "TETROMINO",
+                            exeName: btn.dataset.cartExe || "tetromino.exe",
+                            code: btn.dataset.cartCode || "NES-TET-89",
+                            route: btn.dataset.cartRoute || "/games/tetromino",
+                        },
+                        { fromShelf: true },
+                    );
+                });
+            });
+
+        ejectBtn?.addEventListener("click", shutdownAndReturnToShelf);
+        backdrop?.addEventListener("click", shutdownAndReturnToShelf);
+        rebootBtn?.addEventListener("click", rebootSystem);
+
+        window.addEventListener("bytestation:cmd", (ev: Event) => {
+            const detail = (
+                ev as CustomEvent<{ action?: string; target?: string }>
+            ).detail;
+            if (!detail?.action) return;
+
+            if (detail.action === "load") {
+                const query = (detail.target || "")
+                    .trim()
+                    .toLowerCase()
+                    .replace(/\.exe$/, "");
+                if (!query || query === "tetromino") {
+                    loadCartridge(cartCatalog.tetromino, {
+                        fromTerminal: true,
+                    });
+                }
+            } else if (detail.action === "reboot") {
+                rebootSystem();
+            } else if (detail.action === "shutdown") {
+                shutdownAndReturnToShelf();
+            }
+        });
+
+        try {
+            const pendingCartId = sessionStorage.getItem(AUTOLOAD_CART_KEY);
+            if (pendingCartId) {
+                sessionStorage.removeItem(AUTOLOAD_CART_KEY);
+                const match = cartCatalog[pendingCartId.toLowerCase()];
+                if (match) {
+                    loadCartridge(match, { fromTerminal: true });
+                }
+            }
+        } catch {
+            // Ignore storage errors
+        }
+    };
+
+    initGamesShelf();
+    document.addEventListener("astro:page-load", initGamesShelf);
+</script>
