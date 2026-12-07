@@ -1063,8 +1063,8 @@ const {
       if (formulaEl) {
         formulaEl.innerHTML = [
           `<span class="score-pill">${getLootSvg("floppy")} LOOT <strong>+${itemsScore}</strong></span>`,
-          `<span class="score-pill is-bugs">${getBugSvg("npe")} BUGS (${bugsCleared}×10) <strong>+${bugsBonus}</strong></span>`,
-          `<span class="score-pill is-time">⏱ ${elapsedSec.toFixed(1)}s (${timeBlocks}×5) <strong>+${timeBonus}</strong></span>`,
+          `<span class="score-pill is-bugs">${getBugSvg("npe")} BUGS (${bugsCleared}x10) <strong>+${bugsBonus}</strong></span>`,
+          `<span class="score-pill is-time">⏱ ${elapsedSec.toFixed(1)}s (${timeBlocks}x5) <strong>+${timeBonus}</strong></span>`,
         ].join("");
       }
 
@@ -1088,14 +1088,14 @@ const {
         const lootChipsHtml = lootSpecs
           .map(({ key, label, pts }) => {
             const count = Number(lc[key] || 0);
-            return `<span class="loot-stat${count > 0 ? " is-earned" : ""}">${getLootSvg(key)} ${label} ×${count} (${count * pts})</span>`;
+            return `<span class="loot-stat${count > 0 ? " is-earned" : ""}">${getLootSvg(key)} ${label} x${count} (${count * pts})</span>`;
           })
           .join("");
 
         const bugChipsHtml = bugSpecs
           .map(({ key, label }) => {
             const count = Number(bc[key] || 0);
-            return `<span class="loot-stat is-bug-item${count > 0 ? " is-earned" : ""}">${getBugSvg(key)} ${label} ×${count}</span>`;
+            return `<span class="loot-stat is-bug-item${count > 0 ? " is-earned" : ""}">${getBugSvg(key)} ${label} x${count}</span>`;
           })
           .join("");
 
