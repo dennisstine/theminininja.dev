@@ -455,6 +455,10 @@ const isGamesActive =
         }
         const dock = findDock();
         if (!dock) return;
+        if (dock.dataset.minimized === "true") {
+          document.documentElement.style.setProperty("--term-extra-pad", "0px");
+          return;
+        }
         const height = Math.ceil(dock.getBoundingClientRect().height);
         const extraPad = height > 120 ? Math.max(0, height - 88) : 0;
         document.documentElement.style.setProperty(

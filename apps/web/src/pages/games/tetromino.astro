@@ -1,12 +1,14 @@
 ---
 // apps/web/src/pages/games/tetromino.astro
 import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const isEmbedded = Astro.url.searchParams.get("embed") === "1";
 ---
 
-<BaseLayout title="theminininja.dev // Tetromino" enableScanlines={true}>
+<BaseLayout title="theminininja.dev // Tetromino" enableScanlines={!isEmbedded}>
     <section class="retro-panel tetromino-shell">
         <div class="module-bar">
-            <p class="module-label">> CARTRIDGE // TETROMINO.EXE</p>
+            <p class="module-label">{">"} CARTRIDGE // TETROMINO.EXE</p>
             <hr class="module-divider" />
         </div>
 
@@ -255,20 +257,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     :global(body.is-embedded) .tetromino-shell {
         border: none;
         box-shadow: none;
-        background:
-            linear-gradient(rgba(0, 245, 212, 0.025) 1px, transparent 1px),
-            linear-gradient(
-                90deg,
-                rgba(0, 245, 212, 0.025) 1px,
-                transparent 1px
-            ),
-            radial-gradient(circle at 50% 45%, #121728 0%, #07080d 100%);
-        background-size:
-            24px 24px,
-            24px 24px,
-            100% 100%;
-        padding: 0.35rem 0.65rem;
+        background: transparent;
+        padding: 0.5rem 0.75rem;
         margin: 0;
+        width: 100%;
         height: 100%;
         box-sizing: border-box;
         display: flex;
@@ -279,26 +271,19 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     :global(html[data-embedded="true"]) .tetromino-cabinet,
     :global(body.is-embedded) .tetromino-cabinet {
         animation: none;
-        background: rgba(9, 11, 18, 0.72);
+        background: transparent;
         background-image: none;
-        border: 1px solid rgba(0, 245, 212, 0.24);
-        box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
-        padding: 0.35rem 0.55rem 0.4rem;
-        max-width: 540px;
+        border: none;
+        box-shadow: none;
+        padding: 0.25rem 0.4rem 0.3rem;
+        max-width: 100%;
         width: 100%;
         height: 100%;
-        max-height: 100%;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
-        justify-content: flex-start;
-        gap: 0.28rem;
-    }
-
-    :global(html[data-embedded="true"]) .cabinet-topbar,
-    :global(body.is-embedded) .cabinet-topbar {
-        margin-bottom: 0;
-        padding-bottom: 0.22rem;
+        justify-content: center;
+        gap: 0.4rem;
     }
 
     :global(html[data-embedded="true"]) .tetromino-stage,
@@ -306,12 +291,28 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         flex: 1 1 auto;
         min-height: 0;
         width: 100%;
-        max-width: 440px;
+        max-width: 680px;
+        margin: 0 auto;
+        padding-top: 1.25rem;
+        display: grid;
+        grid-template-columns: auto minmax(156px, 184px);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 0 1.15rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    :global(html[data-embedded="true"]) .tetromino-stage,
+    :global(body.is-embedded) .tetromino-stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        max-width: 720px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: auto minmax(122px, 138px);
+        grid-template-columns: auto minmax(150px, 190px);
         grid-template-rows: minmax(0, 1fr) auto;
-        gap: 0.32rem 0.85rem;
+        gap: 0.45rem 1.25rem;
         align-items: stretch;
         justify-content: center;
     }
@@ -325,8 +326,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         aspect-ratio: 1 / 2;
         width: auto;
         box-sizing: border-box;
-        padding: 3px;
-        box-shadow: 0 0 18px rgba(0, 245, 212, 0.14);
+        padding: 4px;
+        box-shadow: 0 0 24px rgba(0, 245, 212, 0.16);
     }
 
     :global(html[data-embedded="true"]) #tetromino-board,
@@ -340,13 +341,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         grid-column: 1;
         grid-row: 2;
         width: 100%;
-        gap: 0.24rem;
+        gap: 0.3rem;
     }
 
     :global(html[data-embedded="true"]) .ddr-key,
     :global(body.is-embedded) .ddr-key {
-        padding: 0.2rem 0.16rem;
-        min-height: 32px;
+        padding: 0.25rem 0.2rem;
+        min-height: 36px;
     }
 
     :global(html[data-embedded="true"]) .tetromino-hud,
@@ -355,35 +356,35 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         grid-row: 1 / -1;
         height: 100%;
         justify-content: space-between;
-        gap: 0.32rem;
+        gap: 0.45rem;
         min-width: 0;
     }
 
     :global(html[data-embedded="true"]) .hud-stats-stack,
     :global(body.is-embedded) .hud-stats-stack {
-        gap: 0.28rem;
+        gap: 0.4rem;
     }
 
     :global(html[data-embedded="true"]) .hud-box,
     :global(body.is-embedded) .hud-box {
-        padding: 0.28rem 0.48rem;
+        padding: 0.4rem 0.6rem;
         background: rgba(14, 17, 29, 0.92);
     }
 
     :global(html[data-embedded="true"]) .hud-lbl,
     :global(body.is-embedded) .hud-lbl {
-        font-size: 0.6rem;
+        font-size: 0.66rem;
     }
 
     :global(html[data-embedded="true"]) .hud-val,
     :global(body.is-embedded) .hud-val {
-        font-size: 0.84rem;
+        font-size: 1rem;
     }
 
     :global(html[data-embedded="true"]) #tetromino-next,
     :global(body.is-embedded) #tetromino-next {
-        width: 56px;
-        height: 56px;
+        width: 78px;
+        height: 78px;
     }
 
     .tetromino-cabinet {
