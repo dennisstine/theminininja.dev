@@ -49,8 +49,7 @@ const stackGroups = [
             <h1 class="pixel-title glitch-text">ABOUT</h1>
             <p class="lead-copy">
                 Seasoned developer-turned-DevOps engineer focused on fast
-                execution, modernizing systems, and automating reliable
-                releases.
+                execution, modernizing systems, and reliable delivery.
             </p>
 
             <div class="section-block">
@@ -58,18 +57,12 @@ const stackGroups = [
                 <p>
                     With 15+ years across software engineering and
                     infrastructure, I came up through Programmer I, II, and
-                    Senior roles—transitioning into DevOps in my first
-                    post-college role before stepping into DevOps full-time.
+                    Senior roles before stepping into DevOps full-time.
                 </p>
                 <p>
-                    In my current role, I own end-to-end CI/CD across GitLab
-                    (moving to GitHub), Jenkins, SonarQube, and Nexus (formerly
-                    used Artifactory), and administer isolated AWS accounts
-                    spanning standard and private/payment-network environments.
-                    After migrating from on-prem to AWS-native services, I'm
-                    leading container modernization from multi-tenant / "shared"
-                    EC2 and dedicated Elastic Beanstalk instances toward Amazon
-                    EKS, alongside 24/7/365 support and continuous security
+                    Own CI/CD pipelines and isolated AWS environments—driving
+                    cloud migration and modernization from EC2 and Elastic
+                    Beanstalk to EKS with 24/7/365 support and continuous
                     patching.
                 </p>
             </div>
@@ -262,6 +255,34 @@ const stackGroups = [
         margin: 0;
         color: var(--text-muted);
         line-height: 1.5;
+    }
+
+    @media (min-width: 1440px) {
+        .about-layout {
+            gap: 1.5rem;
+        }
+
+        .lead-copy {
+            font-size: 0.98rem;
+        }
+
+        .section-block p {
+            font-size: 0.9rem;
+        }
+
+        .spec-row {
+            font-size: 0.86rem;
+        }
+
+        .stack-list {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.15rem 1.75rem;
+        }
+
+        .stack-row:nth-last-child(-n + 3) {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
     }
 
     @media (max-width: 780px) {

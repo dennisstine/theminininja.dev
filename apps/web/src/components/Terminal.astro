@@ -165,7 +165,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
           <li>
             Loading a cartridge on <code class="is-cyan">/games</code> switches
             the prompt to <code class="is-lime">[ByteStation 64]</code> with{" "}
-            <code class="is-yellow">load</code>,{" "}
             <code class="is-yellow">reload</code>,{" "}
             <code class="is-yellow">reboot</code>,{" "}
             <code class="is-yellow">--version</code>, and{" "}
@@ -252,7 +251,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     bottom: 0;
     margin-inline: auto;
     transform: none;
-    width: min(100%, 1040px);
+    width: min(100%, var(--shell-max, 1040px));
     max-width: 100%;
     box-sizing: border-box;
     overflow: hidden;
@@ -709,7 +708,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
   const DEFAULT_LOG_MAX_HEIGHT = 135;
   const MIN_LOG_MAX_HEIGHT = 90;
-  const AUTOLOAD_CART_KEY = "bytestation:autoload";
   const ACTIVE_CART_KEY = "bytestation:active-cart";
 
   const isEmbeddedContext = () => {
@@ -857,7 +855,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   let showAnnivDate = false;
   let showLongUptime = false;
   let lastLoggedNavKey = "";
-  let lastMountedCart = "";
 
   const win = window as unknown as {
     __ninjaTerminalBound?: boolean;
@@ -912,7 +909,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "sl",
     "clear",
     "cd",
-    "load",
     "reload",
     "reboot",
     "restart",
@@ -954,10 +950,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       );
       const list = routePool.length > 0 ? routePool : CD_ROUTE_CANDIDATES;
       return list.map((route) => `cd ${route}`);
-    }
-
-    if (lower.startsWith("load ")) {
-      return ["load tetromino", "load tetromino.exe"];
     }
 
     const cmdPool = COMMAND_CANDIDATES.filter((c) => c.startsWith(lower));
@@ -1346,7 +1338,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   };
 
   const staticResponses: Record<string, string> = {
-    help: "Commands: help, whoami, dev, ops, hex, log, banner, ls, clear | Nav: cd /home, cd /about, cd /games, cd /contact | ByteStation 64: load, reload, reboot, exit, --version",
+    help: "Commands: help, whoami, dev, ops, hex, log, banner, ls, clear | Nav: cd /home, cd /about, cd /games, cd /contact | ByteStation 64: reload, reboot, exit, --version",
     whoami:
       "dev -> devops engineer // move fast & break nothing, 24/7/365, 100% remote.",
     dev: "I put the Dev in DevOps.",
@@ -1400,7 +1392,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       return `<span class="is-lime">${escapeHtml(p)}</span> <span class="is-cyan">${escapeHtml(content)}</span>`;
     }
     if (variant === "runner") {
-      return `<span class="log-prefix">[RUNNER]</span> ${content}`;
+      return `<span class="log-prefix">[NINJA RUNNER]</span> ${content}`;
     }
     if (variant === "warn") {
       return `<span class="is-yellow">[ERR]</span> ${escapeHtml(content)}`;
@@ -1435,7 +1427,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   const logUnexpectedCrashIfMounted = (destPath: string) => {
     const activeCart = getActiveCartName();
     if (!activeCart) return;
-    lastMountedCart = "";
     setActiveCartName(null);
     if (window.location.pathname === "/games" && destPath !== "/games") {
       writeLine(
@@ -1466,10 +1457,9 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       ev as CustomEvent<{
         system?: string;
         codename?: string;
-        state?: "loaded" | "unloaded" | "rebooted" | "already-running";
+        state?: "loaded" | "unloaded" | "rebooted";
         cart?: string;
         exe?: string;
-        fromShelf?: boolean;
       }>
     ).detail;
     if (!detail?.state) return;
@@ -1479,14 +1469,11 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       detail.exe || `${cartName.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.exe`;
 
     if (detail.state === "loaded") {
-      lastMountedCart = cartName;
       setActiveCartName(cartName);
-      if (detail.fromShelf) {
-        writeLine(
-          `<span class="is-cyan">[ByteStation 64]</span> load ${escapeHtml(exeName)}`,
-          "raw",
-        );
-      }
+      writeLine(
+        `<span class="is-cyan">[ByteStation 64]</span> load ${escapeHtml(exeName)}`,
+        "raw",
+      );
       writeLine(
         `<span class="is-cyan">[ByteStation 64]</span> starting ${escapeHtml(exeName)}............. <span class="is-lime">done</span>`,
         "raw",
@@ -1495,18 +1482,12 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         setPromptDisplay("[ByteStation 64]");
       }
       setMinimized(true, false);
-    } else if (detail.state === "already-running") {
-      writeLine(
-        `<span class="is-yellow">[ByteStation 64]</span> <strong>${escapeHtml(cartName)}</strong> is already running.`,
-        "raw",
-      );
     } else if (detail.state === "rebooted") {
       writeLine(
         `<span class="is-lime">[ByteStation 64]</span> System rebooted${detail.cart ? ` — reloaded <strong>${escapeHtml(cartName)}</strong>` : ""}.`,
         "raw",
       );
     } else if (detail.state === "unloaded") {
-      lastMountedCart = "";
       setActiveCartName(null);
       writeLine(
         `<span class="is-yellow">[ByteStation 64]</span> stopping ${escapeHtml(exeName)}............. <span class="is-lime">done</span>`,
@@ -1657,7 +1638,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     }
     historyIndex = -1;
     if (!isGamesRoute()) {
-      lastMountedCart = "";
       setActiveCartName(null);
     }
     getRoot()?.classList.add("no-anim");
@@ -1863,7 +1843,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
           writeLine(`<span class="is-cyan">SegFault-64</span>`, "raw");
         } else {
           writeLine(
-            `ByteStation 64 is not running. Load a cartridge first.`,
+            `ByteStation 64 is not running. Select a cartridge on /games first.`,
             "warn",
           );
         }
@@ -1877,31 +1857,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         const target = cdTargetMap[normalizedArg];
 
         if (target) {
-          if (target.href === "/games/tetromino") {
-            try {
-              sessionStorage.setItem(AUTOLOAD_CART_KEY, "tetromino");
-            } catch {
-              // Ignore storage errors
-            }
-            if (window.location.pathname === "/games") {
-              writeLine(raw, "cmd");
-              window.dispatchEvent(
-                new CustomEvent("bytestation:cmd", {
-                  detail: { action: "load", target: "tetromino" },
-                }),
-              );
-              focusShellInput();
-              return;
-            }
-            logUnexpectedCrashIfMounted("/games");
-            queueNavLog("cd /games", "/games");
-            armRefocusOnNextLoad();
-            window.setTimeout(() => {
-              navigate("/games");
-            }, 120);
-            return;
-          }
-
           if (target.href === window.location.pathname) {
             focusShellInput();
             return;
@@ -1932,45 +1887,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
           "warn",
         );
         focusShellInput();
-        return;
-      }
-
-      if (cmd === "load" || cmd.startsWith("load ")) {
-        const cartTarget = (cmd === "load" ? "tetromino" : raw.slice(5).trim())
-          .toLowerCase()
-          .replace(/\.exe$/, "");
-
-        writeLine(raw, "cmd");
-
-        if (cartTarget !== "" && cartTarget !== "tetromino") {
-          writeLine(
-            `load: unknown cartridge ${QUOT}${raw.slice(5).trim()}${QUOT}. Available: tetromino`,
-            "warn",
-          );
-          focusShellInput();
-          return;
-        }
-
-        if (window.location.pathname === "/games") {
-          window.dispatchEvent(
-            new CustomEvent("bytestation:cmd", {
-              detail: { action: "load", target: "tetromino" },
-            }),
-          );
-          focusShellInput();
-          return;
-        }
-
-        try {
-          sessionStorage.setItem(AUTOLOAD_CART_KEY, "tetromino");
-        } catch {
-          // Ignore storage errors
-        }
-        queueNavLog("cd /games", "/games");
-        armRefocusOnNextLoad();
-        window.setTimeout(() => {
-          navigate("/games");
-        }, 120);
         return;
       }
 

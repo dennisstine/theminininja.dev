@@ -17,11 +17,11 @@ interface GameCart {
 const cartridges: GameCart[] = [
     {
         id: "tetromino",
-        code: "NES-TET-89",
+        code: "TET-89",
         title: "TETROMINO",
         exeName: "tetromino.exe",
         description:
-            "Stack falling four-block pieces, clear rows, and survive before the well tops out.",
+            "Stack falling four-block pieces, clear rows, and survive before the stack overflows.",
         route: "/games/tetromino",
         shell: "nes",
         accent: "var(--retro-cyan)",
@@ -36,7 +36,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
     <section class="retro-panel cabinet-panel">
         <div class="cabinet-head">
             <div>
-                <p class="panel-label">> /GAMES // BYTESTATION 64 RACK</p>
+                <p class="panel-label">{">"} /GAMES // BYTESTATION 64 RACK</p>
                 <h1 class="cabinet-title">CARTRIDGE SHELF</h1>
             </div>
             <span class="cabinet-pill" id="cabinet-count">
@@ -46,7 +46,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
 
         <p class="cabinet-lead">
             Playable mini-games on console-style cartridges. Select a cart to
-            power up the 4:3 CRT, or use <kbd>load</kbd> in the terminal.
+            power up the 4:3 CRT.
         </p>
 
         <div class="cart-shelf">
@@ -186,8 +186,8 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
                 <div class="crt-bottom-bar">
                     <span class="crt-ratio">4:3 CRT // 60HZ</span>
                     <span class="crt-hint">
-                        TERMINAL: <code>load</code> • <code>reload</code> •{" "}
-                        <code>reboot</code> • <code>exit</code>
+                        TERMINAL: <code>reload</code> • <code>reboot</code> •{" "}
+                        <code>exit</code>
                     </span>
                 </div>
             </div>
@@ -423,7 +423,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
         left: 0;
         right: 0;
         bottom: calc(var(--real-term-h) + 8px);
-        z-index: 40;
+        z-index: 35;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -436,10 +436,9 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
     }
 
     .crt-backdrop {
-        position: absolute;
+        position: fixed;
         inset: 0;
-        background: rgba(5, 6, 11, 0.82);
-        backdrop-filter: blur(2px);
+        background: rgba(5, 6, 11, 0.35);
     }
 
     .crt-stage-wrap {
@@ -447,7 +446,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
         z-index: 2;
         width: 100%;
         height: 100%;
-        max-width: 1120px;
+        max-width: var(--shell-max, 1120px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -476,6 +475,22 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
         padding: 0.38rem 0.55rem 0.34rem;
         gap: 0.28rem;
         box-sizing: border-box;
+    }
+
+    @media (min-width: 1440px) {
+        .cart-grid {
+            grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+            gap: 1.25rem;
+            padding: 1.35rem 1.25rem 1.15rem;
+        }
+
+        .crt-bezel {
+            --crt-tube-h: min(
+                calc(var(--crt-avail-h) - var(--crt-chrome-h)),
+                calc((100vw - 2.2rem) * 3 / 4),
+                760px
+            );
+        }
     }
 
     .crt-top-bar,
@@ -794,7 +809,6 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
 </style>
 
 <script>
-    const AUTOLOAD_CART_KEY = "bytestation:autoload";
     const ACTIVE_CART_KEY = "bytestation:active-cart";
 
     const initGamesShelf = () => {
@@ -828,37 +842,12 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
             modal.style.setProperty("--real-term-h", `${Math.max(44, h)}px`);
         };
 
-        syncTerminalClearance();
-        if (modal.dataset.bound === "true") return;
-        modal.dataset.bound = "true";
-
-        window.addEventListener("resize", syncTerminalClearance);
-        document.addEventListener("click", (e) => {
-            if (
-                e.target instanceof Element &&
-                e.target.closest("[data-terminal-root], #terminal")
-            ) {
-                window.requestAnimationFrame(syncTerminalClearance);
-            }
-        });
-
-        const cartCatalog: Record<
-            string,
-            {
-                id: string;
-                title: string;
-                exeName: string;
-                code: string;
-                route: string;
-            }
-        > = {
-            tetromino: {
-                id: "tetromino",
-                title: "TETROMINO",
-                exeName: "tetromino.exe",
-                code: "NES-TET-89",
-                route: "/games/tetromino",
-            },
+        const scheduleTerminalClearanceSync = () => {
+            syncTerminalClearance();
+            window.requestAnimationFrame(() => {
+                syncTerminalClearance();
+                window.setTimeout(syncTerminalClearance, 40);
+            });
         };
 
         let activeCart: {
@@ -868,7 +857,6 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
             code: string;
             route: string;
         } | null = null;
-        let isLoadingCart = false;
         let bootTimer = 0;
         let shutdownTimer = 0;
 
@@ -888,10 +876,9 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
         };
 
         const emitConsoleState = (
-            state: "loaded" | "unloaded" | "rebooted" | "already-running",
+            state: "loaded" | "unloaded" | "rebooted",
             cartTitle = "",
             exeName = "",
-            fromShelf = false,
         ) => {
             window.dispatchEvent(
                 new CustomEvent("bytestation:state", {
@@ -901,7 +888,6 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
                         state,
                         cart: cartTitle,
                         exe: exeName,
-                        fromShelf,
                     },
                 }),
             );
@@ -918,42 +904,26 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
             }, durationMs);
         };
 
-        const loadCartridge = (
-            cart: {
-                id: string;
-                title: string;
-                exeName?: string;
-                code: string;
-                route: string;
-            },
-            options?: { fromTerminal?: boolean; fromShelf?: boolean },
-        ) => {
+        const loadCartridge = (cart: {
+            id: string;
+            title: string;
+            exeName?: string;
+            code: string;
+            route: string;
+        }) => {
+            window.clearTimeout(bootTimer);
+            window.clearTimeout(shutdownTimer);
+
             const normalized = {
                 ...cart,
                 exeName: cart.exeName || `${cart.id.toLowerCase()}.exe`,
             };
-            if (isLoadingCart) return;
-            if (
-                activeCart &&
-                activeCart.id === normalized.id &&
-                !modal.hidden
-            ) {
-                if (options?.fromTerminal) {
-                    emitConsoleState(
-                        "already-running",
-                        normalized.title,
-                        normalized.exeName,
-                    );
-                }
-                return;
-            }
 
-            isLoadingCart = true;
-            window.clearTimeout(shutdownTimer);
-            syncTerminalClearance();
             activeCart = normalized;
             setStoredActiveCart(normalized.title);
             modal.hidden = false;
+            scheduleTerminalClearanceSync();
+
             if (activeTitleEl) {
                 activeTitleEl.textContent = `[ ${normalized.title} // ${normalized.code} ]`;
             }
@@ -966,18 +936,12 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
             frameEl.src = getEmbedSrc(normalized.route);
 
             window.setTimeout(() => {
-                isLoadingCart = false;
                 if (bezel.dataset.power === "booting") {
                     bezel.dataset.power = "on";
                 }
             }, 350);
 
-            emitConsoleState(
-                "loaded",
-                normalized.title,
-                normalized.exeName,
-                Boolean(options?.fromShelf),
-            );
+            emitConsoleState("loaded", normalized.title, normalized.exeName);
         };
 
         const rebootSystem = () => {
@@ -996,7 +960,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
                 );
                 if (current) {
                     frameEl.src = "about:blank";
-                    requestAnimationFrame(() => {
+                    window.requestAnimationFrame(() => {
                         frameEl.src = getEmbedSrc(current.route);
                     });
                 }
@@ -1013,13 +977,14 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
         };
 
         const shutdownAndReturnToShelf = () => {
-            if (modal.hidden) return;
+            if (modal.hidden && !activeCart) return;
             window.clearTimeout(bootTimer);
             window.clearTimeout(shutdownTimer);
-            isLoadingCart = false;
 
             const previousTitle = activeCart?.title || "";
             const previousExe = activeCart?.exeName || "cartridge.exe";
+
+            activeCart = null;
             setStoredActiveCart(null);
             bezel.dataset.power = "shutting-down";
 
@@ -1028,67 +993,69 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CARTRI
                 bezel.dataset.power = "off";
                 if (bootBannerEl) bootBannerEl.hidden = true;
                 frameEl.src = "about:blank";
-                activeCart = null;
                 if (activeTitleEl) activeTitleEl.textContent = "NO CART";
                 emitConsoleState("unloaded", previousTitle, previousExe);
+                scheduleTerminalClearanceSync();
             }, 310);
         };
 
-        document
-            .querySelectorAll<HTMLButtonElement>("[data-cart-id]")
-            .forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    loadCartridge(
-                        {
+        scheduleTerminalClearanceSync();
+
+        if (modal.dataset.bound !== "true") {
+            modal.dataset.bound = "true";
+
+            window.addEventListener("resize", scheduleTerminalClearanceSync);
+            window.addEventListener(
+                "bytestation:state",
+                scheduleTerminalClearanceSync,
+            );
+            document.addEventListener("click", (e) => {
+                if (
+                    e.target instanceof Element &&
+                    e.target.closest("[data-terminal-root], #terminal")
+                ) {
+                    scheduleTerminalClearanceSync();
+                }
+            });
+
+            const dockEl = document.querySelector<HTMLElement>(
+                "[data-terminal-root], #terminal",
+            );
+            if (dockEl && typeof ResizeObserver !== "undefined") {
+                const dockObserver = new ResizeObserver(() => {
+                    syncTerminalClearance();
+                });
+                dockObserver.observe(dockEl);
+            }
+
+            document
+                .querySelectorAll<HTMLButtonElement>("[data-cart-id]")
+                .forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        loadCartridge({
                             id: btn.dataset.cartId || "tetromino",
                             title: btn.dataset.cartTitle || "TETROMINO",
                             exeName: btn.dataset.cartExe || "tetromino.exe",
                             code: btn.dataset.cartCode || "NES-TET-89",
                             route: btn.dataset.cartRoute || "/games/tetromino",
-                        },
-                        { fromShelf: true },
-                    );
-                });
-            });
-
-        ejectBtn?.addEventListener("click", shutdownAndReturnToShelf);
-        backdrop?.addEventListener("click", shutdownAndReturnToShelf);
-        rebootBtn?.addEventListener("click", rebootSystem);
-
-        window.addEventListener("bytestation:cmd", (ev: Event) => {
-            const detail = (
-                ev as CustomEvent<{ action?: string; target?: string }>
-            ).detail;
-            if (!detail?.action) return;
-
-            if (detail.action === "load") {
-                const query = (detail.target || "")
-                    .trim()
-                    .toLowerCase()
-                    .replace(/\.exe$/, "");
-                if (!query || query === "tetromino") {
-                    loadCartridge(cartCatalog.tetromino, {
-                        fromTerminal: true,
+                        });
                     });
-                }
-            } else if (detail.action === "reboot") {
-                rebootSystem();
-            } else if (detail.action === "shutdown") {
-                shutdownAndReturnToShelf();
-            }
-        });
+                });
 
-        try {
-            const pendingCartId = sessionStorage.getItem(AUTOLOAD_CART_KEY);
-            if (pendingCartId) {
-                sessionStorage.removeItem(AUTOLOAD_CART_KEY);
-                const match = cartCatalog[pendingCartId.toLowerCase()];
-                if (match) {
-                    loadCartridge(match, { fromTerminal: true });
+            ejectBtn?.addEventListener("click", shutdownAndReturnToShelf);
+            backdrop?.addEventListener("click", shutdownAndReturnToShelf);
+            rebootBtn?.addEventListener("click", rebootSystem);
+
+            window.addEventListener("bytestation:cmd", (ev: Event) => {
+                const detail = (ev as CustomEvent<{ action?: string }>).detail;
+                if (!detail?.action) return;
+
+                if (detail.action === "reboot") {
+                    rebootSystem();
+                } else if (detail.action === "shutdown") {
+                    shutdownAndReturnToShelf();
                 }
-            }
-        } catch {
-            // Ignore storage errors
+            });
         }
     };
 
