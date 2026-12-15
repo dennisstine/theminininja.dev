@@ -1,0 +1,78 @@
+name: Dev Branch Verify
+
+on:
+  push:
+    branches:
+      - "*-dev.*"
+      - "**/*-dev.*"
+
+concurrency:
+  group: dev-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-dev-verify:
+    name: Web Gate, Test, Coverage & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npx biome check .
+      - run: |
+          npx astro sync
+          npx astro check
+      - run: npm run test:coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: apps/web/coverage/lcov.info
+          flags: web
+          name: web-dev-coverage
+          fail_ci_if_error: true
+      - run: npm run build
+
+  worker-dev-verify:
+    name: Rust Gate, Test, Coverage & Dry-Run
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/theminininja-api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy, llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: workers/theminininja-api
+      - run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+      - run: |
+          cargo install cargo-audit --locked
+          cargo audit
+      - run: |
+          cargo install cargo-llvm-cov --locked
+          cargo test
+          cargo llvm-cov --summary-only
+          cargo llvm-cov --lcov --output-path lcov.info
+      - uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: workers/theminininja-api/lcov.info
+          flags: worker
+          name: worker-dev-coverage
+          fail_ci_if_error: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+      - run: npx wrangler deploy --dry-run

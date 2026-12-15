@@ -25,3 +25,6 @@ Thumbs.db
 # IDE / editors (optional, keep .vscode if sharing extensions/settings)
 .idea/
 *.code-workspace
+
+# test coverage reports
+coverage/

@@ -1,0 +1,1165 @@
+---
+// apps/web/src/pages/games/worm.astro
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="WORM.EXE // theminininja.dev"
+    description="Retro PC worm filesystem arcade cartridge on theminininja.dev"
+    enableScanlines={false}
+>
+    <section class="wrm-shell">
+        <div
+            class="wrm-stage"
+            id="wrm-stage"
+            tabindex="0"
+            aria-label="WORM.EXE retro arcade stage"
+        >
+            <div class="wrm-top-bar" aria-live="polite">
+                <div class="wrm-hud-left">
+                    <div class="wrm-hud-chip">
+                        <span class="wrm-lbl">SCORE</span>
+                        <span id="wrm-score" class="wrm-val">
+                            000000
+                        </span>
+                    </div>
+                    <div class="wrm-hud-chip">
+                        <span class="wrm-lbl">BEST</span>
+                        <span id="wrm-best" class="wrm-val is-lime">
+                            000000
+                        </span>
+                    </div>
+                </div>
+
+                <div class="wrm-hud-right">
+                    <span class="wrm-demo-pill" id="wrm-demo-pill">
+                        DEMO
+                    </span>
+                    <button
+                        type="button"
+                        id="wrm-pause-btn"
+                        class="wrm-ctrl-btn"
+                        aria-label="Pause game"
+                    >
+                        II
+                    </button>
+                    <button
+                        type="button"
+                        id="wrm-mute"
+                        class="wrm-ctrl-btn"
+                        aria-pressed="false"
+                    >
+                        SFX: ON
+                    </button>
+                </div>
+            </div>
+
+            <div class="wrm-board-wrap">
+                <canvas
+                    id="wrm-canvas"
+                    width="640"
+                    height="480"
+                    aria-label="WORM.EXE filesystem playfield grid"
+                ></canvas>
+                <div
+                    class="wrm-popups"
+                    id="wrm-popups"
+                    aria-hidden="true"
+                ></div>
+            </div>
+
+            <div class="wrm-bottom-hint">
+                <span>WASD / ARROWS: Steer</span>
+                <span>FILE +10 • FOLDER +35 • SPACE / ESC: Pause</span>
+            </div>
+
+            <button type="button" id="wrm-overlay" class="wrm-overlay">
+                <span class="wrm-cta" id="wrm-cta">
+                    CLICK TO PLAY
+                </span>
+                <span class="wrm-sub" id="wrm-sub">
+                    WASD / ARROWS • SPACE OR ESC TO PAUSE
+                </span>
+
+                <div id="wrm-gameover-box" class="wrm-gameover-box" hidden>
+                    <span class="wrm-go-lbl">FINAL SCORE</span>
+                    <strong id="wrm-go-score" class="wrm-go-score">
+                        000000
+                    </strong>
+                    <span id="wrm-go-stats" class="wrm-go-stats">
+                        FILES 000 • FOLDERS 000 • BEST 000000
+                    </span>
+                </div>
+
+                <div id="wrm-timeout-pill" class="wrm-timeout-pill" hidden>
+                    <span id="wrm-timeout-lbl">DEMO IN</span>
+                    <strong id="wrm-timeout-val">15</strong>
+                </div>
+
+                <div id="wrm-pause-guide" class="wrm-pause-guide" hidden>
+                    <div>
+                        <strong>WASD</strong> or <strong>←/→/↑/↓</strong> :
+                        Steer Worm
+                    </div>
+                    <div>
+                        <strong>FILE</strong> : +10 PTS (Grows Length)
+                    </div>
+                    <div>
+                        <strong>FOLDER</strong> : +35 PTS (Timed Directory
+                        Bonus)
+                    </div>
+                    <div>
+                        <strong>SPACE / ESC</strong> : Resume Run
+                    </div>
+                </div>
+            </button>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    :global(html),
+    :global(body) {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: transparent;
+    }
+
+    :global(body.is-embedded .site-shell),
+    :global(body.is-embedded main) {
+        width: 100%;
+        height: 100%;
+        min-height: 100%;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .wrm-shell {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.35rem 0.5rem;
+        box-sizing: border-box;
+    }
+
+    .wrm-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        max-width: min(100%, calc((100dvh - 0.7rem) * 1.24));
+        max-height: 100%;
+        margin: auto;
+        background: #080a12;
+        border: 2px solid var(--retro-lime, #4ade80);
+        box-shadow: 4px 4px 0 var(--retro-purple, #a855f7);
+        padding: 0.4rem 0.5rem 0.35rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.32rem;
+        user-select: none;
+        touch-action: none;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .wrm-top-bar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-height: 24px;
+        z-index: 3;
+    }
+
+    .wrm-hud-left,
+    .wrm-hud-right {
+        display: flex;
+        align-items: center;
+        gap: 0.38rem;
+    }
+
+    .wrm-hud-chip {
+        display: flex;
+        align-items: baseline;
+        gap: 0.32rem;
+        padding: 0.14rem 0.42rem;
+        background: #0e1222;
+        border: 1px solid #282d47;
+        font-family: var(--font-mono, monospace);
+    }
+
+    .wrm-lbl {
+        font-size: 0.56rem;
+        letter-spacing: 0.06em;
+        color: #94a3b8;
+    }
+
+    .wrm-val {
+        font-family: var(--font-pixel, monospace);
+        font-size: 0.62rem;
+        color: var(--retro-cyan, #00f5d4);
+    }
+
+    .wrm-val.is-lime {
+        color: var(--retro-lime, #4ade80);
+    }
+
+    .wrm-demo-pill {
+        padding: 0.14rem 0.4rem;
+        background: rgba(168, 85, 247, 0.16);
+        border: 1px solid var(--retro-purple, #a855f7);
+        color: var(--retro-yellow, #fde047);
+        font-family: var(--font-mono, monospace);
+        font-size: 0.56rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+    }
+
+    .wrm-demo-pill[hidden] {
+        display: none;
+    }
+
+    .wrm-ctrl-btn {
+        background: #0e1222;
+        color: #e2e8f0;
+        border: 1px solid #282d47;
+        font-family: var(--font-mono, monospace);
+        font-size: 0.58rem;
+        font-weight: 700;
+        padding: 0.16rem 0.42rem;
+        cursor: pointer;
+    }
+
+    .wrm-ctrl-btn:hover {
+        border-color: var(--retro-lime, #4ade80);
+        color: var(--retro-lime, #4ade80);
+    }
+
+    .wrm-board-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        background: #0b0f1e;
+        border: 2px solid rgba(74, 222, 128, 0.55);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #wrm-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+
+    .wrm-popups {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    :global(.wrm-score-pop) {
+        position: absolute;
+        transform: translate(-50%, 0);
+        font-family: var(--font-pixel, monospace);
+        font-size: 0.64rem;
+        color: var(--retro-yellow, #fde047);
+        text-shadow: 2px 2px 0 var(--retro-purple, #a855f7);
+        white-space: nowrap;
+        animation: wrm-pop-rise 0.72s ease-out forwards;
+    }
+
+    @keyframes wrm-pop-rise {
+        0% {
+            opacity: 0;
+            transform: translate(-50%, 4px);
+        }
+        20% {
+            opacity: 1;
+            transform: translate(-50%, -2px);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(-50%, -24px);
+        }
+    }
+
+    .wrm-bottom-hint {
+        flex: 0 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-family: var(--font-mono, monospace);
+        font-size: 0.56rem;
+        color: #94a3b8;
+        padding: 0 0.08rem;
+    }
+
+    .wrm-overlay {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(8, 10, 18, 0.76);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.9rem;
+        font-family: var(--font-mono, monospace);
+        color: #e5e7eb;
+        z-index: 6;
+    }
+
+    .wrm-stage.is-playing .wrm-overlay {
+        display: none;
+    }
+
+    .wrm-cta {
+        font-family: var(--font-pixel, monospace);
+        font-size: clamp(0.8rem, 2.2vw, 1.06rem);
+        line-height: 1.4;
+        color: var(--retro-yellow, #fde047);
+        text-shadow: 2px 2px 0 var(--retro-purple, #a855f7);
+        animation: wrm-blink 1.1s steps(2, end) infinite;
+    }
+
+    .wrm-sub {
+        font-size: 0.64rem;
+        letter-spacing: 0.04em;
+        color: #e2e8f0;
+        background: rgba(8, 10, 18, 0.94);
+        padding: 0.24rem 0.58rem;
+        border: 1px solid #334155;
+    }
+
+    .wrm-gameover-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.18rem;
+        padding: 0.42rem 0.8rem;
+        background: #0e1222;
+        border: 2px solid var(--retro-yellow, #fde047);
+        box-shadow: 3px 3px 0 var(--retro-purple, #a855f7);
+    }
+
+    .wrm-gameover-box[hidden] {
+        display: none;
+    }
+
+    .wrm-go-lbl {
+        font-size: 0.56rem;
+        letter-spacing: 0.1em;
+        color: var(--retro-cyan, #00f5d4);
+    }
+
+    .wrm-go-score {
+        font-family: var(--font-pixel, monospace);
+        font-size: 1.05rem;
+        color: var(--retro-yellow, #fde047);
+    }
+
+    .wrm-go-stats {
+        font-size: 0.62rem;
+        color: var(--retro-lime, #4ade80);
+    }
+
+    .wrm-timeout-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.16rem 0.52rem;
+        background: #0e1222;
+        border: 1px solid var(--retro-purple, #a855f7);
+        font-size: 0.62rem;
+        color: #cbd5e1;
+    }
+
+    .wrm-timeout-pill[hidden] {
+        display: none;
+    }
+
+    .wrm-timeout-pill strong {
+        font-family: var(--font-pixel, monospace);
+        font-size: 0.66rem;
+        color: var(--retro-lime, #4ade80);
+    }
+
+    .wrm-pause-guide {
+        padding: 0.5rem 0.7rem;
+        background: #0e1222;
+        border: 1px solid var(--retro-cyan, #00f5d4);
+        display: flex;
+        flex-direction: column;
+        gap: 0.22rem;
+        font-size: 0.66rem;
+        color: #cbd5e1;
+        text-align: left;
+    }
+
+    .wrm-pause-guide[hidden] {
+        display: none;
+    }
+
+    .wrm-pause-guide strong {
+        color: var(--retro-yellow, #fde047);
+    }
+
+    @keyframes wrm-blink {
+        to {
+            opacity: 0.35;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wrm-cta,
+        :global(.wrm-score-pop) {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    const initWormExe = () => {
+        const canvas = document.getElementById(
+            "wrm-canvas",
+        ) as HTMLCanvasElement | null;
+        const stage = document.getElementById(
+            "wrm-stage",
+        ) as HTMLElement | null;
+        if (!canvas || !stage) return;
+
+        if (canvas.dataset.wrmBound === "1") return;
+        canvas.dataset.wrmBound = "1";
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const overlay = document.getElementById(
+            "wrm-overlay",
+        ) as HTMLButtonElement | null;
+        const popupsEl = document.getElementById("wrm-popups");
+        const ctaEl = document.getElementById("wrm-cta");
+        const subEl = document.getElementById("wrm-sub");
+        const gameoverBoxEl = document.getElementById(
+            "wrm-gameover-box",
+        ) as HTMLElement | null;
+        const goScoreEl = document.getElementById("wrm-go-score");
+        const goStatsEl = document.getElementById("wrm-go-stats");
+        const timeoutPillEl = document.getElementById(
+            "wrm-timeout-pill",
+        ) as HTMLElement | null;
+        const timeoutLblEl = document.getElementById("wrm-timeout-lbl");
+        const timeoutValEl = document.getElementById("wrm-timeout-val");
+        const pauseGuideEl = document.getElementById(
+            "wrm-pause-guide",
+        ) as HTMLElement | null;
+        const scoreEl = document.getElementById("wrm-score");
+        const bestEl = document.getElementById("wrm-best");
+        const demoPill = document.getElementById("wrm-demo-pill");
+        const pauseBtn = document.getElementById("wrm-pause-btn");
+        const muteBtn = document.getElementById("wrm-mute");
+
+        const W = 640;
+        const H = 480;
+        const CELL = 20;
+        const COLS = 32;
+        const ROWS = 24;
+
+        const PAUSE_DEMO_SEC = 15;
+        const GAMEOVER_DEMO_SEC = 15;
+
+        const BEST_KEY = "bs64-worm-exe-best";
+        let bestScore = 0;
+        try {
+            bestScore = Number(localStorage.getItem(BEST_KEY) || "0") || 0;
+        } catch {}
+
+        const fmtScore = (n: number) =>
+            String(Math.max(0, Math.floor(n))).padStart(6, "0");
+
+        let muted = false;
+        let audioCtx: AudioContext | null = null;
+        const beep = (
+            freq: number,
+            dur: number,
+            type: OscillatorType = "square",
+            slideTo?: number,
+        ) => {
+            if (muted || mode === "attract") return;
+            try {
+                if (!audioCtx) {
+                    const Ctx =
+                        window.AudioContext ||
+                        (
+                            window as unknown as {
+                                webkitAudioContext: typeof AudioContext;
+                            }
+                        ).webkitAudioContext;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(
+                        slideTo,
+                        audioCtx.currentTime + dur,
+                    );
+                }
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(
+                    0.0001,
+                    audioCtx.currentTime + dur,
+                );
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch {}
+        };
+
+        muteBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            muted = !muted;
+            muteBtn.textContent = muted ? "SFX: OFF" : "SFX: ON";
+            muteBtn.setAttribute("aria-pressed", String(muted));
+        });
+
+        type Dir = "UP" | "DOWN" | "LEFT" | "RIGHT";
+        type Mode = "attract" | "playing" | "paused" | "gameover";
+
+        interface Pt {
+            x: number;
+            y: number;
+        }
+
+        interface BonusFolder {
+            x: number;
+            y: number;
+            ttl: number;
+        }
+
+        interface Spark {
+            x: number;
+            y: number;
+            vx: number;
+            vy: number;
+            color: string;
+            life: number;
+        }
+
+        let mode: Mode = "attract";
+        let score = 0;
+        let filesEaten = 0;
+        let foldersEaten = 0;
+        let worm: Pt[] = [];
+        let dir: Dir = "RIGHT";
+        let dirQueue: Dir[] = [];
+        let fileNode: Pt = { x: 22, y: 12 };
+        let folderNode: BonusFolder | null = null;
+        let stepAccum = 0;
+        let countdownSec = 0;
+        let countdownMs = 0;
+        let sparks: Spark[] = [];
+
+        const syncHud = () => {
+            if (scoreEl) scoreEl.textContent = fmtScore(score);
+            if (bestEl) bestEl.textContent = fmtScore(bestScore);
+            if (demoPill) demoPill.hidden = mode !== "attract";
+        };
+
+        const renderCountdown = () => {
+            if (!timeoutPillEl || !timeoutValEl) return;
+            if (
+                (mode !== "paused" && mode !== "gameover") ||
+                countdownSec <= 0
+            ) {
+                timeoutPillEl.hidden = true;
+                return;
+            }
+            timeoutPillEl.hidden = false;
+            if (timeoutLblEl) timeoutLblEl.textContent = "DEMO IN";
+            timeoutValEl.textContent = String(
+                Math.max(0, countdownSec),
+            ).padStart(2, "0");
+        };
+
+        const armCountdown = (sec: number) => {
+            countdownSec = sec;
+            countdownMs = 0;
+            renderCountdown();
+        };
+
+        const clearCountdown = () => {
+            countdownSec = 0;
+            countdownMs = 0;
+            renderCountdown();
+        };
+
+        const spawnPopup = (gx: number, gy: number, text: string) => {
+            if (!popupsEl) return;
+            const el = document.createElement("span");
+            el.className = "wrm-score-pop";
+            el.textContent = text;
+            el.style.left = `${((gx + 0.5) / COLS) * 100}%`;
+            el.style.top = `${((gy + 0.5) / ROWS) * 100}%`;
+            popupsEl.appendChild(el);
+            window.setTimeout(() => el.remove(), 750);
+        };
+
+        const isOccupied = (x: number, y: number) => {
+            if (worm.some((s) => s.x === x && s.y === y)) return true;
+            if (fileNode.x === x && fileNode.y === y) return true;
+            if (folderNode && folderNode.x === x && folderNode.y === y)
+                return true;
+            return false;
+        };
+
+        const randomFreeCell = (): Pt => {
+            for (let attempt = 0; attempt < 260; attempt++) {
+                const x = Math.floor(Math.random() * COLS);
+                const y = Math.floor(Math.random() * ROWS);
+                if (!isOccupied(x, y)) return { x, y };
+            }
+            return { x: 2, y: 2 };
+        };
+
+        const emitSparks = (gx: number, gy: number, color: string) => {
+            const cx = (gx + 0.5) * CELL;
+            const cy = (gy + 0.5) * CELL;
+            for (let i = 0; i < 10; i++) {
+                const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+                const spd = 45 + Math.random() * 95;
+                sparks.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    color,
+                    life: 0.32,
+                });
+            }
+        };
+
+        const resetWorm = (isAttract: boolean) => {
+            const midY = Math.floor(ROWS / 2);
+            worm = [
+                { x: 10, y: midY },
+                { x: 9, y: midY },
+                { x: 8, y: midY },
+                { x: 7, y: midY },
+            ];
+            dir = "RIGHT";
+            dirQueue = [];
+            folderNode = null;
+            filesEaten = 0;
+            foldersEaten = 0;
+            stepAccum = 0;
+            sparks = [];
+            fileNode = randomFreeCell();
+            if (!isAttract) {
+                score = 0;
+            }
+            syncHud();
+        };
+
+        const startAttract = () => {
+            clearCountdown();
+            mode = "attract";
+            stage.classList.remove("is-playing");
+            resetWorm(true);
+            if (gameoverBoxEl) gameoverBoxEl.hidden = true;
+            if (pauseGuideEl) pauseGuideEl.hidden = true;
+            if (ctaEl) ctaEl.textContent = "CLICK TO PLAY";
+            if (subEl)
+                subEl.textContent = "WASD / ARROWS • SPACE OR ESC TO PAUSE";
+            syncHud();
+        };
+
+        const startPlaying = () => {
+            clearCountdown();
+            mode = "playing";
+            stage.classList.add("is-playing");
+            resetWorm(false);
+            if (gameoverBoxEl) gameoverBoxEl.hidden = true;
+            if (pauseGuideEl) pauseGuideEl.hidden = true;
+            beep(440, 0.08, "square", 660);
+            stage.focus();
+        };
+
+        const triggerGameOver = () => {
+            if (mode === "attract") {
+                resetWorm(true);
+                return;
+            }
+            mode = "gameover";
+            stage.classList.remove("is-playing");
+            const head = worm[0];
+            if (head) emitSparks(head.x, head.y, "#f43f5e");
+            beep(210, 0.24, "sawtooth", 70);
+
+            if (score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem(BEST_KEY, String(bestScore));
+                } catch {}
+            }
+            syncHud();
+
+            if (pauseGuideEl) pauseGuideEl.hidden = true;
+            if (ctaEl) ctaEl.textContent = "CLICK TO PLAY AGAIN";
+            if (subEl)
+                subEl.textContent = "PRESS SPACE OR CLICK BOX TO START NEW RUN";
+            if (goScoreEl) goScoreEl.textContent = fmtScore(score);
+            if (goStatsEl) {
+                goStatsEl.textContent = `FILES ${String(filesEaten).padStart(3, "0")} • FOLDERS ${String(foldersEaten).padStart(3, "0")} • BEST ${fmtScore(bestScore)}`;
+            }
+            if (gameoverBoxEl) gameoverBoxEl.hidden = false;
+            armCountdown(GAMEOVER_DEMO_SEC);
+        };
+
+        const setPaused = (paused: boolean) => {
+            if (paused && mode === "playing") {
+                mode = "paused";
+                stage.classList.remove("is-playing");
+                if (gameoverBoxEl) gameoverBoxEl.hidden = true;
+                if (ctaEl) ctaEl.textContent = "SPACE OR ESC TO RESUME";
+                if (subEl)
+                    subEl.textContent = "OR CLICK BOX TO RESUME • CONTROLS";
+                if (pauseGuideEl) pauseGuideEl.hidden = false;
+                armCountdown(PAUSE_DEMO_SEC);
+                syncHud();
+            } else if (!paused && mode === "paused") {
+                clearCountdown();
+                mode = "playing";
+                stage.classList.add("is-playing");
+                if (pauseGuideEl) pauseGuideEl.hidden = true;
+                lastTime = performance.now();
+                syncHud();
+                stage.focus();
+            }
+        };
+
+        const queueDir = (next: Dir) => {
+            const last =
+                dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : dir;
+            const opposite: Record<Dir, Dir> = {
+                UP: "DOWN",
+                DOWN: "UP",
+                LEFT: "RIGHT",
+                RIGHT: "LEFT",
+            };
+            if (next === last || opposite[next] === last) return;
+            if (dirQueue.length < 2) dirQueue.push(next);
+        };
+
+        const pickAttractDir = (): Dir => {
+            const head = worm[0];
+            const candidates: Dir[] = ["UP", "DOWN", "LEFT", "RIGHT"];
+            const opposite: Record<Dir, Dir> = {
+                UP: "DOWN",
+                DOWN: "UP",
+                LEFT: "RIGHT",
+                RIGHT: "LEFT",
+            };
+            const target = folderNode ?? fileNode;
+            let bestDir: Dir | null = null;
+            let bestDist = Infinity;
+
+            for (const c of candidates) {
+                if (c === opposite[dir]) continue;
+                const nx = head.x + (c === "RIGHT" ? 1 : c === "LEFT" ? -1 : 0);
+                const ny = head.y + (c === "DOWN" ? 1 : c === "UP" ? -1 : 0);
+                if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) continue;
+                if (
+                    worm
+                        .slice(0, -1)
+                        .some((seg) => seg.x === nx && seg.y === ny)
+                )
+                    continue;
+
+                const dist =
+                    Math.abs(target.x - nx) +
+                    Math.abs(target.y - ny) +
+                    (c === dir ? -0.4 : 0);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestDir = c;
+                }
+            }
+
+            if (bestDir) return bestDir;
+            for (const c of candidates) {
+                if (c === opposite[dir]) continue;
+                const nx = head.x + (c === "RIGHT" ? 1 : c === "LEFT" ? -1 : 0);
+                const ny = head.y + (c === "DOWN" ? 1 : c === "UP" ? -1 : 0);
+                if (
+                    nx >= 0 &&
+                    nx < COLS &&
+                    ny >= 0 &&
+                    ny < ROWS &&
+                    !worm.some((s) => s.x === nx && s.y === ny)
+                ) {
+                    return c;
+                }
+            }
+            return dir;
+        };
+
+        const stepGrid = () => {
+            if (mode === "attract") {
+                dir = pickAttractDir();
+            } else if (dirQueue.length > 0) {
+                dir = dirQueue.shift() as Dir;
+            }
+
+            const head = worm[0];
+            const nx = head.x + (dir === "RIGHT" ? 1 : dir === "LEFT" ? -1 : 0);
+            const ny = head.y + (dir === "DOWN" ? 1 : dir === "UP" ? -1 : 0);
+
+            if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+                triggerGameOver();
+                return;
+            }
+
+            const willEatFile = nx === fileNode.x && ny === fileNode.y;
+            const willEatFolder =
+                folderNode !== null &&
+                nx === folderNode.x &&
+                ny === folderNode.y;
+            const bodyToCheck =
+                willEatFile || willEatFolder ? worm : worm.slice(0, -1);
+
+            if (bodyToCheck.some((seg) => seg.x === nx && seg.y === ny)) {
+                triggerGameOver();
+                return;
+            }
+
+            worm.unshift({ x: nx, y: ny });
+            if (!willEatFile && !willEatFolder) {
+                worm.pop();
+            }
+
+            if (willEatFile) {
+                filesEaten++;
+                emitSparks(nx, ny, "#22d3ee");
+                beep(580, 0.07, "square", 860);
+                if (mode === "playing") {
+                    score += 10;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        try {
+                            localStorage.setItem(BEST_KEY, String(bestScore));
+                        } catch {}
+                    }
+                    syncHud();
+                    spawnPopup(nx, ny, "+10");
+                }
+                fileNode = randomFreeCell();
+                if (!folderNode && filesEaten % 4 === 0) {
+                    const pos = randomFreeCell();
+                    folderNode = { x: pos.x, y: pos.y, ttl: 9.0 };
+                }
+            }
+
+            if (willEatFolder && folderNode) {
+                foldersEaten++;
+                emitSparks(nx, ny, "#facc15");
+                beep(740, 0.1, "triangle", 1180);
+                if (mode === "playing") {
+                    score += 35;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        try {
+                            localStorage.setItem(BEST_KEY, String(bestScore));
+                        } catch {}
+                    }
+                    syncHud();
+                    spawnPopup(nx, ny, "+35");
+                }
+                folderNode = null;
+            }
+        };
+
+        pauseBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (mode === "playing") setPaused(true);
+            else if (mode === "paused") setPaused(false);
+        });
+
+        overlay?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (mode === "paused") {
+                setPaused(false);
+            } else {
+                startPlaying();
+            }
+        });
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        canvas.addEventListener("pointerdown", (e) => {
+            touchStartX = e.clientX;
+            touchStartY = e.clientY;
+        });
+
+        canvas.addEventListener("pointerup", (e) => {
+            if (mode !== "playing") return;
+            const dx = e.clientX - touchStartX;
+            const dy = e.clientY - touchStartY;
+            if (Math.hypot(dx, dy) < 18) return;
+            if (Math.abs(dx) > Math.abs(dy)) {
+                queueDir(dx > 0 ? "RIGHT" : "LEFT");
+            } else {
+                queueDir(dy > 0 ? "DOWN" : "UP");
+            }
+        });
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            const active = document.activeElement;
+            if (
+                active &&
+                (active.tagName === "INPUT" || active.tagName === "TEXTAREA")
+            )
+                return;
+            if (!document.body.contains(canvas)) return;
+
+            if (e.code === "Escape") {
+                if (mode === "playing") {
+                    e.preventDefault();
+                    if (!e.repeat) setPaused(true);
+                    return;
+                }
+                if (mode === "paused") {
+                    e.preventDefault();
+                    if (!e.repeat) setPaused(false);
+                    return;
+                }
+            }
+
+            if (mode === "paused" && e.code === "Space") {
+                e.preventDefault();
+                if (!e.repeat) setPaused(false);
+                return;
+            }
+
+            if (mode === "playing" && e.code === "Space") {
+                e.preventDefault();
+                if (!e.repeat) setPaused(true);
+                return;
+            }
+
+            if (e.code === "ArrowUp" || e.code === "KeyW") {
+                e.preventDefault();
+                if (mode === "playing") queueDir("UP");
+            } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+                e.preventDefault();
+                if (mode === "playing") queueDir("DOWN");
+            } else if (e.code === "ArrowLeft" || e.code === "KeyA") {
+                e.preventDefault();
+                if (mode === "playing") queueDir("LEFT");
+            } else if (e.code === "ArrowRight" || e.code === "KeyD") {
+                e.preventDefault();
+                if (mode === "playing") queueDir("RIGHT");
+            }
+        };
+
+        window.addEventListener("keydown", onKeyDown);
+
+        const drawWormHead = (px: number, py: number, facing: Dir) => {
+            ctx.fillStyle = "#4ade80";
+            ctx.fillRect(px, py, CELL, CELL);
+            ctx.fillStyle = "#22c55e";
+            ctx.fillRect(px + 1, py + 1, CELL - 2, CELL - 2);
+
+            ctx.fillStyle = "#fde047";
+            ctx.fillRect(px + 4, py + 4, 3, 3);
+            ctx.fillRect(px + 13, py + 4, 3, 3);
+
+            ctx.fillStyle = "#070912";
+            if (facing === "RIGHT") {
+                ctx.fillRect(px + 5, py + 5, 2, 2);
+                ctx.fillRect(px + 14, py + 5, 2, 2);
+                ctx.fillStyle = "#86efac";
+                ctx.fillRect(px + CELL - 3, py + 7, 3, 6);
+                ctx.fillStyle = "#14532d";
+                ctx.fillRect(px + CELL - 2, py + 9, 2, 2);
+            } else if (facing === "LEFT") {
+                ctx.fillRect(px + 4, py + 5, 2, 2);
+                ctx.fillRect(px + 13, py + 5, 2, 2);
+                ctx.fillStyle = "#86efac";
+                ctx.fillRect(px, py + 7, 3, 6);
+                ctx.fillStyle = "#14532d";
+                ctx.fillRect(px, py + 9, 2, 2);
+            } else if (facing === "UP") {
+                ctx.fillRect(px + 5, py + 6, 2, 2);
+                ctx.fillRect(px + 13, py + 6, 2, 2);
+                ctx.fillStyle = "#86efac";
+                ctx.fillRect(px + 7, py, 6, 3);
+                ctx.fillStyle = "#14532d";
+                ctx.fillRect(px + 9, py, 2, 2);
+            } else {
+                ctx.fillRect(px + 5, py + 12, 2, 2);
+                ctx.fillRect(px + 13, py + 12, 2, 2);
+                ctx.fillStyle = "#86efac";
+                ctx.fillRect(px + 7, py + CELL - 3, 6, 3);
+                ctx.fillStyle = "#14532d";
+                ctx.fillRect(px + 9, py + CELL - 2, 2, 2);
+            }
+        };
+
+        let lastTime = performance.now();
+        let pulsePhase = 0;
+
+        const loop = (now: number) => {
+            if (!document.body.contains(canvas)) return;
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (
+                (mode === "paused" || mode === "gameover") &&
+                countdownSec > 0
+            ) {
+                countdownMs += dt * 1000;
+                if (countdownMs >= 1000) {
+                    countdownMs -= 1000;
+                    countdownSec = Math.max(0, countdownSec - 1);
+                    renderCountdown();
+                    if (countdownSec <= 0) {
+                        startAttract();
+                    }
+                }
+            } else if (mode === "playing" || mode === "attract") {
+                pulsePhase += dt * 6;
+                if (folderNode) {
+                    folderNode.ttl -= dt;
+                    if (folderNode.ttl <= 0) folderNode = null;
+                }
+                const stepInterval =
+                    mode === "attract"
+                        ? 0.075
+                        : Math.max(
+                              0.065,
+                              0.125 - Math.floor(score / 60) * 0.008,
+                          );
+                stepAccum += dt;
+                while (stepAccum >= stepInterval) {
+                    stepAccum -= stepInterval;
+                    stepGrid();
+                    if (mode !== "playing" && mode !== "attract") break;
+                }
+            }
+
+            sparks = sparks.filter((sp) => {
+                sp.x += sp.vx * dt;
+                sp.y += sp.vy * dt;
+                sp.life -= dt;
+                return sp.life > 0;
+            });
+
+            ctx.fillStyle = "#0b0f1e";
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = "rgba(74, 222, 128, 0.08)";
+            ctx.lineWidth = 1;
+            for (let gx = 1; gx < COLS; gx++) {
+                ctx.beginPath();
+                ctx.moveTo(gx * CELL, 0);
+                ctx.lineTo(gx * CELL, H);
+                ctx.stroke();
+            }
+            for (let gy = 1; gy < ROWS; gy++) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy * CELL);
+                ctx.lineTo(W, gy * CELL);
+                ctx.stroke();
+            }
+
+            const fx = fileNode.x * CELL;
+            const fy = fileNode.y * CELL;
+            const pulse = Math.sin(pulsePhase) * 1.5;
+            ctx.fillStyle = "#22d3ee";
+            ctx.fillRect(
+                fx + 4 - pulse * 0.3,
+                fy + 2 - pulse * 0.3,
+                CELL - 8 + pulse * 0.6,
+                CELL - 4 + pulse * 0.6,
+            );
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillRect(fx + CELL - 8, fy + 2, 4, 4);
+            ctx.fillStyle = "#0891b2";
+            ctx.fillRect(fx + 6, fy + 9, 6, 2);
+            ctx.fillRect(fx + 6, fy + 13, 8, 2);
+
+            if (folderNode) {
+                const bx = folderNode.x * CELL;
+                const by = folderNode.y * CELL;
+                ctx.fillStyle = "#a855f7";
+                ctx.fillRect(bx + 2, by + 3, 8, 3);
+                ctx.fillStyle = "#facc15";
+                ctx.fillRect(bx + 2, by + 6, CELL - 4, CELL - 8);
+                ctx.strokeStyle = "#090a12";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(bx + 2, by + 6, CELL - 4, CELL - 8);
+            }
+
+            for (let i = worm.length - 1; i >= 0; i--) {
+                const seg = worm[i];
+                const px = seg.x * CELL;
+                const py = seg.y * CELL;
+
+                if (i === 0) {
+                    drawWormHead(px, py, dir);
+                } else {
+                    const isTail = i === worm.length - 1;
+                    const inset = isTail ? 4 : 2;
+                    ctx.fillStyle = i % 2 === 1 ? "#22c55e" : "#16a34a";
+                    ctx.fillRect(
+                        px + inset,
+                        py + inset,
+                        CELL - inset * 2,
+                        CELL - inset * 2,
+                    );
+                    ctx.fillStyle = "rgba(187, 247, 208, 0.22)";
+                    ctx.fillRect(px + inset + 2, py + inset + 2, 3, 3);
+                }
+            }
+
+            for (const sp of sparks) {
+                ctx.globalAlpha = Math.max(0, sp.life / 0.32);
+                ctx.fillStyle = sp.color;
+                ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+            }
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(loop);
+        };
+
+        startAttract();
+        requestAnimationFrame(loop);
+    };
+
+    initWormExe();
+    document.addEventListener("astro:page-load", initWormExe);
+</script>

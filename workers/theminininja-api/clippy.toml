@@ -1,0 +1,8 @@
+# Keep functions readable and modular
+cognitive-complexity-threshold = 15
+too-many-arguments-threshold = 5
+
+# Enforce standard clock/path practices if needed
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "Use worker::Date::now() or a mockable clock for deterministic tests" },
+]

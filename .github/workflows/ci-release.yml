@@ -1,0 +1,190 @@
+---
+name: 'CI & Release'
+'on':
+  pull_request:
+    branches:
+      - 'main'
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
+    inputs:
+      action_mode:
+        description: 'Manual trigger mode (do not use unless you''re sure)'
+        required: true
+        default: 'release'
+        type: 'choice'
+        options:
+          - 'release'
+          - 'milestone'
+      next_bump:
+        description: 'Next prerelease bump after a final, non-milestone release'
+        required: true
+        default: 'prepatch'
+        type: 'choice'
+        options:
+          - 'prepatch'
+          - 'preminor'
+          - 'premajor'
+permissions:
+  contents: 'write'
+  pull-requests: 'read'
+concurrency:
+  group: '${{ github.workflow }}-${{ github.ref }}'
+  cancel-in-progress: true
+jobs:
+  plan:
+    name: 'Resolve Release Intent'
+    runs-on: 'ubuntu-latest'
+    outputs:
+      should_run: '${{ steps.decide.outputs.should_run }}'
+      kind: '${{ steps.decide.outputs.kind }}'
+      bump: '${{ steps.decide.outputs.bump }}'
+    steps:
+      - uses: 'actions/checkout@v7'
+        with:
+          fetch-depth: 0
+      - uses: 'actions/setup-node@v7'
+        with:
+          node-version: 'lts/*'
+      - id: 'decide'
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          GITHUB_REPOSITORY: '${{ github.repository }}'
+          GITHUB_SHA: '${{ github.sha }}'
+          EVENT_NAME: '${{ github.event_name }}'
+          COMMIT_MSG: '${{ github.event.head_commit.message }}'
+          MANUAL_MODE: '${{ github.event.inputs.action_mode }}'
+          MANUAL_BUMP: '${{ github.event.inputs.next_bump }}'
+        run: 'node scripts/resolve-release-intent.ts'
+  web-verify:
+    name: 'Web Lint, Check & Build'
+    needs: 'plan'
+    if: 'needs.plan.outputs.should_run == ''true'''
+    runs-on: 'ubuntu-latest'
+    defaults:
+      run:
+        working-directory: 'apps/web'
+    steps:
+      - uses: 'actions/checkout@v7'
+      - uses: 'actions/setup-node@v7'
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          cache-dependency-path: 'apps/web/package-lock.json'
+      - name: 'Install dependencies'
+        run: 'npm ci'
+      - name: 'Static analysis (Biome)'
+        run: 'npx biome check .'
+      - name: 'Sync & type-check Astro'
+        run: "npx astro sync\nnpx astro check\n"
+      - name: 'Build Astro site'
+        run: 'npm run build'
+      - name: 'Upload Astro build artifact'
+        uses: 'actions/upload-artifact@v7'
+        with:
+          name: 'web-dist'
+          path: 'apps/web/dist'
+          retention-days: 5
+          if-no-files-found: 'error'
+  worker-verify:
+    name: 'Rust Worker Static Analysis, Test, Coverage & Dry-Run'
+    needs: 'plan'
+    if: 'needs.plan.outputs.should_run == ''true'''
+    runs-on: 'ubuntu-latest'
+    defaults:
+      run:
+        working-directory: 'workers/theminininja-api'
+    steps:
+      - uses: 'actions/checkout@v7'
+      - uses: 'dtolnay/rust-toolchain@stable'
+        with:
+          targets: 'wasm32-unknown-unknown'
+          components: 'rustfmt, clippy, llvm-tools-preview'
+      - uses: 'Swatinem/rust-cache@v2'
+        with:
+          workspaces: 'workers/theminininja-api'
+      - name: 'Static analysis (rustfmt & clippy)'
+        run: "cargo fmt --check\ncargo clippy --all-targets -- -D warnings\n"
+      - name: 'Audit dependencies (cargo-audit)'
+        run: "cargo install cargo-audit --locked\ncargo audit\n"
+      - name: 'Install cargo-llvm-cov'
+        run: 'cargo install cargo-llvm-cov --locked'
+      - name: 'Run Rust unit tests & generate coverage report'
+        run: "cargo test\ncargo llvm-cov --summary-only\ncargo llvm-cov --lcov --output-path lcov.info\n"
+      - name: 'Upload coverage LCOV artifact'
+        uses: 'actions/upload-artifact@v7'
+        with:
+          name: 'worker-coverage-lcov'
+          path: 'workers/theminininja-api/lcov.info'
+      - uses: 'actions/setup-node@v7'
+        with:
+          node-version: 'lts/*'
+      - name: 'Wrangler dry-run build'
+        run: 'npx wrangler deploy --dry-run'
+      - name: 'Upload Worker build artifact'
+        uses: 'actions/upload-artifact@v7'
+        with:
+          name: 'worker-build'
+          path: 'workers/theminininja-api/build'
+          retention-days: 5
+          if-no-files-found: 'error'
+  release:
+    name: 'Publish Release / Milestone & Open Next Dev Branch'
+    needs:
+      - 'plan'
+      - 'web-verify'
+      - 'worker-verify'
+    if: "needs.plan.outputs.should_run == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')\n"
+    runs-on: 'ubuntu-latest'
+    steps:
+      - uses: 'actions/checkout@v7'
+        with:
+          fetch-depth: 0
+      - uses: 'actions/setup-node@v7'
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+          cache-dependency-path: 'apps/web/package-lock.json'
+      - uses: 'dtolnay/rust-toolchain@stable'
+        with:
+          targets: 'wasm32-unknown-unknown'
+      - uses: 'Swatinem/rust-cache@v2'
+        with:
+          workspaces: 'workers/theminininja-api'
+      - name: 'Download verified web build'
+        uses: 'actions/download-artifact@v8'
+        with:
+          name: 'web-dist'
+          path: 'apps/web/dist'
+      - name: 'Download verified worker build'
+        uses: 'actions/download-artifact@v8'
+        with:
+          name: 'worker-build'
+          path: 'workers/theminininja-api/build'
+      - name: 'Bump version for publication'
+        id: 'pub_ver'
+        working-directory: 'apps/web'
+        run: "CURRENT=$(node -p \"require('./package.json').version\")\nif [ \"${{ needs.plan.outputs.kind }}\" = \"milestone\" ]; then\n  npm version prerelease --preid=dev --no-git-tag-version\n  IS_PRE=\"true\"\nelse\n  if [[ \"$CURRENT\" == *\"-dev.\"* ]]; then\n    npm version patch --no-git-tag-version\n  fi\n  IS_PRE=\"false\"\nfi\nVER=$(node -p \"require('./package.json').version\")\necho \"version=$VER\" >> \"$GITHUB_OUTPUT\"\necho \"is_prerelease=$IS_PRE\" >> \"$GITHUB_OUTPUT\"\n"
+      - name: 'Refresh Cargo.lock'
+        working-directory: 'workers/theminininja-api'
+        run: 'cargo generate-lockfile'
+      - name: 'Deploy Astro & Rust Worker to Cloudflare (final release only)'
+        if: 'needs.plan.outputs.kind == ''release'''
+        env:
+          CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}'
+        run: "if [ -z \"$CLOUDFLARE_API_TOKEN\" ]; then\n  echo \"CLOUDFLARE_API_TOKEN not set; skipping Cloudflare deploy.\"\n  exit 0\nfi\nnpx wrangler pages deploy apps/web/dist --project-name=theminininja-dev\n(cd workers/theminininja-api && npx wrangler deploy)\n"
+      - name: 'Package release assets & checksums'
+        id: 'pkg_assets'
+        env:
+          VER: '${{ steps.pub_ver.outputs.version }}'
+        run: "mkdir -p release-assets\n(cd apps/web/dist && zip -qr \"../../release-assets/theminininja-web-v${VER}.zip\" .)\n(cd workers/theminininja-api/build && zip -qr \"../../../release-assets/theminininja-api-worker-v${VER}.zip\" .)\n(cd release-assets && sha256sum *.zip > \"SHA256SUMS-v${VER}.txt\")\n"
+      - name: 'Commit version, tag main & create GitHub Release'
+        env:
+          GH_TOKEN: '${{ github.token }}'
+          VER: '${{ steps.pub_ver.outputs.version }}'
+          IS_PRE: '${{ steps.pub_ver.outputs.is_prerelease }}'
+        run: "git config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add apps/web/package.json workers/theminininja-api/Cargo.toml workers/theminininja-api/Cargo.lock\ngit commit -m \"chore(release): v${VER}\"\ngit tag -a \"v${VER}\" -m \"v${VER}\"\ngit push origin main --follow-tags\n\nif [ \"$IS_PRE\" = \"true\" ]; then\n  gh release create \"v${VER}\" \\\n    --title \"v${VER} (Milestone)\" \\\n    --prerelease \\\n    --generate-notes \\\n    release-assets/*\nelse\n  gh release create \"v${VER}\" \\\n    --title \"v${VER}\" \\\n    --generate-notes \\\n    release-assets/*\nfi\n"
+      - name: 'Open next -dev branch & sync versions'
+        working-directory: 'apps/web'
+        run: "if [ \"${{ needs.plan.outputs.kind }}\" = \"milestone\" ]; then\n  npm version prerelease --preid=dev --no-git-tag-version\nelse\n  npm version \"${{ needs.plan.outputs.bump }}\" --preid=dev --no-git-tag-version\nfi\nNEXT_DEV=$(node -p \"require('./package.json').version\")\ncd ../..\n(cd workers/theminininja-api && cargo generate-lockfile)\n\nif git ls-remote --exit-code --heads origin \"refs/heads/${NEXT_DEV}\" >/dev/null 2>&1; then\n  echo \"Branch ${NEXT_DEV} already exists on origin; skipping branch creation.\"\n  exit 0\nfi\n\nif git show-ref --verify --quiet \"refs/heads/${NEXT_DEV}\"; then\n  git branch -D \"${NEXT_DEV}\"\nfi\n\ngit checkout -b \"$NEXT_DEV\"\ngit add apps/web/package.json workers/theminininja-api/Cargo.toml workers/theminininja-api/Cargo.lock\ngit commit -m \"chore: start $NEXT_DEV\"\ngit push -u origin \"$NEXT_DEV\"\n"

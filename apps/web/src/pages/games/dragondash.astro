@@ -1,0 +1,1114 @@
+---
+// apps/web/src/pages/games/dragondash.astro
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+    title="Dragon Dash // theminininja.dev"
+    description="Dragon arcade flapper cartridge on theminininja.dev"
+    enableScanlines={false}
+>
+    <section class="dd-shell">
+        <div class="dd-stage" id="dd-stage">
+            <canvas
+                id="dd-canvas"
+                width="960"
+                height="540"
+                aria-label="Dragon Dash arcade canvas"
+            ></canvas>
+
+            <div class="dd-hud-strip" aria-live="polite">
+                <div class="dd-hud-left">
+                    <div class="dd-hud-chip">
+                        <span class="dd-lbl">SCORE</span>
+                        <span id="dd-score" class="dd-val">
+                            0
+                        </span>
+                    </div>
+                    <div class="dd-hud-chip">
+                        <span class="dd-lbl">BEST</span>
+                        <span id="dd-best" class="dd-val is-lime">
+                            0
+                        </span>
+                    </div>
+                </div>
+
+                <span class="dd-demo-pill" id="dd-demo-pill">
+                    DEMO // AUTO-FLIGHT
+                </span>
+
+                <button
+                    type="button"
+                    id="dd-mute"
+                    class="dd-mute-btn"
+                    aria-pressed="false"
+                >
+                    SFX: ON
+                </button>
+            </div>
+
+            <div id="dd-overlay" class="dd-overlay">
+                <div class="dd-card">
+                    <span class="dd-badge" id="dd-kicker">
+                        [ BS64 CARTRIDGE // DRG-94 ]
+                    </span>
+                    <h2 id="dd-heading">DRAGON DASH</h2>
+                    <p id="dd-sub" class="dd-sub">
+                        CINDER GORGE
+                    </p>
+
+                    <div class="dd-controls-box" id="dd-copy">
+                        Flap: SPACE / W / ↑ / CLICK
+                        <br />
+                        Pause: P / ESC
+                    </div>
+
+                    <div id="dd-summary" class="dd-summary" hidden>
+                        <span>
+                            SCORE: <strong id="dd-run-score">0</strong>
+                        </span>
+                        <span>
+                            BEST:{" "}
+                            <strong id="dd-run-best" class="is-lime">
+                                0
+                            </strong>
+                        </span>
+                    </div>
+
+                    <p id="dd-timeout" class="dd-timeout" hidden></p>
+
+                    <button type="button" id="dd-action-btn" class="dd-btn">
+                        PLAY NOW
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    :global(html),
+    :global(body) {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #060916;
+    }
+
+    .dd-shell {
+        width: 100%;
+        height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+        box-sizing: border-box;
+    }
+
+    .dd-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        max-width: 960px;
+        max-height: 540px;
+        aspect-ratio: 16 / 9;
+        background: #090612;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        overflow: hidden;
+        user-select: none;
+        touch-action: manipulation;
+    }
+
+    #dd-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    .dd-hud-strip {
+        position: absolute;
+        top: 0.65rem;
+        left: 0.75rem;
+        right: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .dd-hud-left {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .dd-hud-chip {
+        display: flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        padding: 0.28rem 0.6rem;
+        background: rgba(9, 11, 22, 0.78);
+        border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .dd-demo-pill {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 0.24rem 0.55rem;
+        background: rgba(249, 115, 22, 0.18);
+        border: 1px solid #fb923c;
+        color: #fde047;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+    }
+
+    .dd-demo-pill[hidden] {
+        display: none;
+    }
+
+    .dd-lbl {
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        color: #94a3b8;
+        letter-spacing: 0.08em;
+    }
+
+    .dd-val {
+        font-family: var(--font-pixel);
+        font-size: 0.85rem;
+        color: #fde047;
+    }
+
+    .dd-val.is-lime,
+    .is-lime {
+        color: #4ade80;
+    }
+
+    .dd-mute-btn {
+        margin-left: auto;
+        pointer-events: auto;
+        background: rgba(9, 11, 22, 0.84);
+        color: #e2e8f0;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.3rem 0.55rem;
+        cursor: pointer;
+    }
+
+    .dd-mute-btn:hover {
+        border-color: #fde047;
+        color: #fde047;
+    }
+
+    .dd-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        background: rgba(6, 9, 22, 0.58);
+        z-index: 4;
+    }
+
+    .dd-overlay[hidden] {
+        display: none;
+    }
+
+    .dd-card {
+        max-width: 420px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.7rem;
+        padding: 1.25rem 1.2rem;
+        background: rgba(11, 15, 29, 0.9);
+        border: 2px solid #334155;
+        box-shadow: 4px 4px 0 #090a10;
+    }
+
+    .dd-badge {
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #38bdf8;
+        border: 1px solid #38bdf8;
+        padding: 0.18rem 0.55rem;
+        background: rgba(15, 23, 42, 0.85);
+    }
+
+    .dd-card h2 {
+        margin: 0.1rem 0 0;
+        font-family: var(--font-pixel);
+        font-size: clamp(1rem, 2.6vw, 1.4rem);
+        letter-spacing: 0.06em;
+        color: #fde047;
+        text-shadow: 3px 3px 0 #991b1b;
+    }
+
+    .dd-sub {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #4ade80;
+    }
+
+    .dd-controls-box {
+        width: 100%;
+        max-width: 340px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid #334155;
+        padding: 0.55rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: #cbd5e1;
+        line-height: 1.55;
+    }
+
+    .dd-summary {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        width: 100%;
+        max-width: 340px;
+        padding: 0.5rem;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px dashed #475569;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: #e2e8f0;
+    }
+
+    .dd-timeout {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #fb923c;
+    }
+
+    .dd-timeout[hidden] {
+        display: none;
+    }
+
+    .dd-btn {
+        margin-top: 0.35rem;
+        padding: 0.62rem 1.2rem;
+        background: #1d4ed8;
+        color: #fde047;
+        border: 2px solid #38bdf8;
+        box-shadow: 3px 3px 0 #090a10;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition:
+            transform 0.08s ease,
+            background 0.12s ease;
+    }
+
+    .dd-btn:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+</style>
+
+<script>
+    const initDragonDash = () => {
+        const canvas = document.getElementById(
+            "dd-canvas",
+        ) as HTMLCanvasElement | null;
+        const stage = document.getElementById("dd-stage");
+        if (!canvas || !stage) return;
+
+        if (canvas.dataset.ddBound === "1") return;
+        canvas.dataset.ddBound = "1";
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const overlay = document.getElementById("dd-overlay");
+        const kickerEl = document.getElementById("dd-kicker");
+        const headingEl = document.getElementById("dd-heading");
+        const subEl = document.getElementById("dd-sub");
+        const copyEl = document.getElementById("dd-copy");
+        const summaryEl = document.getElementById("dd-summary");
+        const timeoutEl = document.getElementById("dd-timeout");
+        const runScoreEl = document.getElementById("dd-run-score");
+        const runBestEl = document.getElementById("dd-run-best");
+        const actionBtn = document.getElementById("dd-action-btn");
+        const scoreEl = document.getElementById("dd-score");
+        const bestEl = document.getElementById("dd-best");
+        const demoPillEl = document.getElementById("dd-demo-pill");
+        const muteBtn = document.getElementById("dd-mute");
+
+        const BEST_KEY = "ninja-dragon-dash-best";
+        const POST_GAME_TIMEOUT_SEC = 8;
+
+        let bestScore = 0;
+        try {
+            bestScore = Number(localStorage.getItem(BEST_KEY) || "0") || 0;
+        } catch {}
+        if (bestEl) bestEl.textContent = String(bestScore);
+
+        let muted = false;
+        let audioCtx: AudioContext | null = null;
+        const playTone = (
+            startFreq: number,
+            duration: number,
+            type: OscillatorType = "square",
+            endFreq?: number,
+        ) => {
+            if (muted || mode === "DEMO") return;
+            try {
+                if (!audioCtx) {
+                    const Ctx =
+                        window.AudioContext ||
+                        (
+                            window as unknown as {
+                                webkitAudioContext: typeof AudioContext;
+                            }
+                        ).webkitAudioContext;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === "suspended") audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
+                if (endFreq) {
+                    osc.frequency.exponentialRampToValueAtTime(
+                        endFreq,
+                        audioCtx.currentTime + duration,
+                    );
+                }
+                gain.gain.setValueAtTime(0.055, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(
+                    0.0001,
+                    audioCtx.currentTime + duration,
+                );
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch {}
+        };
+
+        muteBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            muted = !muted;
+            muteBtn.textContent = muted ? "SFX: OFF" : "SFX: ON";
+            muteBtn.setAttribute("aria-pressed", String(muted));
+        });
+
+        const W = 960;
+        const H = 540;
+        const LAVA_H = 52;
+        const SKY_H = H - LAVA_H;
+
+        const GRAVITY = 1520;
+        const FLAP_IMPULSE = -465;
+        const MAX_DROP = 700;
+        const GATE_W = 74;
+        const BASE_SCROLL = 285;
+        const BASE_OPENING = 158;
+        const GATE_SPACING = 335;
+
+        type Mode = "DEMO" | "ACTIVE" | "PAUSED" | "CRASHED";
+        let mode: Mode = "DEMO";
+        let score = 0;
+        let tick = 0;
+        let floorOffset = 0;
+        let peakOffset = 0;
+        let tremor = 0;
+        let postGameRemainingSec = 0;
+
+        interface Gate {
+            x: number;
+            centerY: number;
+            opening: number;
+            scored: boolean;
+            accent: string;
+        }
+
+        interface Spark {
+            x: number;
+            y: number;
+            vx: number;
+            vy: number;
+            life: number;
+            maxLife: number;
+            color: string;
+            size: number;
+        }
+
+        let gates: Gate[] = [];
+        let sparks: Spark[] = [];
+
+        const dragon = {
+            x: 225,
+            y: SKY_H * 0.45,
+            vy: 0,
+            radius: 16,
+            wingBeat: 0,
+            flamePulse: 0,
+        };
+
+        const ashStars = Array.from({ length: 36 }, (_, i) => ({
+            x: (i * 211) % W,
+            y: (i * 73) % (SKY_H - 110),
+            size: i % 4 === 0 ? 3 : 2,
+            phase: i * 0.65,
+        }));
+
+        const crags = Array.from({ length: 14 }, (_, i) => ({
+            w: 62 + ((i * 37) % 56),
+            h: 52 + ((i * 41) % 92),
+        }));
+
+        const emitSparks = (
+            x: number,
+            y: number,
+            color: string,
+            count = 7,
+            dirBias = 0,
+        ) => {
+            for (let i = 0; i < count; i++) {
+                const angle =
+                    dirBias !== 0
+                        ? dirBias + (Math.random() - 0.5) * 0.65
+                        : (Math.PI * 2 * i) / count + Math.random() * 0.5;
+                const speed = 75 + Math.random() * 145;
+                sparks.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 0.34 + Math.random() * 0.2,
+                    maxLife: 0.54,
+                    color,
+                    size: 3 + Math.floor(Math.random() * 3),
+                });
+            }
+        };
+
+        const addGate = (xPos: number) => {
+            const ramp = Math.min(1, score / 35);
+            const opening = Math.round(BASE_OPENING - ramp * 28);
+            const pad = 64;
+            const minC = pad + opening / 2;
+            const maxC = SKY_H - pad - opening / 2;
+            const centerY = minC + Math.random() * (maxC - minC);
+            const palette = ["#f97316", "#facc15", "#ef4444"];
+            gates.push({
+                x: xPos,
+                centerY,
+                opening,
+                scored: false,
+                accent: palette[gates.length % palette.length],
+            });
+        };
+
+        const refreshHud = () => {
+            if (scoreEl) scoreEl.textContent = String(score);
+            if (bestEl) bestEl.textContent = String(bestScore);
+            if (demoPillEl) demoPillEl.hidden = mode !== "DEMO";
+        };
+
+        const updateTimeoutLabel = () => {
+            if (!timeoutEl) return;
+            const secsLeft = Math.max(1, Math.ceil(postGameRemainingSec));
+            timeoutEl.textContent = `RETURNING TO DEMO IN ${secsLeft}S...`;
+        };
+
+        const enterDemoMode = () => {
+            postGameRemainingSec = 0;
+            score = 0;
+            gates = [];
+            sparks = [];
+            dragon.x = 225;
+            dragon.y = SKY_H * 0.45;
+            dragon.vy = FLAP_IMPULSE * 0.7;
+            dragon.wingBeat = 1;
+            dragon.flamePulse = 0.75;
+            tremor = 0;
+            mode = "DEMO";
+            refreshHud();
+
+            addGate(W + 120);
+            addGate(W + 120 + GATE_SPACING);
+            addGate(W + 120 + GATE_SPACING * 2);
+
+            if (kickerEl) kickerEl.textContent = "[ BS64 CARTRIDGE // DRG-94 ]";
+            if (headingEl) headingEl.textContent = "DRAGON DASH";
+            if (subEl) subEl.textContent = "CINDER GORGE";
+            if (copyEl) {
+                copyEl.hidden = false;
+                copyEl.innerHTML =
+                    "Flap: SPACE / W / ↑ / CLICK<br />Pause: P / ESC";
+            }
+            if (summaryEl) summaryEl.hidden = true;
+            if (timeoutEl) timeoutEl.hidden = true;
+            if (actionBtn) actionBtn.textContent = "PLAY NOW";
+            if (overlay) overlay.hidden = false;
+        };
+
+        const beginRun = () => {
+            postGameRemainingSec = 0;
+            score = 0;
+            gates = [];
+            sparks = [];
+            dragon.x = 225;
+            dragon.y = SKY_H * 0.45;
+            dragon.vy = FLAP_IMPULSE * 0.72;
+            dragon.wingBeat = 1;
+            dragon.flamePulse = 0.85;
+            tremor = 0;
+            mode = "ACTIVE";
+            refreshHud();
+
+            if (timeoutEl) timeoutEl.hidden = true;
+            if (overlay) overlay.hidden = true;
+            addGate(W + 160);
+            addGate(W + 160 + GATE_SPACING);
+            addGate(W + 160 + GATE_SPACING * 2);
+            playTone(290, 0.09, "sawtooth", 560);
+        };
+
+        const finishRun = () => {
+            if (mode === "CRASHED") return;
+            if (mode === "DEMO") {
+                enterDemoMode();
+                return;
+            }
+
+            mode = "CRASHED";
+            postGameRemainingSec = POST_GAME_TIMEOUT_SEC;
+            tremor = 0.24;
+            emitSparks(dragon.x, dragon.y, "#facc15", 14);
+            emitSparks(dragon.x, dragon.y, "#ef4444", 12);
+            playTone(190, 0.26, "sawtooth", 58);
+
+            if (score > bestScore) {
+                bestScore = score;
+                try {
+                    localStorage.setItem(BEST_KEY, String(bestScore));
+                } catch {}
+            }
+            refreshHud();
+
+            if (kickerEl) kickerEl.textContent = "[ SCORCHED // OBSIDIAN HIT ]";
+            if (headingEl) headingEl.textContent = "DOWNED";
+            if (subEl) subEl.textContent = "RUN TERMINATED IN CINDER GORGE";
+            if (copyEl) copyEl.hidden = true;
+            if (summaryEl) summaryEl.hidden = false;
+            if (runScoreEl) runScoreEl.textContent = String(score);
+            if (runBestEl) runBestEl.textContent = String(bestScore);
+            if (timeoutEl) {
+                timeoutEl.hidden = false;
+                updateTimeoutLabel();
+            }
+            if (actionBtn) actionBtn.textContent = "PLAY AGAIN";
+            if (overlay) overlay.hidden = false;
+        };
+
+        const flapWing = (fromDemo = false) => {
+            if (mode === "DEMO" && fromDemo) {
+                dragon.vy = FLAP_IMPULSE * 0.92;
+                dragon.wingBeat = 1;
+                dragon.flamePulse = 0.7;
+                emitSparks(dragon.x - 12, dragon.y + 6, "#fb923c", 3, Math.PI);
+                return;
+            }
+            if (mode === "DEMO" || mode === "CRASHED") {
+                beginRun();
+                return;
+            }
+            if (mode === "PAUSED") {
+                mode = "ACTIVE";
+                refreshHud();
+                if (overlay) overlay.hidden = true;
+                return;
+            }
+            dragon.vy = FLAP_IMPULSE;
+            dragon.wingBeat = 1;
+            dragon.flamePulse = 0.85;
+            emitSparks(dragon.x - 12, dragon.y + 6, "#fb923c", 5, Math.PI);
+            emitSparks(dragon.x + 22, dragon.y - 2, "#fde047", 4, 0);
+            playTone(270, 0.075, "sawtooth", 510);
+        };
+
+        const togglePause = () => {
+            if (mode === "ACTIVE") {
+                mode = "PAUSED";
+                refreshHud();
+                if (kickerEl) kickerEl.textContent = "[ SIGSTOP // PAUSED ]";
+                if (headingEl) headingEl.textContent = "PAUSED";
+                if (subEl)
+                    subEl.textContent = "DRAGON HOVERING IN CINDER GORGE";
+                if (copyEl) {
+                    copyEl.hidden = false;
+                    copyEl.innerHTML =
+                        "Press P / ESC or click below<br />to resume flight.";
+                }
+                if (summaryEl) summaryEl.hidden = true;
+                if (timeoutEl) timeoutEl.hidden = true;
+                if (actionBtn) actionBtn.textContent = "RESUME FLIGHT";
+                if (overlay) overlay.hidden = false;
+            } else if (mode === "PAUSED") {
+                mode = "ACTIVE";
+                refreshHud();
+                if (overlay) overlay.hidden = true;
+            }
+        };
+
+        actionBtn?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (mode === "PAUSED") {
+                togglePause();
+            } else {
+                beginRun();
+            }
+        });
+
+        stage.addEventListener("pointerdown", (e) => {
+            if ((e.target as HTMLElement)?.closest("button")) return;
+            if (mode === "DEMO") {
+                beginRun();
+                return;
+            }
+            flapWing();
+        });
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            const active = document.activeElement;
+            if (
+                active &&
+                (active.tagName === "INPUT" || active.tagName === "TEXTAREA")
+            ) {
+                return;
+            }
+            if (!document.body.contains(canvas)) return;
+
+            if (
+                e.code === "Space" ||
+                e.code === "ArrowUp" ||
+                e.code === "KeyW"
+            ) {
+                e.preventDefault();
+                if (mode === "DEMO") {
+                    beginRun();
+                } else {
+                    flapWing();
+                }
+            } else if (e.code === "KeyP" || e.code === "Escape") {
+                e.preventDefault();
+                togglePause();
+            }
+        };
+
+        window.addEventListener("keydown", onKeyDown);
+
+        const renderSky = (simDt: number) => {
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, SKY_H);
+            skyGrad.addColorStop(0, "#090512");
+            skyGrad.addColorStop(0.55, "#1b0f26");
+            skyGrad.addColorStop(1, "#2f151e");
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, W, SKY_H);
+
+            const glow = ctx.createLinearGradient(0, SKY_H - 180, 0, SKY_H);
+            glow.addColorStop(0, "rgba(249, 115, 22, 0)");
+            glow.addColorStop(1, "rgba(239, 68, 68, 0.22)");
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, SKY_H - 180, W, 180);
+
+            ashStars.forEach((st) => {
+                const alpha = 0.3 + 0.55 * Math.sin(tick * 0.05 + st.phase);
+                ctx.fillStyle = `rgba(254, 215, 170, ${alpha.toFixed(2)})`;
+                ctx.fillRect(st.x, st.y, st.size, st.size);
+            });
+
+            const driftFactor =
+                mode === "ACTIVE" ? 1 : mode === "DEMO" ? 0.65 : 0;
+            peakOffset = (peakOffset + 38 * simDt * driftFactor) % 960;
+            let xCursor = -peakOffset;
+            for (let pass = 0; pass < 2; pass++) {
+                crags.forEach((crag, i) => {
+                    const bx = xCursor;
+                    const by = SKY_H - crag.h;
+                    ctx.fillStyle = i % 2 === 0 ? "#1b1024" : "#25142d";
+                    ctx.beginPath();
+                    ctx.moveTo(bx, SKY_H);
+                    ctx.lineTo(bx + crag.w * 0.35, by);
+                    ctx.lineTo(bx + crag.w * 0.65, by + 8);
+                    ctx.lineTo(bx + crag.w, SKY_H);
+                    ctx.closePath();
+                    ctx.fill();
+                    xCursor += crag.w + 16;
+                });
+            }
+        };
+
+        const renderGate = (g: Gate) => {
+            const topH = Math.max(0, g.centerY - g.opening / 2);
+            const botY = g.centerY + g.opening / 2;
+            const botH = Math.max(0, SKY_H - botY);
+
+            const drawColumn = (
+                x: number,
+                y: number,
+                w: number,
+                h: number,
+                topCap: boolean,
+            ) => {
+                if (h <= 0) return;
+                ctx.fillStyle = "#1c1926";
+                ctx.fillRect(x, y, w, h);
+
+                ctx.fillStyle = "#312b42";
+                ctx.fillRect(x + 6, y, 9, h);
+
+                ctx.fillStyle = "#0e0c14";
+                ctx.fillRect(x + w - 11, y, 11, h);
+
+                for (let ry = y + 22; ry < y + h - 16; ry += 32) {
+                    ctx.fillStyle = "#0b0910";
+                    ctx.fillRect(x, ry, w, 4);
+                    ctx.fillStyle = g.accent;
+                    ctx.fillRect(x + 16, ry + 10, 8, 4);
+                    ctx.fillRect(x + 28, ry + 10, 5, 4);
+                }
+
+                ctx.strokeStyle = g.accent;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+
+                const flangeH = 16;
+                const flangeY = topCap ? y + h - flangeH : y;
+                ctx.fillStyle = "#292338";
+                ctx.fillRect(x - 5, flangeY, w + 10, flangeH);
+                ctx.strokeStyle = g.accent;
+                ctx.strokeRect(x - 5, flangeY, w + 10, flangeH);
+            };
+
+            drawColumn(g.x, 0, GATE_W, topH, true);
+            drawColumn(g.x, botY, GATE_W, botH, false);
+        };
+
+        const renderMagmaFloor = (simDt: number) => {
+            const speed =
+                mode === "ACTIVE"
+                    ? BASE_SCROLL + Math.min(130, score * 3)
+                    : mode === "DEMO"
+                      ? BASE_SCROLL * 0.72
+                      : 0;
+            if (mode !== "PAUSED" && mode !== "CRASHED") {
+                floorOffset = (floorOffset + speed * simDt) % 48;
+            }
+
+            ctx.fillStyle = "#120914";
+            ctx.fillRect(0, SKY_H, W, LAVA_H);
+
+            ctx.fillStyle = "#f97316";
+            ctx.fillRect(0, SKY_H, W, 4);
+
+            for (let ix = -floorOffset; ix < W + 48; ix += 48) {
+                ctx.fillStyle = "#2a121d";
+                ctx.fillRect(ix, SKY_H + 10, 36, 13);
+                ctx.fillStyle = "#facc15";
+                ctx.fillRect(ix, SKY_H + 10, 28, 2);
+            }
+
+            ctx.fillStyle = "rgba(253, 186, 116, 0.34)";
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.fillText("DRAGON.EXE // CINDER GORGE SECTOR", 18, H - 12);
+        };
+
+        const renderDragon = () => {
+            ctx.save();
+            ctx.translate(dragon.x, dragon.y);
+            const pitch = Math.max(-0.46, Math.min(0.62, dragon.vy / 680));
+            ctx.rotate(pitch);
+
+            ctx.fillStyle = "#15803d";
+            ctx.beginPath();
+            ctx.moveTo(-14, 2);
+            ctx.lineTo(-29, -4 + Math.sin(tick * 0.25) * 3);
+            ctx.lineTo(-25, 6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.moveTo(-27, -4 + Math.sin(tick * 0.25) * 3);
+            ctx.lineTo(-34, -2 + Math.sin(tick * 0.25) * 3);
+            ctx.lineTo(-27, 2 + Math.sin(tick * 0.25) * 3);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#facc15";
+            ctx.beginPath();
+            ctx.moveTo(-8, -11);
+            ctx.lineTo(-5, -17);
+            ctx.lineTo(-1, -11);
+            ctx.lineTo(2, -17);
+            ctx.lineTo(6, -11);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#16a34a";
+            ctx.strokeStyle = "#4ade80";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.ellipse(0, 1, 16, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            ctx.ellipse(2, 5, 10, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#16a34a";
+            ctx.strokeStyle = "#4ade80";
+            ctx.beginPath();
+            ctx.ellipse(13, -4, 9, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.moveTo(8, -10);
+            ctx.lineTo(3, -17);
+            ctx.lineTo(12, -10);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#fef08a";
+            ctx.fillRect(12, -7, 5, 5);
+            ctx.fillStyle = "#090b12";
+            ctx.fillRect(15, -6, 2, 3);
+
+            if (dragon.flamePulse > 0.05) {
+                ctx.fillStyle = "#f97316";
+                ctx.beginPath();
+                ctx.moveTo(22, -4);
+                ctx.lineTo(22 + 16 * dragon.flamePulse, -7);
+                ctx.lineTo(22 + 22 * dragon.flamePulse, -2);
+                ctx.lineTo(22 + 14 * dragon.flamePulse, 3);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#fde047";
+                ctx.beginPath();
+                ctx.moveTo(22, -3);
+                ctx.lineTo(22 + 12 * dragon.flamePulse, -2);
+                ctx.lineTo(22, 0);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            const wingUp = dragon.wingBeat > 0;
+            ctx.fillStyle = "#ea580c";
+            ctx.strokeStyle = "#fdba74";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (wingUp) {
+                ctx.moveTo(-2, -3);
+                ctx.lineTo(-14, -20);
+                ctx.lineTo(-3, -16);
+                ctx.lineTo(4, -21);
+                ctx.lineTo(5, -4);
+            } else {
+                ctx.moveTo(-2, 0);
+                ctx.lineTo(-15, 11);
+                ctx.lineTo(-5, 8);
+                ctx.lineTo(3, 12);
+                ctx.lineTo(5, 1);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        };
+
+        let prevNow = performance.now();
+
+        const step = (now: number) => {
+            if (!document.body.contains(canvas)) return;
+            const dt = Math.min(0.05, (now - prevNow) / 1000);
+            prevNow = now;
+            const isFrozen = mode === "PAUSED" || mode === "CRASHED";
+            const simDt = isFrozen ? 0 : dt;
+
+            if (!isFrozen) {
+                tick++;
+                if (tremor > 0) tremor = Math.max(0, tremor - dt);
+                if (dragon.wingBeat > 0) {
+                    dragon.wingBeat = Math.max(0, dragon.wingBeat - dt * 5);
+                }
+                if (dragon.flamePulse > 0) {
+                    dragon.flamePulse = Math.max(0, dragon.flamePulse - dt * 4);
+                }
+            }
+
+            if (mode === "CRASHED" && postGameRemainingSec > 0) {
+                const prevCeil = Math.ceil(postGameRemainingSec);
+                postGameRemainingSec = Math.max(0, postGameRemainingSec - dt);
+                if (Math.ceil(postGameRemainingSec) !== prevCeil) {
+                    updateTimeoutLabel();
+                }
+                if (postGameRemainingSec <= 0) {
+                    enterDemoMode();
+                }
+            }
+
+            if (mode === "DEMO" || mode === "ACTIVE") {
+                if (mode === "DEMO") {
+                    const upcoming = gates.find(
+                        (g) => g.x + GATE_W > dragon.x - 10,
+                    );
+                    const targetY = upcoming
+                        ? upcoming.centerY + 8
+                        : SKY_H * 0.45;
+                    if (
+                        dragon.y > targetY &&
+                        dragon.vy > -120 &&
+                        tick % 3 === 0
+                    ) {
+                        flapWing(true);
+                    }
+                }
+
+                dragon.vy = Math.min(MAX_DROP, dragon.vy + GRAVITY * simDt);
+                dragon.y += dragon.vy * simDt;
+
+                if (dragon.y - dragon.radius < 0) {
+                    dragon.y = dragon.radius;
+                    dragon.vy = 0;
+                }
+
+                if (dragon.y + dragon.radius >= SKY_H) {
+                    dragon.y = SKY_H - dragon.radius;
+                    finishRun();
+                }
+
+                const speed =
+                    mode === "ACTIVE"
+                        ? BASE_SCROLL + Math.min(130, score * 3)
+                        : BASE_SCROLL * 0.72;
+
+                for (const g of gates) {
+                    g.x -= speed * simDt;
+
+                    if (
+                        mode === "ACTIVE" &&
+                        !g.scored &&
+                        g.x + GATE_W < dragon.x
+                    ) {
+                        g.scored = true;
+                        score++;
+                        if (score > bestScore) {
+                            bestScore = score;
+                            try {
+                                localStorage.setItem(
+                                    BEST_KEY,
+                                    String(bestScore),
+                                );
+                            } catch {}
+                        }
+                        refreshHud();
+                        emitSparks(dragon.x, dragon.y - 16, "#4ade80", 6);
+                        playTone(620, 0.08, "triangle", 980);
+                    }
+
+                    const hitR = dragon.radius - 3;
+                    const overlapX =
+                        dragon.x + hitR > g.x && dragon.x - hitR < g.x + GATE_W;
+                    const topBound = g.centerY - g.opening / 2;
+                    const botBound = g.centerY + g.opening / 2;
+                    if (
+                        overlapX &&
+                        (dragon.y - hitR < topBound ||
+                            dragon.y + hitR > botBound)
+                    ) {
+                        finishRun();
+                        break;
+                    }
+                }
+
+                if (gates.length && gates[0].x + GATE_W < -20) {
+                    gates.shift();
+                    const tailX = gates[gates.length - 1]?.x ?? W;
+                    addGate(tailX + GATE_SPACING);
+                }
+            }
+
+            if (simDt > 0) {
+                sparks = sparks.filter((sp) => {
+                    sp.x += sp.vx * simDt;
+                    sp.y += sp.vy * simDt;
+                    sp.life -= simDt;
+                    return sp.life > 0;
+                });
+            }
+
+            ctx.save();
+            if (tremor > 0) {
+                const amt = tremor * 24;
+                ctx.translate(
+                    (Math.random() - 0.5) * amt,
+                    (Math.random() - 0.5) * amt,
+                );
+            }
+
+            renderSky(simDt);
+            gates.forEach(renderGate);
+            renderMagmaFloor(simDt);
+            renderDragon();
+
+            for (const sp of sparks) {
+                ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+                ctx.fillStyle = sp.color;
+                ctx.fillRect(sp.x, sp.y, sp.size, sp.size);
+            }
+            ctx.globalAlpha = 1;
+
+            if (mode === "ACTIVE" || mode === "PAUSED") {
+                ctx.font = '24px "Press Start 2P", monospace';
+                ctx.textAlign = "center";
+                ctx.fillStyle = "rgba(9, 5, 18, 0.78)";
+                ctx.fillText(String(score), W / 2 + 3, 55);
+                ctx.fillStyle = "#fde047";
+                ctx.fillText(String(score), W / 2, 52);
+                ctx.textAlign = "start";
+            }
+
+            ctx.restore();
+            requestAnimationFrame(step);
+        };
+
+        enterDemoMode();
+        requestAnimationFrame(step);
+    };
+
+    initDragonDash();
+    document.addEventListener("astro:page-load", initDragonDash);
+</script>
