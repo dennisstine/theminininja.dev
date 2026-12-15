@@ -11,6 +11,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
 <div
   class:list={["arcade-stage", `scene-${scene}`]}
   data-airborne="false"
+  data-crouching="false"
   data-ghosted="false"
   data-shielded="false"
   data-downed="false"
@@ -19,7 +20,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
   data-slowed="false"
   role="button"
   tabindex="0"
-  aria-label="8-bit Mini Ninja runner strip. Space to jump; left click to throw shurikens; right click for master reset."
+  aria-label="8-bit Mini Ninja runner strip. Space or W to jump; Down/S to crouch; left click to throw shurikens; right click for master reset."
 >
   <div class="stage-hud">
     <div class="hud-left">
@@ -304,6 +305,19 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
     100% {
       transform: translate3d(0, 0, 0);
     }
+  }
+
+  .arcade-stage[data-crouching="true"][data-airborne="false"][data-downed="false"]
+    .ninja-leg-front,
+  .arcade-stage[data-crouching="true"][data-airborne="false"][data-downed="false"]
+    .ninja-leg-back {
+    display: none;
+  }
+
+  .arcade-stage[data-crouching="true"][data-airborne="false"][data-downed="false"]
+    .ninja-sprite {
+    transform: scaleY(0.62) translateY(2px);
+    transform-origin: center bottom;
   }
 
   .arcade-stage[data-downed="true"] .ninja-leg-front,
@@ -1545,6 +1559,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       altitude: 0,
       vy: 0,
       isAirborne: false,
+      isCrouching: false,
       shurikenCharges: MAX_SHURIKEN_CHARGES,
       maxShurikenCharges: MAX_SHURIKEN_CHARGES,
       shurikenRegenSec: 0,
@@ -1593,6 +1608,15 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       resetOrbs: [],
       empRings: [],
     };
+
+    const getZoomScale = () => {
+      const rect = stage.getBoundingClientRect();
+      const cw = stage.clientWidth;
+      if (cw > 0 && rect.width > 0) return rect.width / cw;
+      return 1;
+    };
+
+    const getNinjaLocalX = (stageW: number) => stageW * 0.22;
 
     const spawnPickupPop = (
       x: number,
@@ -1704,6 +1728,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       state.altitude = 0;
       state.vy = 0;
       state.isAirborne = false;
+      state.isCrouching = false;
       state.shieldHits = 0;
       state.shieldUntil = 0;
       state.downUntil = now + DEMO_KNEEL_HOLD_MS;
@@ -1712,6 +1737,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       sprite.classList.remove("is-single-knee-down", "is-stand-up");
       sprite.classList.add("is-demo-ko");
       stage.dataset.downed = "true";
+      stage.dataset.crouching = "false";
       state.demoKneelTimer = window.setTimeout(() => {
         state.demoKneelTimer = 0;
         startBlackoutAndReset();
@@ -2042,6 +2068,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       state.altitude = 0;
       state.vy = 0;
       state.isAirborne = false;
+      state.isCrouching = false;
       state.shurikenCharges = MAX_SHURIKEN_CHARGES;
       state.maxShurikenCharges = MAX_SHURIKEN_CHARGES;
       state.shurikenRegenSec = 0;
@@ -2078,6 +2105,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       state.lastTick = performance.now();
       stage.dataset.reviving = "false";
       stage.dataset.downed = "false";
+      stage.dataset.crouching = "false";
       stage.dataset.shielded = "false";
       stage.dataset.hpRefilling = "false";
       stage.classList.remove(
@@ -2121,6 +2149,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       state.altitude = 0;
       state.vy = 0;
       state.isAirborne = false;
+      state.isCrouching = false;
       state.shieldHits = 0;
       state.shieldUntil = 0;
       state.downUntil = now + 1500;
@@ -2133,6 +2162,7 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       );
       sprite.classList.add("is-demo-ko");
       stage.dataset.downed = "true";
+      stage.dataset.crouching = "false";
       stage.dataset.reviving = "true";
 
       window.clearTimeout(state.finalCountdownTimer);
@@ -2214,15 +2244,9 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       state.slowUntil = 0;
       stage.dataset.slowed = "false";
 
-      const stageRect = stage.getBoundingClientRect();
-      const ninjaRect = jumper.getBoundingClientRect();
-      const rawNinjaX = ninjaRect.left - stageRect.left + ninjaRect.width * 0.5;
-      const centerX =
-        Number.isFinite(rawNinjaX) && rawNinjaX > 0
-          ? rawNinjaX
-          : Math.round((stage.clientWidth || 640) * 0.22);
-      const centerY = 14 + state.altitude + 20;
       const stageW = stage.clientWidth || 640;
+      const centerX = Math.round(getNinjaLocalX(stageW));
+      const centerY = 14 + state.altitude + 20;
       const targetX = Math.round(centerX + (stageW - centerX) * 0.65);
 
       const orbEl = document.createElement("span");
@@ -2296,9 +2320,21 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       )
         return;
       if (state.altitude <= 0 && !state.isAirborne) {
+        state.isCrouching = false;
         state.isAirborne = true;
         state.vy = JUMP_VELOCITY;
       }
+    };
+
+    const setCrouch = (crouching: boolean, now: number) => {
+      if (
+        (state.mode !== "playing" && state.mode !== "attract") ||
+        now < state.downUntil
+      ) {
+        if (!crouching) state.isCrouching = false;
+        return;
+      }
+      state.isCrouching = crouching;
     };
 
     const shootShuriken = (now: number) => {
@@ -2313,14 +2349,12 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       state.shurikenCharges -= 1;
       state.shurikenCooldownUntil = now + SHURIKEN_COOLDOWN_MS;
 
-      const stageRect = stage.getBoundingClientRect();
-      const ninjaRect = jumper.getBoundingClientRect();
-      const rawX = ninjaRect.right - stageRect.left - 2;
-      const startX =
-        Number.isFinite(rawX) && rawX > 0
-          ? rawX
-          : Math.round((stage.clientWidth || 640) * 0.24);
-      const startY = 14 + state.altitude;
+      const stageW = stage.clientWidth || 640;
+      const startX = Math.round(getNinjaLocalX(stageW) + 12);
+      const startY =
+        14 +
+        state.altitude +
+        (state.isCrouching && state.altitude <= 0 ? 4 : 8);
 
       const el = document.createElement("span");
       el.className = "shuriken";
@@ -2337,6 +2371,8 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
         now < state.downUntil ||
         state.mode === "dying" ||
         state.mode === "demo-downed";
+      const isAirborne = state.altitude > 0;
+      const isCrouching = state.isCrouching && !isAirborne && !isDowned;
       const isShielded =
         state.shieldHits > 0 && now < state.shieldUntil && !isDowned;
       if (!isShielded && state.shieldHits > 0) {
@@ -2348,13 +2384,20 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       if (resetBadgeEl) resetBadgeEl.classList.toggle("is-empty", resets === 0);
       if (resetCountEl) resetCountEl.textContent = String(resets);
 
-      stage.dataset.airborne = String(state.altitude > 0);
+      stage.dataset.airborne = String(isAirborne);
+      stage.dataset.crouching = String(isCrouching);
       stage.dataset.downed = String(isDowned);
       stage.dataset.shielded = String(isShielded);
       stage.dataset.ghosted = String(now < state.ghostUntil && !isDowned);
       stage.dataset.slowed = String(now < state.slowUntil);
       stage.dataset.elapsed = state.elapsedSec.toFixed(1);
       stage.dataset.hp = String(Math.round(state.hp));
+
+      jumper.dataset.jumpState = isAirborne
+        ? "air"
+        : isCrouching
+          ? "crouch"
+          : "ground";
 
       if (shuPipsEl) {
         const maxCharges = Math.max(1, state.maxShurikenCharges);
@@ -2437,8 +2480,9 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
         const stageW = stage.clientWidth || 640;
 
         if (state.mode === "attract") {
-          const ninjaAnchorX = stageW * 0.22;
+          const ninjaAnchorX = getNinjaLocalX(stageW);
           let shouldJumpNow = false;
+          let shouldCrouchNow = false;
           let shouldShootNow = false;
 
           for (const ent of state.entities) {
@@ -2457,13 +2501,25 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
               ) {
                 shouldShootNow = true;
               }
-              if (ey <= 24 && ttc > 0.15 && ttc < 0.34 && state.altitude <= 0) {
+              if (ey <= 22 && ttc > 0.15 && ttc < 0.34 && state.altitude <= 0) {
                 shouldJumpNow = true;
+              } else if (
+                ey > 22 &&
+                ey < 46 &&
+                ttc > 0.12 &&
+                ttc < 0.42 &&
+                state.altitude <= 0
+              ) {
+                shouldCrouchNow = true;
               }
             }
           }
 
-          if (shouldJumpNow && state.altitude <= 0) startJump(now);
+          if (shouldJumpNow && state.altitude <= 0) {
+            startJump(now);
+          } else {
+            setCrouch(shouldCrouchNow && state.altitude <= 0, now);
+          }
           if (shouldShootNow) shootShuriken(now);
         }
 
@@ -2502,7 +2558,8 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
           }
 
           if (state.altitude > 0 || state.vy > 0) {
-            state.vy -= JUMP_GRAVITY * dt;
+            const gravityMult = state.isCrouching && state.vy < 0 ? 1.65 : 1;
+            state.vy -= JUMP_GRAVITY * gravityMult * dt;
             state.altitude += state.vy * dt;
             if (state.altitude >= MAX_JUMP_ALTITUDE) {
               state.altitude = MAX_JUMP_ALTITUDE;
@@ -2518,12 +2575,22 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
           jumper.style.transform = `translate3d(0, ${(-state.altitude).toFixed(1)}px, 0)`;
         }
 
+        // Compute bounds in unscaled local game coordinates so 1440p+ zoom stays 1:1
+        const zoomScale = getZoomScale();
         const stageRect = stage.getBoundingClientRect();
         const nRect = jumper.getBoundingClientRect();
-        const nLeft = nRect.left - stageRect.left + 8;
-        const nRight = nRect.right - stageRect.left - 8;
+        const rawCenterX =
+          ((nRect.left + nRect.right - stageRect.left * 2) * 0.5) / zoomScale;
+        const centerX =
+          Number.isFinite(rawCenterX) && rawCenterX > 0
+            ? rawCenterX
+            : getNinjaLocalX(stageW);
+        const crouchActive =
+          state.isCrouching && state.altitude <= 0 && !isFrozenPose;
+        const nLeft = centerX - 11;
+        const nRight = centerX + 11;
         const nBottom = state.altitude;
-        const nTop = state.altitude + 42;
+        const nTop = state.altitude + (crouchActive ? 22 : 42);
         const ghosted =
           now < state.ghostUntil || now < state.downUntil || isFrozenPose;
         const shielded = state.shieldHits > 0 && now < state.shieldUntil;
@@ -2795,6 +2862,12 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       clearMobileResetHold();
     };
 
+    const isCrouchKey = (kb: KeyboardEvent) =>
+      kb.code === "ArrowDown" ||
+      kb.key === "ArrowDown" ||
+      kb.code === "KeyS" ||
+      kb.key.toLowerCase() === "s";
+
     const handleKeyDown = (e: Event) => {
       if (!stage.isConnected) return;
       const kb = e as KeyboardEvent;
@@ -2812,11 +2885,28 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
       );
       if (inInput || inTerminal) return;
 
-      if (kb.code === "Space" || kb.key === " ") {
+      if (
+        kb.code === "Space" ||
+        kb.key === " " ||
+        kb.code === "KeyW" ||
+        kb.key.toLowerCase() === "w"
+      ) {
         kb.preventDefault();
         if (state.mode === "playing" && !kb.repeat) {
           startJump(performance.now());
         }
+      } else if (isCrouchKey(kb)) {
+        kb.preventDefault();
+        if (state.mode === "playing") {
+          setCrouch(true, performance.now());
+        }
+      }
+    };
+
+    const handleKeyUp = (e: Event) => {
+      const kb = e as KeyboardEvent;
+      if (isCrouchKey(kb)) {
+        setCrouch(false, performance.now());
       }
     };
 
@@ -2826,7 +2916,11 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
     document.addEventListener("pointerup", handlePointerUp);
     document.addEventListener("pointercancel", clearMobileResetHold);
     document.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("blur", clearMobileResetHold);
+    document.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", () => {
+      clearMobileResetHold();
+      setCrouch(false, performance.now());
+    });
 
     stage.addEventListener("contextmenu", (e: Event) => {
       e.preventDefault();
@@ -2864,6 +2958,8 @@ const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
     root?.addEventListener("attract:pause", () => {
       if (state.mode === "playing") {
         state.mode = "paused";
+        state.isCrouching = false;
+        stage.dataset.crouching = "false";
         clearMobileResetHold();
         stage.classList.add("is-paused");
         syncHud(performance.now());

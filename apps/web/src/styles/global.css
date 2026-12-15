@@ -55,6 +55,29 @@
 
 html {
 	scrollbar-gutter: stable;
+	font-size: 16px;
+}
+
+/* 1440p+ (2560x1440 and up): scale rem units smoothly without leaving 1080p */
+@media (min-width: 2200px), (min-width: 1440px) and (min-height: 1200px) {
+	:root {
+		--shell-max: 1180px;
+	}
+
+	html {
+		font-size: clamp(18px, 0.92vw, 21px);
+	}
+}
+
+/* 4K / UHD (3840x2160 and up): step up cleanly for ultra-high-DPI displays */
+@media (min-width: 3400px), (min-width: 2560px) and (min-height: 1800px) {
+	:root {
+		--shell-max: 1440px;
+	}
+
+	html {
+		font-size: clamp(22px, 1.05vw, 28px);
+	}
 }
 
 html,
@@ -269,13 +292,6 @@ a:hover {
 	}
 	100% {
 		transform: translate(0, 0);
-	}
-}
-
-/* Targets 1440p+ (2560x1440+) while leaving 1920x1080 untouched */
-@media (min-width: 2200px), (min-width: 1440px) and (min-height: 1200px) {
-	html {
-		zoom: 1.25;
 	}
 }
 

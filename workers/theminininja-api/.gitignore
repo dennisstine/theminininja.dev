@@ -31,3 +31,9 @@ secrets/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# test coverage reports
+coverage/
+*.lcov
+
+lcov.info

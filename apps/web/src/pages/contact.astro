@@ -5,7 +5,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout
     title="theminininja.dev // Direct Comms"
-    description="Send a message to Dennis via the direct comms form."
+    description="Reach out via /contact on theminininja.dev."
     enableScanlines={true}
 >
     <div class="contact-layout">
@@ -25,13 +25,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             >
                 <div class="field-grid">
                     <label class="field-row">
-                        <span>HANDLE / NAME</span>
+                        <span>NAME</span>
                         <input
                             type="text"
                             name="name"
                             required
                             autocomplete="name"
-                            placeholder="Player 1"
+                            placeholder="Name"
                         />
                     </label>
 
@@ -50,16 +50,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                 <label class="field-row">
                     <span>CHANNEL TOPIC</span>
                     <select name="topic">
-                        <option value="devops">
-                            DevOps / Cloud Modernization
-                        </option>
+                        <option value="hello">General / Say Hello</option>
                         <option value="engineering">
                             Software Engineering
+                        </option>
+                        <option value="devops">
+                            DevOps / Cloud Modernization
                         </option>
                         <option value="consulting">
                             Consulting / Architecture
                         </option>
-                        <option value="hello">General / Say Hello</option>
+                        <option value="other">Other</option>
                     </select>
                 </label>
 
@@ -87,24 +88,29 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </section>
 
         <aside class="retro-panel retro-panel--purple side-panel">
-            <p class="panel-label">{">"} ENDPOINT DETAILS</p>
+            <p class="panel-label">{">"} CHANNEL SPECS</p>
             <dl class="endpoint-list">
                 <div class="endpoint-row">
-                    <dt>CHANNEL</dt>
-                    <dd>Web Form Relay</dd>
+                    <dt>AVAILABILITY</dt>
+                    <dd class="is-lime">100% Remote</dd>
                 </div>
                 <div class="endpoint-row">
-                    <dt>STATUS</dt>
-                    <dd class="is-lime">ONLINE // ACCEPTING COMMS</dd>
+                    <dt>TIMEZONE</dt>
+                    <dd>US Central (CST/CDT)</dd>
+                </div>
+                <div class="endpoint-row">
+                    <dt>CHANNEL</dt>
+                    <dd>Email</dd>
+                </div>
+                <div class="endpoint-row">
+                    <dt>TRAVEL</dt>
+                    <dd>As Needed</dd>
                 </div>
             </dl>
 
             <div class="terminal-tip">
                 <span class="tip-label">{">"}_ NAV TIP</span>
-                <p>
-                    Jump routes anytime from the top bar, or run (in the
-                    terminal):
-                </p>
+                <p>Jump routes anytime from the top bar, or run:</p>
                 <code class="tip-cmd">
                     cd /{"<"}page{">"}
                 </code>
@@ -209,6 +215,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         color: var(--bg-void);
     }
 
+    .send-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
     .form-status {
         font-size: 0.8rem;
         color: var(--retro-lime);
@@ -283,20 +294,53 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </style>
 
 <script>
+    type ContactLogStatus =
+        | "ok"
+        | "bad_request"
+        | "not_found"
+        | "rate_limited"
+        | "bad_gateway"
+        | "error";
+
     const bindContactForm = () => {
         const form = document.getElementById(
             "contact-form",
         ) as HTMLFormElement | null;
         const statusEl = document.getElementById("contact-status");
+        const submitBtn = form?.querySelector<HTMLButtonElement>(
+            'button[type="submit"]',
+        );
         if (!form || !statusEl || form.dataset.bound === "true") return;
         form.dataset.bound = "true";
 
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
+            if (submitBtn?.disabled) return;
+
             statusEl.textContent = "Transmitting...";
 
             const formData = new FormData(form);
             const payload = Object.fromEntries(formData.entries());
+            const topicValue = String(payload.topic ?? "").trim();
+
+            const logToTerminal = (
+                status: ContactLogStatus,
+                message: string,
+                httpStatus?: number,
+            ) => {
+                window.dispatchEvent(
+                    new CustomEvent("ninja:contact-result", {
+                        detail: {
+                            status,
+                            httpStatus,
+                            topic: topicValue || undefined,
+                            message,
+                        },
+                    }),
+                );
+            };
+
+            if (submitBtn) submitBtn.disabled = true;
 
             try {
                 const res = await fetch(form.action, {
@@ -306,13 +350,44 @@ import BaseLayout from "../layouts/BaseLayout.astro";
                 });
 
                 if (res.ok) {
-                    statusEl.textContent = "Transmission received.";
+                    const msg = "Transmission received.";
+                    statusEl.textContent = msg;
+                    logToTerminal("ok", msg, res.status);
                     form.reset();
+                } else if (res.status === 400) {
+                    const msg =
+                        "Transmission rejected — check your fields and try again.";
+                    statusEl.textContent = msg;
+                    logToTerminal("bad_request", msg, res.status);
+                } else if (res.status === 404) {
+                    const msg = "Comms endpoint not found (404).";
+                    statusEl.textContent = msg;
+                    logToTerminal("not_found", msg, res.status);
+                } else if (res.status === 429) {
+                    const msg =
+                        "Rate limit reached — wait a moment and try again.";
+                    statusEl.textContent = msg;
+                    logToTerminal("rate_limited", msg, res.status);
+                } else if (res.status === 502) {
+                    const msg =
+                        "Bad gateway — mail relay or edge limit blocked the request.";
+                    statusEl.textContent = msg;
+                    logToTerminal("bad_gateway", msg, res.status);
+                } else if (res.status >= 400 && res.status < 500) {
+                    const msg = `Request rejected (${res.status}) — check your input and try again.`;
+                    statusEl.textContent = msg;
+                    logToTerminal("bad_request", msg, res.status);
                 } else {
-                    statusEl.textContent = "Relay offline — try again later.";
+                    const msg = "Relay offline — try again later.";
+                    statusEl.textContent = msg;
+                    logToTerminal("error", msg, res.status);
                 }
             } catch {
-                statusEl.textContent = "Relay offline — try again later.";
+                const msg = "Relay offline — try again later.";
+                statusEl.textContent = msg;
+                logToTerminal("error", msg);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
         });
     };

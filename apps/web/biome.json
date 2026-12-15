@@ -18,10 +18,45 @@
 	"linter": {
 		"enabled": true,
 		"domains": {
-			"astro": "recommended"
+			"astro": "recommended",
+			"project": "recommended",
+			"types": "recommended"
 		},
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"correctness": {
+				"noUnusedImports": "error",
+				"noUnusedVariables": "error",
+				"useImportExtensions": "off"
+			},
+			"security": {
+				"noSecrets": "error"
+			},
+			"style": {
+				"noNonNullAssertion": "error",
+				"useConst": "error",
+				"useImportType": "error",
+				"useNodejsImportProtocol": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "error",
+				"noConsole": {
+					"level": "warn",
+					"options": {
+						"allow": [
+							"warn",
+							"error"
+						]
+					}
+				}
+			},
+			"nursery": {
+				"noFloatingPromises": "error",
+				"noMisusedPromises": "error",
+				"noAstroComponentDefaultExport": "error",
+				"noAstroConflictingSetDirectives": "error",
+				"useAstroClientOnlyDirectiveValue": "error"
+			}
 		}
 	},
 	"javascript": {

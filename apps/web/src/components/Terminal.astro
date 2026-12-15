@@ -8,7 +8,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   id="terminal"
   class="dock-terminal no-anim"
   data-terminal-root
-  data-minimized="true"
+  data-minimized="false"
   aria-label="Interactive terminal"
 >
   <div
@@ -74,12 +74,12 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         type="button"
         class="dock-min-btn"
         data-terminal-toggle
-        aria-expanded="false"
+        aria-expanded="true"
         aria-controls="terminal-body"
-        aria-label="Expand terminal"
-        title="Expand terminal"
+        aria-label="Minimize terminal"
+        title="Minimize terminal (_)"
       >
-        +
+        _
       </button>
     </div>
   </div>
@@ -216,7 +216,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       const log = document.getElementById("shell-log");
       if (!root) return;
       const saved = sessionStorage.getItem("ninja-term-minimized");
-      const isMin = saved === null ? true : saved === "true";
+      const isMin = saved === null ? false : saved === "true";
       root.dataset.minimized = String(isMin);
       if (toggle) {
         toggle.setAttribute("aria-expanded", String(!isMin));
@@ -709,6 +709,27 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   const DEFAULT_LOG_MAX_HEIGHT = 135;
   const MIN_LOG_MAX_HEIGHT = 90;
   const ACTIVE_CART_KEY = "bytestation:active-cart";
+  const ACTIVE_EXE_KEY = "bytestation:active-exe";
+
+  const CART_EXE_MAP: Record<string, string> = {
+    tetromino: "tetromino.exe",
+    roguevector: "roguevector.exe",
+    dragondash: "dragondash.exe",
+    worm: "worm.exe",
+  };
+
+  const resolveExeName = (cartName?: string | null, explicitExe?: string) => {
+    if (explicitExe && explicitExe.trim()) {
+      return explicitExe.trim().toLowerCase();
+    }
+    const raw = (cartName || "").trim().toLowerCase();
+    const cleaned = raw.replace(/[^a-z0-9]+/g, "");
+    if (CART_EXE_MAP[cleaned]) {
+      return CART_EXE_MAP[cleaned];
+    }
+    const slug = raw.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    return `${slug || "cartridge"}.exe`;
+  };
 
   const isEmbeddedContext = () => {
     try {
@@ -746,12 +767,25 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     }
   };
 
-  const setActiveCartName = (name: string | null) => {
+  const getActiveExeName = (): string => {
+    try {
+      return sessionStorage.getItem(ACTIVE_EXE_KEY) || "";
+    } catch {
+      return "";
+    }
+  };
+
+  const setActiveCartSession = (name: string | null, exe?: string | null) => {
     try {
       if (name) {
         sessionStorage.setItem(ACTIVE_CART_KEY, name);
+        sessionStorage.setItem(
+          ACTIVE_EXE_KEY,
+          resolveExeName(name, exe || getActiveExeName()),
+        );
       } else {
         sessionStorage.removeItem(ACTIVE_CART_KEY);
+        sessionStorage.removeItem(ACTIVE_EXE_KEY);
       }
     } catch {
       // Ignore storage errors
@@ -1269,10 +1303,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   const syncMinimizedFromStorage = () => {
     try {
       const savedMin = sessionStorage.getItem(MIN_STORAGE_KEY);
-      const shouldBeMinimized = savedMin === null ? true : savedMin === "true";
+      const shouldBeMinimized = savedMin === null ? false : savedMin === "true";
       setMinimized(shouldBeMinimized, false);
     } catch {
-      setMinimized(true, false);
+      setMinimized(false, false);
     }
   };
 
@@ -1427,13 +1461,62 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   const logUnexpectedCrashIfMounted = (destPath: string) => {
     const activeCart = getActiveCartName();
     if (!activeCart) return;
-    setActiveCartName(null);
+    setActiveCartSession(null);
     if (window.location.pathname === "/games" && destPath !== "/games") {
       writeLine(
         `<span class="is-yellow">[ByteStation 64]</span> crashed unexpectedly (<strong>${escapeHtml(activeCart)}</strong> pulled mid-session without <code>exit</code>/<code>quit</code>/<code>shutdown</code>).`,
         "raw",
       );
     }
+  };
+
+  const onContactResult = (ev: Event) => {
+    const detail =
+      (
+        ev as CustomEvent<{
+          status?:
+            | "ok"
+            | "bad_request"
+            | "not_found"
+            | "rate_limited"
+            | "bad_gateway"
+            | "error";
+          httpStatus?: number;
+          topic?: string;
+          message?: string;
+        }>
+      ).detail || {};
+
+    const topicPart = detail.topic ? ` (${escapeHtml(detail.topic)})` : "";
+    const codePart =
+      typeof detail.httpStatus === "number"
+        ? ` [HTTP ${detail.httpStatus}]`
+        : "";
+
+    if (detail.status === "ok") {
+      writeLine(
+        `<span class="log-prefix">[COMMS]</span> Transmission dispatched${topicPart}${codePart} — <span class="is-lime">OK</span>.`,
+        "raw",
+      );
+      return;
+    }
+
+    const label =
+      detail.message ||
+      (detail.status === "bad_request"
+        ? "Transmission rejected — invalid input."
+        : detail.status === "not_found"
+          ? "Comms endpoint not found."
+          : detail.status === "rate_limited"
+            ? "Rate limit reached."
+            : detail.status === "bad_gateway"
+              ? "Bad gateway — relay or edge limit blocked request."
+              : "Relay offline or unreachable.");
+
+    writeLine(
+      `<span class="is-yellow">[COMMS]</span> ${escapeHtml(label)}${topicPart}${codePart}`,
+      "raw",
+    );
   };
 
   const onRunnerFinished = (ev: Event) => {
@@ -1459,21 +1542,20 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         codename?: string;
         state?: "loaded" | "unloaded" | "rebooted";
         cart?: string;
+        cartTitle?: string;
         exe?: string;
+        exeName?: string;
       }>
     ).detail;
     if (!detail?.state) return;
 
-    const cartName = detail.cart || getActiveCartName() || "CARTRIDGE";
-    const exeName =
-      detail.exe || `${cartName.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.exe`;
+    const rawCart =
+      detail.cart || detail.cartTitle || getActiveCartName() || "CARTRIDGE";
+    const explicitExe = detail.exe || detail.exeName || getActiveExeName();
+    const exeName = resolveExeName(rawCart, explicitExe);
 
     if (detail.state === "loaded") {
-      setActiveCartName(cartName);
-      writeLine(
-        `<span class="is-cyan">[ByteStation 64]</span> load ${escapeHtml(exeName)}`,
-        "raw",
-      );
+      setActiveCartSession(rawCart, exeName);
       writeLine(
         `<span class="is-cyan">[ByteStation 64]</span> starting ${escapeHtml(exeName)}............. <span class="is-lime">done</span>`,
         "raw",
@@ -1483,14 +1565,18 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       }
       setMinimized(true, false);
     } else if (detail.state === "rebooted") {
+      if (detail.cart || detail.cartTitle || detail.exe || detail.exeName) {
+        setActiveCartSession(rawCart, exeName);
+      }
       writeLine(
-        `<span class="is-lime">[ByteStation 64]</span> System rebooted${detail.cart ? ` — reloaded <strong>${escapeHtml(cartName)}</strong>` : ""}.`,
+        `<span class="is-lime">[ByteStation 64]</span> System rebooted${rawCart ? ` — reloaded <strong>${escapeHtml(rawCart)}</strong>` : ""}.`,
         "raw",
       );
     } else if (detail.state === "unloaded") {
-      setActiveCartName(null);
+      const stoppedExe = resolveExeName(rawCart, explicitExe);
+      setActiveCartSession(null);
       writeLine(
-        `<span class="is-yellow">[ByteStation 64]</span> stopping ${escapeHtml(exeName)}............. <span class="is-lime">done</span>`,
+        `<span class="is-yellow">[ByteStation 64]</span> stopping ${escapeHtml(stoppedExe)}............. <span class="is-lime">done</span>`,
         "raw",
       );
       syncPromptToRoute();
@@ -1638,7 +1724,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     }
     historyIndex = -1;
     if (!isGamesRoute()) {
-      setActiveCartName(null);
+      setActiveCartSession(null);
     }
     getRoot()?.classList.add("no-anim");
     bindInputKeys();
@@ -1693,6 +1779,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       armRefocusOnNextLoad();
     });
 
+    window.addEventListener("ninja:contact-result", onContactResult);
     window.addEventListener("bytestation:state", onByteStationState);
     window.addEventListener("runner:gameover", onRunnerFinished);
     window.addEventListener("runner:complete", onRunnerFinished);
