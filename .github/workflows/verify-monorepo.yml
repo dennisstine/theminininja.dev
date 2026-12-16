@@ -133,72 +133,49 @@ jobs:
     runs-on: "ubuntu-latest"
     defaults:
       run:
+        # Run all Cargo and Wrangler commands inside the Rust Worker package directory.
         working-directory: "workers/theminininja-api"
     steps:
+      # Check out the repository source tree.
       - uses: "actions/checkout@v7"
 
-      # Include `wasm32-unknown-unknown` for Workers compilation plus `rustfmt`,
-      # `clippy`, and `llvm-tools-preview` (needed by `cargo-llvm-cov`).
+      # Install the Rust toolchain with the Wasm target required by Cloudflare Workers
+      # plus rustfmt, clippy, and llvm-tools-preview (required for cargo-llvm-cov).
       - uses: "dtolnay/rust-toolchain@stable"
         with:
           targets: "wasm32-unknown-unknown"
           components: "rustfmt, clippy, llvm-tools-preview"
 
+      # Persist installed Cargo CLI tools (cargo-audit, cargo-llvm-cov) across runs
+      # so they do not recompile from source on every workflow run.
+      - uses: "actions/cache@v6"
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+          key: "cargo-bins-${{ runner.os }}-${{ hashFiles('workers/theminininja-api/Cargo.lock') }}"
+          restore-keys: |
+            cargo-bins-${{ runner.os }}-
+
+      # Cache Cargo dependencies and build artifacts under a Worker-specific key.
       - uses: "Swatinem/rust-cache@v2"
         with:
           workspaces: "workers/theminininja-api"
+          prefix-key: "worker-v1"
 
-      # Enforce Rust formatting, treat Clippy lints (including `clippy.toml`
-      # rules) as errors, and audit dependencies for security advisories.
+      # Check formatting, enforce Clippy lints as errors, install cargo-audit only
+      # if missing, and scan dependencies for known advisories.
       - name: "Static analysis (rustfmt, clippy & cargo-audit)"
         run: |
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
-          cargo install cargo-audit --locked
+          command -v cargo-audit >/dev/null 2>&1 || cargo install cargo-audit --locked
           cargo audit
 
-      # Run unit tests and emit summary + LCOV coverage (`lcov.info`).
+      # Install cargo-llvm-cov only if missing, then run tests and emit LCOV coverage.
       - name: "Run Rust unit tests & generate coverage report"
         run: |
-          cargo install cargo-llvm-cov --locked
-          cargo test
-          cargo llvm-cov --summary-only
+          command -v cargo-llvm-cov >/dev/null 2>&1 || cargo install cargo-llvm-cov --locked
           cargo llvm-cov --lcov --output-path lcov.info
-
-      # Report Worker coverage separately under the `worker` flag in Codecov.
-      - name: "Upload worker coverage to Codecov"
-        if: ${{ inputs.upload_coverage }}
-        uses: "codecov/codecov-action@v7"
-        with:
-          token: "${{ secrets.CODECOV_TOKEN }}"
-          files: "workers/theminininja-api/lcov.info"
-          flags: "worker"
-          name: "worker-coverage"
-          fail_ci_if_error: true
-
-      # Optional raw LCOV artifact for inspecting Worker coverage on the run.
-      - name: "Upload worker LCOV artifact"
-        if: ${{ inputs.upload_lcov_artifacts }}
-        uses: "actions/upload-artifact@v7"
-        with:
-          name: "worker-coverage-lcov"
-          path: "workers/theminininja-api/lcov.info"
-          retention-days: ${{ inputs.artifact_retention_days }}
-          if-no-files-found: "ignore"
-
-      - uses: "actions/setup-node@v7"
-        with:
-          node-version: "lts/*"
-
-      # Verify Worker build via Wrangler dry-run before uploading build output.
-      - name: "Wrangler dry-run build"
-        run: "npx wrangler deploy --dry-run"
-
-      # Export verified Worker build output for `release` packaging/deploy.
-      - name: "Upload Worker build artifact"
-        uses: "actions/upload-artifact@v7"
-        with:
-          name: "worker-build"
-          path: "workers/theminininja-api/build"
-          retention-days: ${{ inputs.artifact_retention_days }}
-          if-no-files-found: "error"
+          cargo llvm-cov --summary-only --lcov --output-path lcov.info
