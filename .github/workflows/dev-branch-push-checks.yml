@@ -23,8 +23,6 @@ name: "Dev Branch Push Checks"
 
 on:
   push:
-    branches-ignore:
-      - main
     branches:
       - "*-dev.*"
       - "**/*-dev.*"
@@ -33,6 +31,7 @@ jobs:
   # Invokes the shared verification workflow in parallel for `web` and `worker`.
   # If either side fails, the `verify` job fails.
   verify:
+    if: github.ref != 'refs/heads/main'
     uses: "./.github/workflows/verify-monorepo.yml"
     with:
       upload_coverage: true
