@@ -23,6 +23,8 @@ name: "Dev Branch Push Checks"
 
 on:
   push:
+    branches-ignore:
+      - main
     branches:
       - "*-dev.*"
       - "**/*-dev.*"
