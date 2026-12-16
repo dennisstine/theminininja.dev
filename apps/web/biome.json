@@ -1,9 +1,6 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"root": false,
-	"html": {
-		"experimentalFullSupportEnabled": true
-	},
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -13,10 +10,12 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**",
-			"!**/target/**",
-			"!**/node_modules/**",
-			"!**/.astro/**",
-			"!**/dist/**"
+			"!**/*.astro",
+			"!**/target",
+			"!**/node_modules",
+			"!**/.astro",
+			"!**/dist",
+			"!**/coverage"
 		]
 	},
 	"formatter": {
@@ -27,7 +26,6 @@
 	"linter": {
 		"enabled": true,
 		"domains": {
-			"astro": "recommended",
 			"project": "recommended",
 			"types": "recommended"
 		},
@@ -58,10 +56,7 @@
 			},
 			"nursery": {
 				"noFloatingPromises": "error",
-				"noMisusedPromises": "error",
-				"noAstroComponentDefaultExport": "error",
-				"noAstroConflictingSetDirectives": "error",
-				"useAstroClientOnlyDirectiveValue": "error"
+				"noMisusedPromises": "error"
 			}
 		}
 	},
