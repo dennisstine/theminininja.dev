@@ -2,7 +2,7 @@
 	"name": "theminininja.dev-workspace",
 	"private": true,
 	"type": "module",
-	"version": "1.0.0-dev.0",
+	"version": "1.0.0-dev.1",
 	"engines": {
 		"node": ">=26.15.0"
 	},
