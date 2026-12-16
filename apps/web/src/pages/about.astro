@@ -3,256 +3,268 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 interface CategoryItem {
-    group: string;
-    items: string;
-    note?: string;
+	group: string;
+	items: string;
+	note?: string;
 }
 
 interface GroupRef {
-    targetId: string;
-    prefix: string;
-    linkLabel: string;
-    suffix: string;
+	targetId: string;
+	prefix: string;
+	linkLabel: string;
+	suffix: string;
 }
 
 interface StackGroup {
-    id: string;
-    name: string;
-    summaryHint: string;
-    items: string;
-    note?: string;
-    groupRef?: GroupRef;
-    categories?: CategoryItem[];
+	id: string;
+	name: string;
+	summaryHint: string;
+	items: string;
+	note?: string;
+	groupRef?: GroupRef;
+	categories?: CategoryItem[];
 }
 
 interface FreeTimeItem {
-    label: string;
-    copy: string;
-    link?: {
-        href: string;
-        text: string;
-        afterText?: string;
-    };
-    note?: string;
-    noteLink?: {
-        href: string;
-        text: string;
-        afterText?: string;
-    };
+	label: string;
+	copy: string;
+	link?: {
+		href: string;
+		text: string;
+		afterText?: string;
+	};
+	note?: string;
+	noteLink?: {
+		href: string;
+		text: string;
+		afterText?: string;
+	};
 }
 
 const loadoutSpecs = [
-    { label: "ARC", value: "Dev -> DevOps", accent: "" },
-    { label: "EXPERIENCE", value: "15+ Years", accent: "" },
-    { label: "WORK MODE", value: "100% Remote", accent: "lime" },
-    { label: "TRAVEL", value: "As Needed", accent: "" },
-    { label: "OPS", value: "24/7/365", accent: "" },
+	{ label: "ARC", value: "Dev -> DevOps", accent: "" },
+	{ label: "EXPERIENCE", value: "15+ Years", accent: "" },
+	{ label: "WORK MODE", value: "100% Remote", accent: "lime" },
+	{ label: "TRAVEL", value: "As Needed", accent: "" },
+	{ label: "OPS", value: "24/7/365", accent: "" },
 ];
 
 const languageCategories: CategoryItem[] = [
-    {
-        group: "Backend & Core",
-        items: "Java (with Maven & Gradle), Spring Framework / Boot ideally containerized (Docker/Kubernetes)",
-    },
-    {
-        group: "Scripting & Tooling",
-        items: "Python, Bash",
-    },
-    {
-        group: "Frontend & UI",
-        items: "TypeScript, Node.js, React",
-    },
+	{
+		group: "Backend & Core",
+		items:
+			"Java (with Maven & Gradle), Spring Framework / Boot ideally containerized (Docker/Kubernetes)",
+	},
+	{
+		group: "Scripting & Tooling",
+		items: "Python, Bash",
+	},
+	{
+		group: "Frontend & UI",
+		items: "TypeScript, Node.js, React",
+	},
 ];
 
 const awsCategories: CategoryItem[] = [
-    {
-        group: "Compute",
-        items: "EC2, Lambda, Elastic Beanstalk",
-    },
-    {
-        group: "Containers",
-        items: "ECS, EKS, Fargate, ECR",
-    },
-    {
-        group: "Storage",
-        items: "S3, EBS, S3 Glacier, AWS Backup",
-    },
-    {
-        group: "Databases",
-        items: "RDS, DynamoDB",
-    },
-    {
-        group: "Networking & Content Delivery",
-        items: "VPC, Route 53, CloudFront, API Gateway, Application & Elastic Load Balancing",
-    },
-    {
-        group: "Security, Identity & Compliance",
-        items: "IAM, WAF, GuardDuty",
-    },
-    {
-        group: "Application Integration",
-        items: "SQS, SNS",
-    },
-    {
-        group: "Management, Monitoring & Governance",
-        items: "CloudWatch, CloudTrail, CloudFormation, Secrets Manager",
-    },
+	{
+		group: "Compute",
+		items: "EC2, Lambda, Elastic Beanstalk",
+	},
+	{
+		group: "Containers",
+		items: "ECS, EKS, Fargate, ECR",
+	},
+	{
+		group: "Storage",
+		items: "S3, EBS, S3 Glacier, AWS Backup",
+	},
+	{
+		group: "Databases",
+		items: "RDS, DynamoDB",
+	},
+	{
+		group: "Networking & Content Delivery",
+		items:
+			"VPC, Route 53, CloudFront, API Gateway, Application & Elastic Load Balancing",
+	},
+	{
+		group: "Security, Identity & Compliance",
+		items: "IAM, WAF, GuardDuty",
+	},
+	{
+		group: "Application Integration",
+		items: "SQS, SNS",
+	},
+	{
+		group: "Management, Monitoring & Governance",
+		items: "CloudWatch, CloudTrail, CloudFormation, Secrets Manager",
+	},
 ];
 
 const cicdCategories: CategoryItem[] = [
-    {
-        group: "Source & Pipelines",
-        items: "GitHub, GitHub Actions, GitLab, Jenkins",
-    },
-    {
-        group: "Artifacts, Registry & Auth",
-        items: "Artifactory / Nexus",
-    },
-    {
-        group: "Code Quality & Security Scanning",
-        items: "SonarQube, Trivy, Dependabot",
-    },
+	{
+		group: "Source & Pipelines",
+		items: "GitHub, GitHub Actions, GitLab, Jenkins",
+	},
+	{
+		group: "Artifacts, Registry & Auth",
+		items: "Artifactory / Nexus",
+	},
+	{
+		group: "Code Quality & Security Scanning",
+		items: "SonarQube, Trivy, Dependabot",
+	},
 ];
 
 const reliabilityCategories: CategoryItem[] = [
-    {
-        group: "24/7/365 On-call Support",
-        items: "Currently using PagerDuty for Nagios system & Sumo Logic log alerts",
-    },
-    {
-        group: "Patching & Vulnerability Upkeep",
-        items: "Platform/system patching, emergency updates & vulnerability remediation",
-    },
+	{
+		group: "24/7/365 On-call Support",
+		items:
+			"Currently using PagerDuty for Nagios system & Sumo Logic log alerts",
+	},
+	{
+		group: "Patching & Vulnerability Upkeep",
+		items:
+			"Platform/system patching, emergency updates & vulnerability remediation",
+	},
 ];
 
 const databaseCategories: CategoryItem[] = [
-    {
-        group: "Relational",
-        items: "PostgreSQL, MySQL, Oracle / SQL Server",
-    },
-    {
-        group: "Caching & NoSQL",
-        items: "Redis, Document / NoSQL stores",
-    },
+	{
+		group: "Relational",
+		items: "PostgreSQL, MySQL, Oracle / SQL Server",
+	},
+	{
+		group: "Caching & NoSQL",
+		items: "Redis, Document / NoSQL stores",
+	},
 ];
 
 const exploringCategories: CategoryItem[] = [
-    {
-        group: "Languages & Runtimes",
-        items: "Go, Rust, Astro, Spring Boot with GraalVM",
-    },
-    {
-        group: "Cloud & Edge (Cloudflare)",
-        items: "Cloudflare Pages, Workers, KV, D1, Email Routing",
-        note: "on the todo list",
-    },
-    {
-        group: "Local Containers & OS",
-        items: "Podman, Arch Linux (local Docker runtime)",
-    },
+	{
+		group: "Languages & Runtimes",
+		items: "Go, Rust, Astro, Spring Boot with GraalVM",
+	},
+	{
+		group: "Cloud & Edge (Cloudflare)",
+		items: "Cloudflare Pages, Workers, KV, D1, Email Routing",
+		note: "on the todo list",
+	},
+	{
+		group: "Local Containers & OS",
+		items: "Podman, Arch Linux (local Docker runtime)",
+	},
 ];
 
 const stackGroups: StackGroup[] = [
-    {
-        id: "languages",
-        name: "LANGUAGES & FRAMEWORKS",
-        summaryHint: "DETAILS",
-        items: "Java, Spring Framework / Boot, Python, Bash, TypeScript, Node.js, React",
-        groupRef: {
-            targetId: "exploring",
-            prefix: "Heavily prefer backend development. For things I'm actively trying out or experimenting with, see ",
-            linkLabel: "EXPLORING",
-            suffix: ".",
-        },
-        categories: languageCategories,
-    },
-    {
-        id: "aws",
-        name: "AMAZON WEB SERVICES",
-        summaryHint: "DETAILS",
-        items: "Categorized AWS services across compute, containers, storage, databases, networking, security, integration, and ops.",
-        categories: awsCategories,
-    },
-    {
-        id: "cicd",
-        name: "CI/CD & QUALITY",
-        summaryHint: "DETAILS",
-        items: "GitHub, GitHub Actions, GitLab, Jenkins, Artifactory / Nexus, SonarQube, Trivy, Dependabot",
-        note: "With pipeline secrets used for private Java, npm & Docker registry credentials",
-        categories: cicdCategories,
-    },
-    {
-        id: "reliability",
-        name: "RELIABILITY & SECURITY",
-        summaryHint: "DETAILS",
-        items: "24/7/365 on-call support, PagerDuty, Nagios, Sumo Logic, platform/system patching, vulnerability upkeep",
-        categories: reliabilityCategories,
-    },
-    {
-        id: "databases",
-        name: "DATABASES & STORAGE",
-        summaryHint: "DETAILS",
-        items: "PostgreSQL, MySQL, Oracle / SQL Server, Redis, Document / NoSQL stores",
-        groupRef: {
-            targetId: "aws",
-            prefix: "Currently in AWS as either AWS-native or EC2-based (like our SQL Server) — see ",
-            linkLabel: "AWS",
-            suffix: ".",
-        },
-        categories: databaseCategories,
-    },
-    {
-        id: "exploring",
-        name: "EXPLORING",
-        summaryHint: "DETAILS",
-        items: "Go, Rust, Astro, Spring Boot with GraalVM, Cloudflare Pages/Workers/KV/D1/Email Routing, Podman, Arch Linux",
-        note: "Side-project tinkering and experimentation—not core day-to-day production stack.",
-        categories: exploringCategories,
-    },
+	{
+		id: "languages",
+		name: "LANGUAGES & FRAMEWORKS",
+		summaryHint: "DETAILS",
+		items:
+			"Java, Spring Framework / Boot, Python, Bash, TypeScript, Node.js, React",
+		groupRef: {
+			targetId: "exploring",
+			prefix:
+				"Heavily prefer backend development. For things I'm actively trying out or experimenting with, see ",
+			linkLabel: "EXPLORING",
+			suffix: ".",
+		},
+		categories: languageCategories,
+	},
+	{
+		id: "aws",
+		name: "AMAZON WEB SERVICES",
+		summaryHint: "DETAILS",
+		items:
+			"Categorized AWS services across compute, containers, storage, databases, networking, security, integration, and ops.",
+		categories: awsCategories,
+	},
+	{
+		id: "cicd",
+		name: "CI/CD & QUALITY",
+		summaryHint: "DETAILS",
+		items:
+			"GitHub, GitHub Actions, GitLab, Jenkins, Artifactory / Nexus, SonarQube, Trivy, Dependabot",
+		note: "With pipeline secrets used for private Java, npm & Docker registry credentials",
+		categories: cicdCategories,
+	},
+	{
+		id: "reliability",
+		name: "RELIABILITY & SECURITY",
+		summaryHint: "DETAILS",
+		items:
+			"24/7/365 on-call support, PagerDuty, Nagios, Sumo Logic, platform/system patching, vulnerability upkeep",
+		categories: reliabilityCategories,
+	},
+	{
+		id: "databases",
+		name: "DATABASES & STORAGE",
+		summaryHint: "DETAILS",
+		items:
+			"PostgreSQL, MySQL, Oracle / SQL Server, Redis, Document / NoSQL stores",
+		groupRef: {
+			targetId: "aws",
+			prefix:
+				"Currently in AWS as either AWS-native or EC2-based (like our SQL Server) — see ",
+			linkLabel: "AWS",
+			suffix: ".",
+		},
+		categories: databaseCategories,
+	},
+	{
+		id: "exploring",
+		name: "EXPLORING",
+		summaryHint: "DETAILS",
+		items:
+			"Go, Rust, Astro, Spring Boot with GraalVM, Cloudflare Pages/Workers/KV/D1/Email Routing, Podman, Arch Linux",
+		note: "Side-project tinkering and experimentation—not core day-to-day production stack.",
+		categories: exploringCategories,
+	},
 ];
 
 const freeTimeItems: FreeTimeItem[] = [
-    {
-        label: "PC GAMING",
-        copy: "Planet Coaster 1 & 2, Cities: Skylines I & II, Star Wars series, Final Fantasy I-X/X-2, Monkey Island series, RCT series, Sim City series, Grim Fandango, the list goes on...",
-    },
-    {
-        label: "CONTROLLERS",
-        copy: "I bought ",
-        link: {
-            href: "https://www.microsoft.com/en-us/d/forza-horizon-6-limited-edition-accessories-collection/8mzbmmcjzpb0",
-            text: "this",
-            afterText:
-                " Xbox controller mainly because it reminds me of my N64 controllers when I was a kid.",
-        },
-        note: "I wish I knew that ",
-        noteLink: {
-            href: "https://www.microsoft.com/en-us/d/xbox-wireless-controller-x25-special-edition/8wg5vqp0x4h2",
-            text: "this",
-            afterText: " was coming at the time...",
-        },
-    },
-    {
-        label: "LEGO & TRAVEL",
-        copy: "I collect the Architecture sets from places visited. And F1 cars. And Star Wars sets... ",
-        link: {
-            href: "https://www.lego.com/en-us/product/gingerbread-at-at-walker-40806",
-            text: "this",
-            afterText: " one particularly.",
-        },
-    },
-    {
-        label: "THEME PARKS",
-        copy: "Universal Studios Florida (Disney World was okay, I guess) and frequent visitor to my local Six Flags (now Enchanted Park).",
-    },
-    {
-        label: "GUITAR",
-        copy: "25+ years.",
-    },
-    {
-        label: "VINTAGE RELIC",
-        copy: "Sealed original Star Wars trilogy VHS box set—$10 flea market find.",
-    },
+	{
+		label: "PC GAMING",
+		copy: "Planet Coaster 1 & 2, Cities: Skylines I & II, Star Wars series, Final Fantasy I-X/X-2, Monkey Island series, RCT series, Sim City series, Grim Fandango, the list goes on...",
+	},
+	{
+		label: "CONTROLLERS",
+		copy: "I bought ",
+		link: {
+			href: "https://www.microsoft.com/en-us/d/forza-horizon-6-limited-edition-accessories-collection/8mzbmmcjzpb0",
+			text: "this",
+			afterText:
+				" Xbox controller mainly because it reminds me of my N64 controllers when I was a kid.",
+		},
+		note: "I wish I knew that ",
+		noteLink: {
+			href: "https://www.microsoft.com/en-us/d/xbox-wireless-controller-x25-special-edition/8wg5vqp0x4h2",
+			text: "this",
+			afterText: " was coming at the time...",
+		},
+	},
+	{
+		label: "LEGO & TRAVEL",
+		copy: "I collect the Architecture sets from places visited. And F1 cars. And Star Wars sets... ",
+		link: {
+			href: "https://www.lego.com/en-us/product/gingerbread-at-at-walker-40806",
+			text: "this",
+			afterText: " one particularly.",
+		},
+	},
+	{
+		label: "THEME PARKS",
+		copy: "Universal Studios Florida (Disney World was okay, I guess) and frequent visitor to my local Six Flags (now Enchanted Park).",
+	},
+	{
+		label: "GUITAR",
+		copy: "25+ years.",
+	},
+	{
+		label: "VINTAGE RELIC",
+		copy: "Sealed original Star Wars trilogy VHS box set—$10 flea market find.",
+	},
 ];
 ---
 

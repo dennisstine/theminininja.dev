@@ -136,7 +136,6 @@ CONTACT_FROM_EMAIL="noreply@customdomain.com"
 CLOUDFLARE_API_TOKEN=cfut_000000000000000000000000000000000000000000000000
 ```
 
-
 ---
 
 #### Trapped Emails
@@ -168,7 +167,6 @@ curl -i -X POST http://localhost:8787/api/contact \
 # Unknown path -> expects HTTP/1.1 404 Not Found
 curl -i http://localhost:8787/does-not-exist
 ```
-
 
 ### API Documentation
 

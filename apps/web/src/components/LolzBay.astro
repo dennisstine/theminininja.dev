@@ -1,110 +1,111 @@
 ---
 // apps/web/src/components/LolzBay.astro
 interface JokeEntry {
-    joke: string;
-    answer: string;
+	joke: string;
+	answer: string;
 }
 
 const programmerJokes: JokeEntry[] = [
-    {
-        joke: "Why did the developer go broke?",
-        answer: "Because they used up all their cache.",
-    },
-    {
-        joke: "Why do programmers prefer dark mode?",
-        answer: "Because light attracts bugs.",
-    },
-    {
-        joke: "How many types of people understand binary?",
-        answer: "10 — those who get it, and those who don't.",
-    },
-    {
-        joke: "A SQL query walks into a bar, walks up to two tables, and asks...",
-        answer: "'Can I join you?'",
-    },
-    {
-        joke: "Why did the sysadmin bring a ladder to work?",
-        answer: "To reach the high availability cluster.",
-    },
-    {
-        joke: "What happened when I told my YAML file a joke?",
-        answer: "It threw an indentation error.",
-    },
-    {
-        joke: "What did the QA engineer order at the bar?",
-        answer: "1 beer, 0 beers, 999999999 beers, a lizard, and -1 beers.",
-    },
-    {
-        joke: "Why did the Java developer wear glasses?",
-        answer: "Because they couldn't C#.",
-    },
-    {
-        joke: "What are the two hard things in computer science?",
-        answer: "Cache invalidation and naming things.",
-    },
-    {
-        joke: "Why didn't the deployment break prod?",
-        answer: "Because it worked on my machine.",
-    },
-    {
-        joke: "Why did the pipeline fail at 2 AM?",
-        answer: "Because Friday's 'quick 5-minute fix' had an expiration timer.",
-    },
-    {
-        joke: "A regex walks into a bar and the bartender says, 'We don't serve your type.'",
-        answer: "^[a-z]+$ didn't care—it had no case to give.",
-    },
+	{
+		joke: "Why did the developer go broke?",
+		answer: "Because they used up all their cache.",
+	},
+	{
+		joke: "Why do programmers prefer dark mode?",
+		answer: "Because light attracts bugs.",
+	},
+	{
+		joke: "How many types of people understand binary?",
+		answer: "10 — those who get it, and those who don't.",
+	},
+	{
+		joke: "A SQL query walks into a bar, walks up to two tables, and asks...",
+		answer: "'Can I join you?'",
+	},
+	{
+		joke: "Why did the sysadmin bring a ladder to work?",
+		answer: "To reach the high availability cluster.",
+	},
+	{
+		joke: "What happened when I told my YAML file a joke?",
+		answer: "It threw an indentation error.",
+	},
+	{
+		joke: "What did the QA engineer order at the bar?",
+		answer: "1 beer, 0 beers, 999999999 beers, a lizard, and -1 beers.",
+	},
+	{
+		joke: "Why did the Java developer wear glasses?",
+		answer: "Because they couldn't C#.",
+	},
+	{
+		joke: "What are the two hard things in computer science?",
+		answer: "Cache invalidation and naming things.",
+	},
+	{
+		joke: "Why didn't the deployment break prod?",
+		answer: "Because it worked on my machine.",
+	},
+	{
+		joke: "Why did the pipeline fail at 2 AM?",
+		answer: "Because Friday's 'quick 5-minute fix' had an expiration timer.",
+	},
+	{
+		joke: "A regex walks into a bar and the bartender says, 'We don't serve your type.'",
+		answer: "^[a-z]+$ didn't care—it had no case to give.",
+	},
 ];
 
 const catJokes: JokeEntry[] = [
-    {
-        joke: "Why did the cat sit on the computer?",
-        answer: "To keep an eye on the mouse.",
-    },
-    {
-        joke: "What do you call a pile of cats?",
-        answer: "A meowntain.",
-    },
-    {
-        joke: "Why are cats so bad at poker?",
-        answer: "Because they always have a purr-fect poker face—until the treat bag crinkles.",
-    },
-    {
-        joke: "What is a cat's favorite color?",
-        answer: "Purr-ple.",
-    },
-    {
-        joke: "Why did the cat get kicked out of the library?",
-        answer: "Too much shushing, not enough mewing.",
-    },
-    {
-        joke: "How does a cat end a fight?",
-        answer: "'I'm outta here—fur real.'",
-    },
-    {
-        joke: "What do you call a cat that loves bowling?",
-        answer: "An alley cat.",
-    },
-    {
-        joke: "Why don't cats play poker in the jungle?",
-        answer: "Too many cheetahs.",
-    },
-    {
-        joke: "What did the cat say after making a mistake?",
-        answer: "'Mea meow-pa.'",
-    },
-    {
-        joke: "Why did the kitten look so confused?",
-        answer: "Because it was caught in a cat-astrophe of its own making.",
-    },
-    {
-        joke: "What do you get when you cross a cat with a lemon?",
-        answer: "A sourpuss.",
-    },
-    {
-        joke: "Why did the cat lie down in the sunbeam?",
-        answer: "Because it had nothing better to do for the next six hours.",
-    },
+	{
+		joke: "Why did the cat sit on the computer?",
+		answer: "To keep an eye on the mouse.",
+	},
+	{
+		joke: "What do you call a pile of cats?",
+		answer: "A meowntain.",
+	},
+	{
+		joke: "Why are cats so bad at poker?",
+		answer:
+			"Because they always have a purr-fect poker face—until the treat bag crinkles.",
+	},
+	{
+		joke: "What is a cat's favorite color?",
+		answer: "Purr-ple.",
+	},
+	{
+		joke: "Why did the cat get kicked out of the library?",
+		answer: "Too much shushing, not enough mewing.",
+	},
+	{
+		joke: "How does a cat end a fight?",
+		answer: "'I'm outta here—fur real.'",
+	},
+	{
+		joke: "What do you call a cat that loves bowling?",
+		answer: "An alley cat.",
+	},
+	{
+		joke: "Why don't cats play poker in the jungle?",
+		answer: "Too many cheetahs.",
+	},
+	{
+		joke: "What did the cat say after making a mistake?",
+		answer: "'Mea meow-pa.'",
+	},
+	{
+		joke: "Why did the kitten look so confused?",
+		answer: "Because it was caught in a cat-astrophe of its own making.",
+	},
+	{
+		joke: "What do you get when you cross a cat with a lemon?",
+		answer: "A sourpuss.",
+	},
+	{
+		joke: "Why did the cat lie down in the sunbeam?",
+		answer: "Because it had nothing better to do for the next six hours.",
+	},
 ];
 ---
 

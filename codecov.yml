@@ -3,37 +3,37 @@ coverage:
   status:
     project:
       default:
-        target: 'auto'
-        threshold: '1%'
+        target: "auto"
+        threshold: "1%"
       web:
         flags:
-          - 'web'
+          - "web"
         paths:
-          - 'apps/web/'
+          - "apps/web/"
       worker:
         flags:
-          - 'worker'
+          - "worker"
         paths:
-          - 'workers/theminininja-api/'
+          - "workers/theminininja-api/"
     patch:
       default:
-        target: '80%'
+        target: "80%"
 flags:
   web:
     paths:
-      - 'apps/web/'
+      - "apps/web/"
     carryforward: true
   worker:
     paths:
-      - 'workers/theminininja-api/'
+      - "workers/theminininja-api/"
     carryforward: true
 component_management:
   individual_components:
-    - component_id: 'web'
-      name: 'Astro Web'
+    - component_id: "web"
+      name: "Astro Web"
       paths:
-        - 'apps/web/**'
-    - component_id: 'worker'
-      name: 'Rust Worker'
+        - "apps/web/**"
+    - component_id: "worker"
+      name: "Rust Worker"
       paths:
-        - 'workers/theminininja-api/**'
+        - "workers/theminininja-api/**"

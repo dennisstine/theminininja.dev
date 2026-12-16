@@ -5,42 +5,42 @@ import NinjaRunner from "../components/NinjaRunner.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const routes = [
-  {
-    slot: "01",
-    path: "/about",
-    title: "Origin & Loadout",
-    desc: "Background, Dev -> DevOps arc, and stack notes.",
-    status: "ONLINE",
-    accent: "var(--retro-cyan)",
-    href: "/about",
-  },
-  {
-    slot: "02",
-    path: "/games",
-    title: "Game Cabinet",
-    desc: "Blow the dust off a cartridge and play a game.",
-    status: "PLAYABLE",
-    accent: "var(--retro-cyan)",
-    href: "/games",
-  },
-  {
-    slot: "03",
-    path: "/contact",
-    title: "Direct Comms",
-    desc: "Drop a note to the inbox for questions, ideas, or hellos.",
-    status: "ONLINE",
-    accent: "var(--retro-cyan)",
-    href: "/contact",
-  },
+	{
+		slot: "01",
+		path: "/about",
+		title: "Origin & Loadout",
+		desc: "Background, Dev -> DevOps arc, and stack notes.",
+		status: "ONLINE",
+		accent: "var(--retro-cyan)",
+		href: "/about",
+	},
+	{
+		slot: "02",
+		path: "/games",
+		title: "Game Cabinet",
+		desc: "Blow the dust off a cartridge and play a game.",
+		status: "PLAYABLE",
+		accent: "var(--retro-cyan)",
+		href: "/games",
+	},
+	{
+		slot: "03",
+		path: "/contact",
+		title: "Direct Comms",
+		desc: "Drop a note to the inbox for questions, ideas, or hellos.",
+		status: "ONLINE",
+		accent: "var(--retro-cyan)",
+		href: "/contact",
+	},
 ];
 
 const stats = [
-  { label: "ROLE", value: "Dev -> DevOps", highlight: "" },
-  { label: "STYLE", value: "Measured & Deliberate", highlight: "" },
-  { label: "RUN TIME", value: "--", highlight: "career-runtime" },
-  { label: "NEMESIS", value: "Exceptions & Centipedes", highlight: "" },
-  { label: "OPS", value: "24/7/365", highlight: "" },
-  { label: "WORK MODE", value: "100% Remote", highlight: "lime" },
+	{ label: "ROLE", value: "Dev -> DevOps", highlight: "" },
+	{ label: "STYLE", value: "Measured & Deliberate", highlight: "" },
+	{ label: "RUN TIME", value: "--", highlight: "career-runtime" },
+	{ label: "NEMESIS", value: "Exceptions & Centipedes", highlight: "" },
+	{ label: "OPS", value: "24/7/365", highlight: "" },
+	{ label: "WORK MODE", value: "100% Remote", highlight: "lime" },
 ];
 ---
 
