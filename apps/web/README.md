@@ -14,19 +14,19 @@ Retro 8-bit web app for **`theminininja.dev`**, part of the `theminininja.dev` m
 
 ## Key Routes & Components
 
-- `src/pages/index.astro` — Retro start screen / hub with route directory and character sheet[cite: 4].
-- `src/pages/about.astro` — Origin & loadout (`/about`) with Dev → DevOps arc, field specs, and interactive stack detail modals[cite: 7, 8].
-- `src/pages/contact.astro` — Direct comms (`/contact`) wired to the Worker contact API[cite: 4, 5].
-- `src/pages/cabinet.astro` — Cartridge cabinet (`/cabinet`) shelf view[cite: 4].
-- `src/layouts/BaseLayout.astro` — Shared shell, scanlines/transitions, and `?embed=1` support[cite: 4].
-- `src/components/Terminal.astro` — Interactive terminal component and navigation/easter-egg commands[cite: 6, 7].
+- `src/pages/index.astro` — Retro start screen / hub with route directory and `Ninja Runner` banner.
+- `src/pages/about.astro` — Origin & loadout (`/about`) with Dev → DevOps arc, field specs, and interactive stack detail modals.
+- `src/pages/contact.astro` — Direct comms (`/contact`) wired to the Worker contact API.
+- `src/pages/cabinet.astro` — Cartridge cabinet (`/cabinet`) shelf view.
+- `src/layouts/BaseLayout.astro` — Shared shell with overlay scanlines/transitions.
+- `src/components/Terminal.astro` — Interactive terminal component and navigation/easter-egg commands.
 
 ## Local Development
 
 Prerequisites:
 
-- **Node.js** (`>=22.23.4` LTS) and **npm**[cite: 4, 5]
-- VS Code with the official Astro extension (`astro-build.astro-vscode`)[cite: 4]
+- **Node.js** (`>=26.15.0` LTS) and **npm**
+- VS Code with the official Astro extension [`astro-build.astro-vscode`](https://marketplace.visualstudio.com/items?itemName=astro-build.astro-vscode)
 
 From `apps/web`:
 
