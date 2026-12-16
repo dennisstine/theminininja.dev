@@ -5,6 +5,8 @@
 //! honeypot submissions with `204 No Content`, rejects malformed inputs with
 //! `400 Bad Request`, and dispatches valid messages via the `EMAIL` binding.
 
+#![allow(clippy::future_not_send)]
+
 use http::{Response, StatusCode};
 use serde::Deserialize;
 use worker::email::SendEmailBuilder;
@@ -57,11 +59,11 @@ pub enum ContactDecision {
 }
 
 fn has_control_chars(value: &str) -> bool {
-    value.chars().any(|c| c.is_control())
+    value.chars().any(char::is_control)
 }
 
 fn is_plausible_email(email: &str) -> bool {
-    if has_control_chars(email) || email.chars().any(|c| c.is_whitespace()) {
+    if has_control_chars(email) || email.chars().any(char::is_whitespace) {
         return false;
     }
 
@@ -90,20 +92,21 @@ fn normalize_topic(raw: Option<&str>) -> String {
 
 /// Evaluates a [`ContactPayload`] and returns the corresponding [`ContactDecision`].
 ///
-/// Checks the honeypot first, trims string fields, normalizes the topic,
-/// rejects control characters on single-line fields, validates basic email
-/// structure, and enforces maximum character lengths.
+/// Checks the honeypot first, rejects control characters on raw single-line fields,
+/// trims string fields, normalizes the topic, validates basic email structure,
+/// and enforces maximum character lengths.
+#[must_use]
 pub fn evaluate_contact(payload: ContactPayload) -> ContactDecision {
-    if let Some(ref hp) = payload.website {
-        if !hp.trim().is_empty() {
-            return ContactDecision::HoneypotTriggered;
-        }
+    if let Some(ref hp) = payload.website
+        && !hp.trim().is_empty()
+    {
+        return ContactDecision::HoneypotTriggered;
     }
 
-    if let Some(ref raw_topic) = payload.topic {
-        if has_control_chars(raw_topic) {
-            return ContactDecision::Invalid;
-        }
+    if let Some(ref raw_topic) = payload.topic
+        && has_control_chars(raw_topic)
+    {
+        return ContactDecision::Invalid;
     }
 
     let name = payload.name.unwrap_or_default().trim().to_string();
