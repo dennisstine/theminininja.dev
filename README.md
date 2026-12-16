@@ -27,13 +27,15 @@ theminininja.dev/
 For specific details, see:
 
 - **Frontend UI (`apps/web`)**: Builds into static assets (`dist/`) served via Cloudflare Pages / Workers Static Assets ([README](./apps/web/README.md)).
-- **Backend API (`workers/theminininja-api`)**: Handles `/api/*` endpoints (such as `/api/contact`) and outbound notifications  ([README](./workers/theminininja-api/README.md)).
+- **Backend API (`workers/theminininja-api`)**: Handles `/api/*` endpoints (such as `/api/contact`) and outbound notifications ([README](./workers/theminininja-api/README.md)).
 
 ## Versioning, Releases & Next Dev Branch
 
 ### TL;DR
 
 As long as you're using the auto-generated `#.#.#-dev.#` branch and open a pull request into `main` to perform releases, everything should be automated including preparing for the next dev iteration.
+
+The `version` field in the root [`package.json`](./package.json) (the stick of truth) is what is updated by release automation and is the source for [`sync-version.ts`](./scripts/sync-version.ts) which manages version updates for the web project's [`package.json`](./apps/web/package.json) and the worker project's [`Cargo.toml`](./workers/theminininja-api/Cargo.toml) before, during, and after release pull requests are merged.
 
 ---
 
@@ -45,15 +47,15 @@ The included [`ci-release.yml`](/.github/workflows/ci-release.yml) does the foll
 
 1. Determines what kind of release is being done by the PR (`milestone` or `release`)
    - If `release`
-      - `-dev.#` suffix is removed from the `version` in the root `package.json`
-      - `sync-version.ts` applies `package.json`'s version to `/apps/web/package.json` and `/workers/theminininja-api/Cargo.toml`
-      - Cloudflare deployment is `enabled` as long as the `CLOUDFLARE_API_TOKEN` secret is available
+     - `-dev.#` suffix is removed from the `version` in the root `package.json`
+     - `sync-version.ts` applies `package.json`'s version to `/apps/web/package.json` and `/workers/theminininja-api/Cargo.toml`
+     - Cloudflare deployment is `enabled` as long as the `CLOUDFLARE_API_TOKEN` secret is available
    - If `milestone`
-      - `-dev.#` suffix is left as-is
-      = Cloudflare deployment is `disabled`
+     - `-dev.#` suffix is left as-is
+       = Cloudflare deployment is `disabled`
    - Determines the next development version/branch
-      - `premajor`, `preminor`, and `prepatch` (default) are the available options
-      - Overridden via label on the PR: `next:major`, `next:minor`, or `next:patch` (default if omitted)
+     - `premajor`, `preminor`, and `prepatch` (default) are the available options
+     - Overridden via label on the PR: `next:major`, `next:minor`, or `next:patch` (default if omitted)
 2. Runs `web-verify` and `worker-verify` in parallel
    - `web-verify` runs `Web Lint, Check & Build`
    - `worker-verify` runs `Static Analysis, Test, Coverage & Dry-Run`
@@ -75,7 +77,7 @@ This is handled by the workflow.
 
 `main` drives and reflects full releases that are deployed to Cloudflare Pages/Workers and is published under a GitHub Release.
 
-Pull Requests to `main` drive the CI/CD process.  PRs must be labeled as either `release` or `milestone` (required), and may contain an additional label: `next:major`, `next:minor`, `next:patch` (default).  This tells the workflow what kind of version incrementing to do.
+Pull Requests to `main` drive the CI/CD process. PRs must be labeled as either `release` or `milestone` (required), and may contain an additional label: `next:major`, `next:minor`, `next:patch` (default). This tells the workflow what kind of version incrementing to do.
 
 ### CI and Release Pipeline Diagram
 
@@ -137,7 +139,7 @@ The following repository secrets are required for codecov uploads and Cloudflare
 
 In Cloudflare console (for domain): Security --> Security rules --> Rate limiting rules:
 
-Add a rule (`Rate limit /api`) which limits when the incoming request where `URI Path` == `/api` to `5` requests per `10` seconds.  It then blocks for `10` seconds if rate limited before allowing traffic again.
+Add a rule (`Rate limit /api`) which limits when the incoming request where `URI Path` == `/api` to `5` requests per `10` seconds. It then blocks for `10` seconds if rate limited before allowing traffic again.
 
 Since Cloudflare only allows `1` for non-`pro` level accounts, using `/api` here to catch `/api/contact/` with potential for expansion later.
 

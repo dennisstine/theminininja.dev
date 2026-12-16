@@ -31,25 +31,25 @@ const repoRoot = path.resolve(__dirname, "..");
 const SHUTDOWN_GRACE_MS = 2000;
 
 interface DevProcessSpec {
-  readonly name: string;
-  readonly command: string;
-  readonly args: readonly string[];
-  readonly cwd: string;
+	readonly name: string;
+	readonly command: string;
+	readonly args: readonly string[];
+	readonly cwd: string;
 }
 
 const PROCESSES: readonly DevProcessSpec[] = [
-  {
-    name: "web",
-    command: "npm",
-    args: ["run", "dev"],
-    cwd: path.join(repoRoot, "apps/web"),
-  },
-  {
-    name: "api",
-    command: "npx",
-    args: ["wrangler", "dev"],
-    cwd: path.join(repoRoot, "workers/theminininja-api"),
-  },
+	{
+		name: "web",
+		command: "npm",
+		args: ["run", "dev"],
+		cwd: path.join(repoRoot, "apps/web"),
+	},
+	{
+		name: "api",
+		command: "npx",
+		args: ["wrangler", "dev"],
+		cwd: path.join(repoRoot, "workers/theminininja-api"),
+	},
 ];
 
 const children: ChildProcess[] = [];
@@ -60,55 +60,57 @@ let isShuttingDown = false;
  * process does not exit within `SHUTDOWN_GRACE_MS`.
  */
 function shutdownAll(exitCode = 0): void {
-  if (isShuttingDown) {
-    return;
-  }
-  isShuttingDown = true;
+	if (isShuttingDown) {
+		return;
+	}
+	isShuttingDown = true;
 
-  for (const child of children) {
-    if (!child.killed && child.exitCode === null) {
-      child.kill("SIGTERM");
-    }
-  }
+	for (const child of children) {
+		if (!child.killed && child.exitCode === null) {
+			child.kill("SIGTERM");
+		}
+	}
 
-  const forceKillTimer = setTimeout(() => {
-    for (const child of children) {
-      if (!child.killed && child.exitCode === null) {
-        child.kill("SIGKILL");
-      }
-    }
-    process.exit(exitCode);
-  }, SHUTDOWN_GRACE_MS);
+	const forceKillTimer = setTimeout(() => {
+		for (const child of children) {
+			if (!child.killed && child.exitCode === null) {
+				child.kill("SIGKILL");
+			}
+		}
+		process.exit(exitCode);
+	}, SHUTDOWN_GRACE_MS);
 
-  // Allow Node to exit early if all children finish before the grace period.
-  forceKillTimer.unref();
+	// Allow Node to exit early if all children finish before the grace period.
+	forceKillTimer.unref();
 }
 
 function startProcesses(): void {
-  for (const spec of PROCESSES) {
-    // On Windows, `shell: true` allows `.cmd` shims like `npm` and `npx` to resolve.
-    const child = spawn(spec.command, [...spec.args], {
-      cwd: spec.cwd,
-      stdio: "inherit",
-      shell: process.platform === "win32",
-    });
+	for (const spec of PROCESSES) {
+		// On Windows, `shell: true` allows `.cmd` shims like `npm` and `npx` to resolve.
+		const child = spawn(spec.command, [...spec.args], {
+			cwd: spec.cwd,
+			stdio: "inherit",
+			shell: process.platform === "win32",
+		});
 
-    child.on("error", (err) => {
-      console.error(`[run-all-local] Failed to start "${spec.name}":`, err);
-      shutdownAll(1);
-    });
+		child.on("error", (err) => {
+			console.error(`[run-all-local] Failed to start "${spec.name}":`, err);
+			shutdownAll(1);
+		});
 
-    child.on("exit", (code, signal) => {
-      if (isShuttingDown) {
-        return;
-      }
-      const statusText = signal ? `signal ${signal}` : `code ${code ?? 0}`;
-      console.log(`[run-all-local] "${spec.name}" exited (${statusText}); stopping remaining processes.`);
-      shutdownAll(code ?? 1);
-    });
+		child.on("exit", (code, signal) => {
+			if (isShuttingDown) {
+				return;
+			}
+			const statusText = signal ? `signal ${signal}` : `code ${code ?? 0}`;
+			console.log(
+				`[run-all-local] "${spec.name}" exited (${statusText}); stopping remaining processes.`,
+			);
+			shutdownAll(code ?? 1);
+		});
 
-    children.push(child);
-  }
+		children.push(child);
+	}
 }
 
 process.on("SIGINT", () => shutdownAll(0));

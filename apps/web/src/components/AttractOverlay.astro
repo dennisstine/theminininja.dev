@@ -3,15 +3,15 @@
 import { getBugSvg, getHealSvg, getLootSvg } from "../lib/ninja-runner/sprites";
 
 interface Props {
-  prompt?: string;
-  controls?: string;
-  demoTimeoutSec?: number;
+	prompt?: string;
+	controls?: string;
+	demoTimeoutSec?: number;
 }
 
 const {
-  prompt = "CLICK TO PLAY",
-  controls = "SPACE: JUMP • LEFT CLICK: SHURIKEN • RIGHT CLICK: EMP • ESC: PAUSE",
-  demoTimeoutSec = 15,
+	prompt = "CLICK TO PLAY",
+	controls = "SPACE: JUMP • LEFT CLICK: SHURIKEN • RIGHT CLICK: EMP • ESC: PAUSE",
+	demoTimeoutSec = 15,
 } = Astro.props;
 ---
 

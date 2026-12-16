@@ -1,0 +1,23 @@
+{
+	"editor.formatOnSave": true,
+	"editor.insertSpaces": true,
+	"editor.tabSize": 2,
+	"editor.detectIndentation": false,
+	"editor.defaultFormatter": "biomejs.biome",
+	"biome.lsp.bin": "apps/web/node_modules/.bin/biome",
+	"[rust]": {
+		"editor.formatOnSave": false,
+		"editor.defaultFormatter": "rust-lang.rust-analyzer"
+	},
+	"[astro]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[json]": {
+		"editor.formatOnSave": true,
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[jsonc]": {
+		"editor.formatOnSave": true,
+		"editor.defaultFormatter": "biomejs.biome"
+	}
+}

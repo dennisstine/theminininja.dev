@@ -3,66 +3,66 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 interface GameCart {
-    id: string;
-    code: string;
-    title: string;
-    exeName: string;
-    description: string;
-    route: string;
-    shell: "bs64";
-    accent: string;
-    status: string;
+	id: string;
+	code: string;
+	title: string;
+	exeName: string;
+	description: string;
+	route: string;
+	shell: "bs64";
+	accent: string;
+	status: string;
 }
 
 const cartridges: GameCart[] = [
-    {
-        id: "tetromino",
-        code: "TET-89",
-        title: "TETROMINO",
-        exeName: "tetromino.exe",
-        description:
-            "Stack falling four-block pieces, clear rows, and survive until the stack overflows.",
-        route: "/games/tetromino",
-        shell: "bs64",
-        accent: "var(--retro-cyan)",
-        status: "BS64",
-    },
-    {
-        id: "roguevector",
-        code: "RGV-93",
-        title: "ROGUE VECTOR",
-        exeName: "roguevector.exe",
-        description:
-            "Pilot through deep-space lanes and upgrade weapons—most importantly, do a barrel-roll!",
-        route: "/games/roguevector",
-        shell: "bs64",
-        accent: "var(--retro-lime)",
-        status: "BS64",
-    },
-    {
-        id: "dragondash",
-        code: "DRG-94",
-        title: "DRAGON DASH",
-        exeName: "dragondash.exe",
-        description:
-            "Flap a fire-breathing dragon through obsidian gates over Cinder Gorge and chase the high score.",
-        route: "/games/dragondash",
-        shell: "bs64",
-        accent: "var(--retro-yellow)",
-        status: "BS64",
-    },
-    {
-        id: "worm",
-        code: "WRM-82",
-        title: "WORM",
-        exeName: "worm.exe",
-        description:
-            "Slither the filesystem grid and eat files and folders, dodging walls and your tail.",
-        route: "/games/worm",
-        shell: "bs64",
-        accent: "var(--retro-cyan)",
-        status: "BS64",
-    },
+	{
+		id: "tetromino",
+		code: "TET-89",
+		title: "TETROMINO",
+		exeName: "tetromino.exe",
+		description:
+			"Stack falling four-block pieces, clear rows, and survive until the stack overflows.",
+		route: "/games/tetromino",
+		shell: "bs64",
+		accent: "var(--retro-cyan)",
+		status: "BS64",
+	},
+	{
+		id: "roguevector",
+		code: "RGV-93",
+		title: "ROGUE VECTOR",
+		exeName: "roguevector.exe",
+		description:
+			"Pilot through deep-space lanes and upgrade weapons—most importantly, do a barrel-roll!",
+		route: "/games/roguevector",
+		shell: "bs64",
+		accent: "var(--retro-lime)",
+		status: "BS64",
+	},
+	{
+		id: "dragondash",
+		code: "DRG-94",
+		title: "DRAGON DASH",
+		exeName: "dragondash.exe",
+		description:
+			"Flap a fire-breathing dragon through obsidian gates over Cinder Gorge and chase the high score.",
+		route: "/games/dragondash",
+		shell: "bs64",
+		accent: "var(--retro-yellow)",
+		status: "BS64",
+	},
+	{
+		id: "worm",
+		code: "WRM-82",
+		title: "WORM",
+		exeName: "worm.exe",
+		description:
+			"Slither the filesystem grid and eat files and folders, dodging walls and your tail.",
+		route: "/games/worm",
+		shell: "bs64",
+		accent: "var(--retro-cyan)",
+		status: "BS64",
+	},
 ];
 
 const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" : "CARTS"}`;

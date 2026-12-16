@@ -24,6 +24,7 @@ Retro 8-bit web app for **`theminininja.dev`**, part of the `theminininja.dev` m
 ## Local Development
 
 Prerequisites:
+
 - **Node.js** (`>=22.23.4` LTS) and **npm**[cite: 4, 5]
 - VS Code with the official Astro extension (`astro-build.astro-vscode`)[cite: 4]
 
@@ -32,3 +33,4 @@ From `apps/web`:
 ```bash
 npm ci
 npm run dev
+```

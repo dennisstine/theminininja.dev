@@ -1,29 +1,29 @@
 {
-    "name": "theminininja.dev-workspace",
-    "private": true,
-    "type": "module",
-    "version": "1.0.0-dev.0",
-    "engines": {
-        "node": ">=22.23.4"
-    },
-    "scripts": {
-        "version": "node scripts/sync-version.ts",
-        "typecheck:scripts": "tsc -p scripts/tsconfig.json --noEmit",
-        "dev:web": "npm --prefix apps/web run dev",
-        "dev:api": "npx --prefix workers/theminininja-api wrangler dev",
-        "run:all": "node scripts/run-all-local.ts",
-        "build:web": "npm --prefix apps/web run build",
-        "build:api": "npm --prefix workers/theminininja-api exec -- wrangler deploy --dry-run",
-        "build:all": "npm run build:web && npm run build:api",
-        "test:web": "npm --prefix apps/web exec -- astro check && npm --prefix apps/web test",
-        "test:api": "cargo test --manifest-path workers/theminininja-api/Cargo.toml",
-        "test:all": "npm run test:web && npm run test:api",
-        "coverage:api": "cargo llvm-cov --manifest-path workers/theminininja-api/Cargo.toml --lcov --output-path coverage/api.lcov",
-        "coverage:web": "npm --prefix apps/web run test:coverage",
-        "coverage:all": "npm run coverage:api && npm run coverage:web"
-    },
-    "devDependencies": {
-        "@types/node": "^26.6.12",
-        "typescript": "6.0.3"
-    }
+	"name": "theminininja.dev-workspace",
+	"private": true,
+	"type": "module",
+	"version": "1.0.0-dev.0",
+	"engines": {
+		"node": ">=22.23.4"
+	},
+	"scripts": {
+		"version": "node scripts/sync-version.ts",
+		"typecheck:scripts": "tsc -p scripts/tsconfig.json --noEmit",
+		"dev:web": "npm --prefix apps/web run dev",
+		"dev:api": "npx --prefix workers/theminininja-api wrangler dev",
+		"run:all": "node scripts/run-all-local.ts",
+		"build:web": "npm --prefix apps/web run build",
+		"build:api": "npm --prefix workers/theminininja-api exec -- wrangler deploy --dry-run",
+		"build:all": "npm run build:web && npm run build:api",
+		"test:web": "npm --prefix apps/web exec -- astro check && npm --prefix apps/web test",
+		"test:api": "cargo test --manifest-path workers/theminininja-api/Cargo.toml",
+		"test:all": "npm run test:web && npm run test:api",
+		"coverage:api": "cargo llvm-cov --manifest-path workers/theminininja-api/Cargo.toml --lcov --output-path coverage/api.lcov",
+		"coverage:web": "npm --prefix apps/web run test:coverage",
+		"coverage:all": "npm run coverage:api && npm run coverage:web"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"typescript": "6.0.3"
+	}
 }
