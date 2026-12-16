@@ -49,7 +49,7 @@ function syncWebPackageVersion(filePath: string, version: string): void {
 	const raw = fs.readFileSync(filePath, "utf8");
 	const parsed = JSON.parse(raw) as PackageJson;
 	parsed.version = version;
-	fs.writeFileSync(filePath, `${JSON.stringify(parsed, null, "\t")}\n`, "utf8");
+	fs.writeFileSync(filePath, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
 }
 
 function syncCargoVersion(tomlPath: string, version: string): void {
