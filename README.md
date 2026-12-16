@@ -83,29 +83,37 @@ This diagram shows how `plan`, parallel verification (`web-verify` and `worker-v
 
 ```mermaid
 flowchart LR
-  Plan["Determine Actions<br/>scripts/resolve-release-intent.ts"]
+  Plan["<b>plan</b><br/>typecheck:scripts + resolve-release-intent.ts"]
 
   subgraph Web["web-verify"]
-    W1["Web Gate<br/>Biome + Prettier Astro + astro check"] --> W2["Web Test & Coverage<br/>Vitest + Codecov"] --> W3["Web Build<br/>npm run build + upload web-dist"]
+    W1["Gate: Biome + Prettier astro + astro check"] --> W2["Vitest cov + Codecov"] --> W3["Build -> web-dist"]
   end
 
   subgraph Worker["worker-verify"]
-    R1["Rust Gate<br/>fmt + clippy + cargo-audit"] --> R2["Rust Test & Coverage<br/>test + llvm-cov + Codecov"] --> R3["Rust Dry-Run<br/>wrangler --dry-run + upload worker-build"]
+    R1["Gate: fmt + clippy + audit"] --> R2["llvm-cov + Codecov"] --> R3["wrangler dry-run -> worker-build"]
   end
 
   Plan --> W1
   Plan --> R1
 
-  Gate{"Parallel Jobs Passed<br/>& main push/dispatch?"}
-  W3 --> Gate
-  R3 --> Gate
+  Gates{"Both verify jobs passed?"}
+  W3 --> Gates
+  R3 --> Gates
 
-  Gate -- "No / PR" --> Stop(["Stop / PR Checks Complete"])
+  Gates -- "No" --> Fail(["Fail"])
 
-  Gate -- "Yes" --> Bump["Bump root package.json + sync<br/>apps/web/package.json & Cargo.toml"] --> Kind{"kind == release?"}
-  Kind -- "Yes" --> Deploy["Deploy to Cloudflare"] --> Pub["Commit, Tag & GitHub Release"]
-  Kind -- "No (milestone)" --> Pub
-  Pub --> Dev["Bump & push next -dev branch"]
+  MainGate{"main push or dispatch?"}
+  Gates -- "Yes" --> MainGate
+
+  MainGate -- "PR only" --> DonePR(["PR verified"])
+
+  MainGate -- "Yes" --> Kind{"Release Kind?"}
+
+  Kind -- "milestone" --> MilPub["Keep version, sync, zip + SHA256SUMS, gh release"] --> TagMain
+
+  Kind -- "release" --> RelVer["Drop -dev.# + sync"] --> Deploy["Deploy to Cloudflare"] --> RelPub["Zip + SHA256SUMS, gh release"] --> TagMain
+
+  TagMain["Commit & tag version on main"] --> NextBranch["Branch from main, set next version in root package.json, sync + lockfile, commit"]
 ```
 
 ### Project Versioning
