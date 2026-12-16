@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
  * command.
  *
  * Why this exists:
- * - Lets you test the UI and Worker together locally (`npm run run:all` or
- *   `node scripts/run-all-local.ts`) without opening separate shells or leaving
- *   stray child processes running when you stop.
+ * - Lets you test the UI and Worker together locally (`npm run local:run-all`
+ *   or `node scripts/local-run-all.ts`) without opening separate shells or
+ *   leaving stray child processes running when you stop.
  * - Uses erasable TypeScript so Node can run it directly via type stripping
  *   while `npm run typecheck:scripts` checks it via `scripts/tsconfig.json`.
  *
@@ -94,7 +94,7 @@ function startProcesses(): void {
 		});
 
 		child.on("error", (err) => {
-			console.error(`[run-all-local] Failed to start "${spec.name}":`, err);
+			console.error(`[local-run-all] Failed to start "${spec.name}":`, err);
 			shutdownAll(1);
 		});
 
@@ -104,7 +104,7 @@ function startProcesses(): void {
 			}
 			const statusText = signal ? `signal ${signal}` : `code ${code ?? 0}`;
 			console.log(
-				`[run-all-local] "${spec.name}" exited (${statusText}); stopping remaining processes.`,
+				`[local-run-all] "${spec.name}" exited (${statusText}); stopping remaining processes.`,
 			);
 			shutdownAll(code ?? 1);
 		});
