@@ -10,7 +10,7 @@
 		"version": "node scripts/sync-version.ts",
 		"typecheck:scripts": "tsc -p scripts/tsconfig.json --noEmit",
 		"local:run-all": "node scripts/local-run-all.ts",
-    "local:verify": "node scripts/local-verify.ts",
+		"local:verify": "node scripts/local-verify.ts",
 		"dev:web": "npm --prefix apps/web run dev",
 		"dev:api": "npx --prefix workers/theminininja-api wrangler dev",
 		"build:web": "npm --prefix apps/web run build",
