@@ -83,29 +83,32 @@ This diagram shows how `plan`, parallel verification (`web-verify` and `worker-v
 
 ```mermaid
 flowchart LR
-  Plan["Determine Actions<br/>scripts/resolve-release-intent.ts"]
+  Plan["<b>plan</b><br/>resolve-release-intent.ts"]
 
   subgraph Web["web-verify"]
-    W1["Web Gate<br/>Biome + Prettier Astro + astro check"] --> W2["Web Test & Coverage<br/>Vitest + Codecov"] --> W3["Web Build<br/>npm run build + upload web-dist"]
+    W1["Gate: Biome + Prettier + astro check"] --> W2["Vitest cov + Codecov"] --> W3["Build -> web-dist"]
   end
 
   subgraph Worker["worker-verify"]
-    R1["Rust Gate<br/>fmt + clippy + cargo-audit"] --> R2["Rust Test & Coverage<br/>test + llvm-cov + Codecov"] --> R3["Rust Dry-Run<br/>wrangler --dry-run + upload worker-build"]
+    R1["Gate: fmt + clippy + audit"] --> R2["llvm-cov + Codecov"] --> R3["wrangler dry-run -> worker-build"]
   end
 
   Plan --> W1
   Plan --> R1
 
-  Gate{"Parallel Jobs Passed<br/>& main push/dispatch?"}
-  W3 --> Gate
-  R3 --> Gate
+  Gates{"Both gates passed?"}
+  W3 --> Gates
+  R3 --> Gates
 
-  Gate -- "No / PR" --> Stop(["Stop / PR Checks Complete"])
+  Gates -- "No" --> Fail(["Fail"])
 
-  Gate -- "Yes" --> Bump["Bump root package.json + sync<br/>apps/web/package.json & Cargo.toml"] --> Kind{"kind == release?"}
-  Kind -- "Yes" --> Deploy["Deploy to Cloudflare"] --> Pub["Commit, Tag & GitHub Release"]
-  Kind -- "No (milestone)" --> Pub
-  Pub --> Dev["Bump & push next -dev branch"]
+  Gates -- "Yes" --> Kind{"Release Kind?<br/>(per PR label)"}
+
+  Kind -- "milestone" --> MilVer["Keep current -dev.#"] --> RelGH
+
+  Kind -- "release" --> RelVer["Drop -dev.# suffix<br/>+ sync versions"] --> RelDeploy["Deploy to Cloudflare"] --> RelGH
+
+  RelGH["gh release create<br/>+ upload assets"] --> RelNext["Apply next version + -dev.#<br/>+ sync versions"] --> RelBranch["Create new 1.0.n-dev.# branch with updates"]
 ```
 
 ### Project Versioning
