@@ -1,0 +1,880 @@
+---
+// apps/web/src/pages/games.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+interface GameCart {
+  id: string;
+  code: string;
+  title: string;
+  exeName: string;
+  description: string;
+  route: string;
+  shell: "bs64";
+  accent: string;
+  status: string;
+}
+
+const cartridges: GameCart[] = [
+  {
+    id: "tetromino",
+    code: "TET-89",
+    title: "TETROMINO",
+    exeName: "tetromino.exe",
+    description:
+      "Stack falling four-block pieces, clear rows, and survive until the stack overflows.",
+    route: "/games/tetromino",
+    shell: "bs64",
+    accent: "var(--retro-cyan)",
+    status: "BS64",
+  },
+  {
+    id: "roguevector",
+    code: "RGV-93",
+    title: "ROGUE VECTOR",
+    exeName: "roguevector.exe",
+    description:
+      "Pilot through deep-space lanes and upgrade weapons—most importantly, do a barrel-roll!",
+    route: "/games/roguevector",
+    shell: "bs64",
+    accent: "var(--retro-lime)",
+    status: "BS64",
+  },
+  {
+    id: "dragondash",
+    code: "DRG-94",
+    title: "DRAGON DASH",
+    exeName: "dragondash.exe",
+    description:
+      "Flap a fire-breathing dragon through obsidian gates over Cinder Gorge and chase the high score.",
+    route: "/games/dragondash",
+    shell: "bs64",
+    accent: "var(--retro-yellow)",
+    status: "BS64",
+  },
+  {
+    id: "worm",
+    code: "WRM-82",
+    title: "WORM",
+    exeName: "worm.exe",
+    description:
+      "Slither the filesystem grid and eat files and folders, dodging walls and your tail.",
+    route: "/games/worm",
+    shell: "bs64",
+    accent: "var(--retro-cyan)",
+    status: "BS64",
+  },
+];
+
+const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" : "CARTS"}`;
+---
+
+<BaseLayout title="theminininja.dev // Games" enableScanlines={true}>
+  <section class="retro-panel games-panel">
+    <div class="panel-header-row">
+      <p class="panel-label">> /GAMES // SEGFAULT-64 RACK</p>
+      <span class="rack-badge">{cartCountLabel}</span>
+    </div>
+
+    <h1 class="games-title">CARTRIDGE SHELF</h1>
+    <p class="games-sub">
+      Select a ByteStation 64 cartridge below to power on the 4:3 CRT.
+    </p>
+
+    <div class="cart-grid" id="bs64-cart-grid">
+      {cartridges.map((cart) => (
+        <button
+          type="button"
+          class:list={["console-cart", `is-${cart.shell}`]}
+          style={`--cart-accent: ${cart.accent};`}
+          data-cart-id={cart.id}
+          data-cart-title={cart.title}
+          data-cart-exe={cart.exeName}
+          data-cart-code={cart.code}
+          data-cart-route={cart.route}
+        >
+          <div class="n64-top-arch" aria-hidden="true" />
+
+          <div class="n64-body">
+            <div class="n64-side-groove" aria-hidden="true" />
+
+            <div class="cart-sticker">
+              <div class="cart-stripe" aria-hidden="true" />
+              <div class="cart-sticker-body">
+                <div class="cart-meta">
+                  <span class="cart-code">{cart.code}</span>
+                  <span class="cart-status">{cart.status}</span>
+                </div>
+                <strong class="cart-name">{cart.title}</strong>
+                <p class="cart-desc">{cart.description}</p>
+              </div>
+            </div>
+
+            <div class="n64-side-groove" aria-hidden="true" />
+          </div>
+
+          <div class="n64-bottom-lip" aria-hidden="true">
+            <span class="n64-pin-cutout" />
+          </div>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- ByteStation 64 4:3 CRT Overlay -->
+  <div
+    class="crt-modal"
+    id="bs64-crt-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bs64-crt-title"
+    hidden
+  >
+    <div class="crt-backdrop" id="bs64-crt-backdrop"></div>
+
+    <div class="crt-stage-wrap">
+      <div class="crt-bezel" id="bs64-crt-bezel" data-power="off">
+        <div class="crt-top-bar">
+          <div class="crt-brand">
+            <span class="power-led" aria-hidden="true"></span>
+            <span class="brand-text">BYTESTATION 64 // 4:3 CRT</span>
+          </div>
+
+          <span class="crt-active-title" id="bs64-crt-title">
+            [ NO CART ]
+          </span>
+
+          <div class="crt-controls">
+            <button
+              type="button"
+              class="crt-hw-btn"
+              id="bs64-reboot-btn"
+              title="Reboot Cartridge"
+            >
+              RESET
+            </button>
+            <button
+              type="button"
+              class="crt-hw-btn is-eject"
+              id="bs64-eject-btn"
+              title="Eject Cartridge"
+            >
+              EJECT
+            </button>
+          </div>
+        </div>
+
+        <div class="crt-screen-box">
+          <div class="crt-tube">
+            <iframe
+              id="bs64-crt-frame"
+              title="ByteStation 64 Cartridge Display"
+              src="about:blank"
+              loading="eager"
+            ></iframe>
+
+            <div class="crt-boot-banner" id="bs64-boot-banner" hidden>
+              <span id="bs64-boot-text">BYTESTATION 64 // INITIALIZING...</span>
+            </div>
+
+            <div class="crt-vignette" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .games-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .panel-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .rack-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--retro-cyan);
+    border: 1px solid var(--border-dim);
+    padding: 0.15rem 0.45rem;
+    background: var(--bg-panel-alt);
+  }
+
+  .games-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(1rem, 2.4vw, 1.45rem);
+    color: var(--retro-yellow);
+    text-shadow: 3px 3px 0 var(--retro-purple);
+    margin: 0;
+  }
+
+  .games-sub {
+    margin: 0 0 0.35rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .games-sub code {
+    color: var(--retro-lime);
+    background: var(--bg-panel-alt);
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--border-dim);
+  }
+
+  .cart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.15rem;
+    margin-top: 0.35rem;
+  }
+
+  /* ByteStation 64 N64-style cartridge silhouette */
+  .console-cart {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 176px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    color: #f8fafc;
+    filter: drop-shadow(0 6px 0 #090b12);
+    transition:
+      transform 0.12s ease,
+      filter 0.12s ease;
+  }
+
+  .console-cart:hover,
+  .console-cart:focus-visible {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 10px 0 #090b12)
+      drop-shadow(0 0 10px var(--cart-accent, var(--retro-cyan)));
+    outline: none;
+  }
+
+  .n64-top-arch {
+    height: 14px;
+    background: linear-gradient(180deg, #626b8a 0%, #3d4359 100%);
+    border-bottom: 2px solid #171a26;
+    border-radius: 24px 24px 0 0 / 12px 12px 0 0;
+  }
+
+  .n64-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 16px 1fr 16px;
+    background: linear-gradient(180deg, #4b526d 0%, #34394d 100%);
+    border-left: 2px solid #646e8f;
+    border-right: 2px solid #232736;
+  }
+
+  .n64-side-groove {
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(15, 18, 28, 0.35) 0 3px,
+      transparent 3px 7px
+    );
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid rgba(0, 0, 0, 0.35);
+  }
+
+  .cart-sticker {
+    display: flex;
+    flex-direction: column;
+    margin: 6px 4px;
+    background: #0d1220;
+    border: 2px solid #181d2e;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cart-stripe {
+    height: 5px;
+    background: var(--cart-accent, var(--retro-cyan));
+  }
+
+  .cart-sticker-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.55rem 0.65rem;
+  }
+
+  .cart-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  .cart-code {
+    color: var(--cart-accent, var(--retro-cyan));
+  }
+
+  .cart-status {
+    color: #94a3b8;
+    border: 1px solid #334155;
+    padding: 0.05rem 0.3rem;
+    font-size: 0.6rem;
+  }
+
+  .cart-name {
+    font-family: var(--font-pixel);
+    font-size: 0.82rem;
+    line-height: 1.3;
+    color: #fde047;
+    margin-top: 0.1rem;
+  }
+
+  .cart-desc {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: #cbd5e1;
+  }
+
+  .n64-bottom-lip {
+    height: 15px;
+    padding: 2px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #171a26;
+    border-top: 1px solid #3c4259;
+  }
+
+  .n64-pin-cutout {
+    width: 100%;
+    height: 7px;
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(18, 22, 36, 0.78) 0 3px,
+        transparent 3px 8px
+      ),
+      linear-gradient(
+        180deg,
+        #fef08a 0%,
+        #eab308 38%,
+        #ca8a04 78%,
+        #eab308 100%
+      );
+    border-top: 1px solid rgba(254, 249, 195, 0.65);
+  }
+
+  /* Light-mode NES/SNES lighter gray cartridges (gold pins preserved) */
+  :global(:root[data-theme="light"]) .console-cart {
+    color: var(--text-main);
+    filter: drop-shadow(0 6px 0 rgba(15, 23, 42, 0.22));
+  }
+
+  :global(:root[data-theme="light"]) .console-cart:hover,
+  :global(:root[data-theme="light"]) .console-cart:focus-visible {
+    filter: drop-shadow(0 10px 0 rgba(15, 23, 42, 0.26))
+      drop-shadow(0 0 8px rgba(14, 116, 144, 0.35));
+  }
+
+  :global(:root[data-theme="light"]) .n64-top-arch {
+    background: linear-gradient(180deg, #edf1f7 0%, #c8d0de 100%);
+    border-bottom-color: #8c97ab;
+  }
+
+  :global(:root[data-theme="light"]) .n64-body {
+    background: linear-gradient(
+      180deg,
+      #e5e9f0 0%,
+      #cfd6e2 35%,
+      #bcc5d4 80%,
+      #a7b2c4 100%
+    );
+    border-left-color: #f8fafc;
+    border-right-color: #8c97ab;
+  }
+
+  :global(:root[data-theme="light"]) .n64-side-groove {
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(100, 116, 139, 0.45) 0 3px,
+      rgba(255, 255, 255, 0.35) 3px 7px
+    );
+    border-left-color: rgba(255, 255, 255, 0.7);
+    border-right-color: rgba(100, 116, 139, 0.55);
+  }
+
+  :global(:root[data-theme="light"]) .cart-sticker {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  :global(:root[data-theme="light"]) .cart-code {
+    color: #0e7490;
+  }
+
+  :global(:root[data-theme="light"]) .cart-status {
+    color: #475569;
+    border-color: #94a3b8;
+    background: #e2e8f0;
+  }
+
+  :global(:root[data-theme="light"]) .cart-name {
+    color: #0f172a;
+    text-shadow: none;
+  }
+
+  :global(:root[data-theme="light"]) .cart-desc {
+    color: #334155;
+  }
+
+  :global(:root[data-theme="light"]) .n64-bottom-lip {
+    background: #9aa5b8;
+    border-top-color: #d5dce7;
+  }
+
+  /* 4:3 CRT Modal Overlay — dynamically bounded above the actual terminal height */
+  .crt-modal {
+    --real-term-h: 82px;
+    position: fixed;
+    top: 0.6rem;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--real-term-h) + 10px);
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 0.4rem 1rem;
+  }
+
+  .crt-modal[hidden] {
+    display: none;
+  }
+
+  .crt-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 14, 0.72);
+    z-index: 0;
+  }
+
+  .crt-stage-wrap {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .crt-bezel {
+    pointer-events: auto;
+    height: min(100%, 820px);
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 0.9rem 0.9rem;
+    background: linear-gradient(180deg, #3b4259 0%, #232838 100%);
+    border: 3px solid #586282;
+    border-radius: 24px;
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.75),
+      inset 0 2px 0 rgba(255, 255, 255, 0.16),
+      inset 0 -4px 0 #121520;
+    box-sizing: border-box;
+  }
+
+  .crt-top-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.25rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: #cbd5e1;
+  }
+
+  .crt-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .brand-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .power-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #475569;
+    box-shadow: none;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+
+  .crt-bezel[data-power="booting"] .power-led {
+    background: #facc15;
+    box-shadow: 0 0 8px #facc15;
+  }
+
+  .crt-bezel[data-power="on"] .power-led {
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+  }
+
+  .crt-active-title {
+    color: #fde047;
+    font-weight: 700;
+    justify-self: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .crt-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    justify-self: end;
+  }
+
+  .crt-hw-btn {
+    background: #161a26;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
+  }
+
+  .crt-hw-btn:hover {
+    border-color: var(--retro-cyan);
+    color: var(--retro-cyan);
+  }
+
+  .crt-hw-btn.is-eject:hover {
+    border-color: #f87171;
+    color: #f87171;
+  }
+
+  .crt-screen-box {
+    flex: 1;
+    min-height: 0;
+    padding: 8px;
+    background: #0b0e17;
+    border-radius: 18px;
+    border: 2px solid #141824;
+    box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+    display: flex;
+  }
+
+  .crt-tube {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #060916;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #bs64-crt-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #060916;
+    transition:
+      transform 0.26s ease,
+      opacity 0.22s ease;
+  }
+
+  .crt-bezel[data-power="off"] #bs64-crt-frame {
+    opacity: 0;
+    transform: scaleY(0.02);
+  }
+
+  .crt-bezel[data-power="booting"] #bs64-crt-frame {
+    opacity: 0.45;
+  }
+
+  .crt-bezel[data-power="on"] #bs64-crt-frame {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  .crt-boot-banner {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(6, 9, 22, 0.9);
+    color: #4ade80;
+    font-family: var(--font-pixel);
+    font-size: clamp(0.68rem, 1.4vw, 0.9rem);
+    letter-spacing: 0.06em;
+    text-align: center;
+    padding: 1rem;
+    z-index: 3;
+  }
+
+  .crt-boot-banner[hidden] {
+    display: none;
+  }
+
+  .crt-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 14px;
+    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.65);
+    z-index: 4;
+  }
+</style>
+
+<script>
+  const initGamesShelf = () => {
+    const modal = document.getElementById("bs64-crt-modal");
+    const backdrop = document.getElementById("bs64-crt-backdrop");
+    const bezel = document.getElementById("bs64-crt-bezel");
+    const frameEl = document.getElementById(
+      "bs64-crt-frame",
+    ) as HTMLIFrameElement | null;
+    const activeTitleEl = document.getElementById("bs64-crt-title");
+    const bootBanner = document.getElementById("bs64-boot-banner");
+    const bootText = document.getElementById("bs64-boot-text");
+    const rebootBtn = document.getElementById("bs64-reboot-btn");
+    const ejectBtn = document.getElementById("bs64-eject-btn");
+    const cartButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>(".console-cart"),
+    );
+
+    if (!modal || !bezel || !frameEl) return;
+
+    const syncTerminalClearance = () => {
+      const termEl = document.querySelector<HTMLElement>(
+        "[data-terminal-root], #terminal",
+      );
+      if (!termEl) {
+        modal.style.setProperty("--real-term-h", "0px");
+        return;
+      }
+      const rect = termEl.getBoundingClientRect();
+      const zoom = Number(getComputedStyle(document.documentElement).zoom) || 1;
+      const unzoomedH = Math.max(0, Math.round(rect.height / zoom));
+      modal.style.setProperty("--real-term-h", `${unzoomedH}px`);
+    };
+
+    syncTerminalClearance();
+
+    const termEl = document.querySelector<HTMLElement>(
+      "[data-terminal-root], #terminal",
+    );
+    if (
+      termEl &&
+      typeof ResizeObserver !== "undefined" &&
+      modal.dataset.obsBound !== "true"
+    ) {
+      modal.dataset.obsBound = "true";
+      const ro = new ResizeObserver(() => syncTerminalClearance());
+      ro.observe(termEl);
+      window.addEventListener("resize", syncTerminalClearance);
+    }
+
+    interface CartEntry {
+      id: string;
+      title: string;
+      exeName: string;
+      code: string;
+      route: string;
+    }
+
+    const cartCatalog: Record<string, CartEntry> = {};
+    cartButtons.forEach((btn) => {
+      const id = (btn.dataset.cartId || "").toLowerCase();
+      const title = btn.dataset.cartTitle || id.toUpperCase();
+      const exeName = btn.dataset.cartExe || `${id}.exe`;
+      const code = btn.dataset.cartCode || "BS64";
+      const route = btn.dataset.cartRoute || `/games/${id}`;
+      if (id) {
+        const entry = { id, title, exeName, code, route };
+        cartCatalog[id] = entry;
+        cartCatalog[exeName.toLowerCase()] = entry;
+      }
+    });
+
+    let activeCart: CartEntry | null = null;
+    let isLoadingCart = false;
+    let shutdownTimer = 0;
+    let bootBannerTimer = 0;
+
+    const emitConsoleState = (
+      state: "loaded" | "unloaded" | "rebooted" | "already-running",
+      cartTitle?: string,
+      exeName?: string,
+      fromShelf = false,
+    ) => {
+      window.dispatchEvent(
+        new CustomEvent("bytestation:state", {
+          detail: { state, cartTitle, exeName, fromShelf },
+        }),
+      );
+    };
+
+    const showBootMessage = (msg: string, durationMs = 380) => {
+      window.clearTimeout(bootBannerTimer);
+      if (bootText) bootText.textContent = msg;
+      if (bootBanner) bootBanner.hidden = false;
+      bootBannerTimer = window.setTimeout(() => {
+        if (bootBanner) bootBanner.hidden = true;
+      }, durationMs);
+    };
+
+    const loadCartridge = (
+      cart: CartEntry,
+      options?: { fromTerminal?: boolean; fromShelf?: boolean },
+    ) => {
+      window.clearTimeout(shutdownTimer);
+      shutdownTimer = 0;
+
+      if (isLoadingCart) return;
+
+      if (activeCart && activeCart.id === cart.id && !modal.hidden) {
+        if (options?.fromTerminal) {
+          emitConsoleState("already-running", cart.title, cart.exeName);
+        }
+        return;
+      }
+
+      isLoadingCart = true;
+      activeCart = cart;
+      syncTerminalClearance();
+      modal.hidden = false;
+
+      if (activeTitleEl) {
+        activeTitleEl.textContent = `[ ${cart.title} // ${cart.code} ]`;
+      }
+
+      bezel.dataset.power = "booting";
+      showBootMessage(`BYTESTATION 64 // LOADING ${cart.title}...`, 360);
+      frameEl.src = cart.route;
+
+      window.setTimeout(() => {
+        isLoadingCart = false;
+        if (bezel.dataset.power === "booting") {
+          bezel.dataset.power = "on";
+        }
+      }, 350);
+
+      emitConsoleState(
+        "loaded",
+        cart.title,
+        cart.exeName,
+        Boolean(options?.fromShelf),
+      );
+      window.requestAnimationFrame(syncTerminalClearance);
+    };
+
+    const rebootSystem = () => {
+      if (!activeCart || modal.hidden) return;
+      bezel.dataset.power = "booting";
+      showBootMessage(`REBOOTING ${activeCart.exeName.toUpperCase()}...`, 340);
+      const currentRoute = activeCart.route;
+      frameEl.src = "about:blank";
+      window.setTimeout(() => {
+        if (activeCart) {
+          frameEl.src = currentRoute;
+          bezel.dataset.power = "on";
+          emitConsoleState("rebooted", activeCart.title, activeCart.exeName);
+        }
+      }, 220);
+    };
+
+    const shutdownAndReturnToShelf = () => {
+      if (!activeCart && modal.hidden) return;
+      const prev = activeCart;
+      window.clearTimeout(shutdownTimer);
+      bezel.dataset.power = "off";
+      shutdownTimer = window.setTimeout(() => {
+        shutdownTimer = 0;
+        isLoadingCart = false;
+        activeCart = null;
+        frameEl.src = "about:blank";
+        modal.hidden = true;
+        if (activeTitleEl) activeTitleEl.textContent = "[ NO CART ]";
+        emitConsoleState("unloaded", prev?.title, prev?.exeName);
+      }, 280);
+    };
+
+    if (modal.dataset.bound !== "true") {
+      modal.dataset.bound = "true";
+
+      cartButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = (btn.dataset.cartId || "").toLowerCase();
+          const entry = cartCatalog[id];
+          if (entry) {
+            loadCartridge(entry, { fromShelf: true });
+          }
+        });
+      });
+
+      rebootBtn?.addEventListener("click", rebootSystem);
+      ejectBtn?.addEventListener("click", shutdownAndReturnToShelf);
+      backdrop?.addEventListener("click", shutdownAndReturnToShelf);
+
+      window.addEventListener("bytestation:cmd", (e: Event) => {
+        const detail = (e as CustomEvent<{ action?: string; target?: string }>)
+          .detail;
+        if (!detail?.action) return;
+
+        if (detail.action === "load") {
+          const key = (detail.target || "").trim().toLowerCase();
+          const match =
+            cartCatalog[key] ||
+            cartCatalog[key.replace(/\.exe$/, "")] ||
+            Object.values(cartCatalog)[0];
+          if (match) {
+            loadCartridge(match, { fromTerminal: true });
+          }
+        } else if (detail.action === "reboot") {
+          rebootSystem();
+        } else if (detail.action === "shutdown") {
+          shutdownAndReturnToShelf();
+        }
+      });
+    }
+  };
+
+  initGamesShelf();
+  document.addEventListener("astro:page-load", initGamesShelf);
+</script>

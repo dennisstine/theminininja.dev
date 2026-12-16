@@ -1,0 +1,204 @@
+# ==============================================================================
+# Reusable Workflow: Monorepo Verification (`verify-monorepo.yml`)
+#
+# Purpose:
+#   Single source of truth for verifying both halves of the monorepo in
+#   parallel (`web` and `worker`):
+#     - `web` (`apps/web`): Biome lint/format (JS/TS/JSON/CSS, excluding
+#       `*.astro`), Prettier formatting check on `.astro` files, `astro sync` +
+#       `astro check`, Vitest coverage (`apps/web/coverage/lcov.info`), optional
+#       Codecov (`web`) & raw LCOV artifact upload, production build, and
+#       `web-dist` artifact upload.
+#     - `worker` (`workers/theminininja-api`): `cargo fmt --check`, `cargo clippy`
+#       with `-D warnings`, `cargo audit`, `cargo test`, `cargo llvm-cov`
+#       (`workers/theminininja-api/lcov.info`), optional Codecov (`worker`) &
+#       raw LCOV artifact upload, `npx wrangler deploy --dry-run`, and
+#       `worker-build` artifact upload.
+#
+# Failure & Artifact Notes:
+#   - Because `web` and `worker` are separate parallel jobs, a failure in
+#     either job fails the called workflow and blocks downstream `release` jobs
+#     that depend on it.
+#   - `web-dist` and `worker-build` are uploaded as workflow artifacts for
+#     `ci-release.yml`'s `release` job; raw `lcov.info` files stay in workflow
+#     artifacts / Codecov rather than being attached to GitHub Releases.
+# ==============================================================================
+name: "Verify Monorepo"
+
+on:
+  workflow_call:
+    inputs:
+      # Upload `web` and `worker` LCOV reports to Codecov when true.
+      upload_coverage:
+        required: false
+        type: boolean
+        default: true
+      # Upload raw `lcov.info` files as workflow artifacts when true.
+      upload_lcov_artifacts:
+        required: false
+        type: boolean
+        default: false
+      # Days to retain uploaded build and LCOV artifacts on the workflow run.
+      artifact_retention_days:
+        required: false
+        type: number
+        default: 5
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+# Cancel earlier runs for the same caller workflow and branch/ref when a newer
+# commit is pushed.
+concurrency:
+  group: "verify-monorepo-${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  # Astro frontend verification (`apps/web`)
+  web:
+    name: "Web Gate, Prettier Astro, Test, Coverage & Build"
+    runs-on: "ubuntu-latest"
+    defaults:
+      run:
+        working-directory: "apps/web"
+    steps:
+      - uses: "actions/checkout@v7"
+
+      - uses: "actions/setup-node@v7"
+        with:
+          node-version: "lts/*"
+          cache: "npm"
+          cache-dependency-path: "apps/web/package-lock.json"
+
+      # Install exact dependencies from `apps/web/package-lock.json`.
+      - name: "Install dependencies"
+        run: "npm ci"
+
+      # Biome checks JS/TS/JSON/CSS; `**/*.astro` is excluded in `biome.json`.
+      - name: "Static analysis (Biome)"
+        run: "npx biome check ."
+
+      # Prettier + `prettier-plugin-astro` checks `.astro` formatting.
+      - name: "Check Astro formatting (Prettier)"
+        run: "npm run check:astro"
+
+      # Sync generated Astro types/content before running type/template checks.
+      - name: "Sync & type-check Astro"
+        run: |
+          npx astro sync
+          npx astro check
+
+      # Generates `apps/web/coverage/lcov.info` via Vitest + v8 coverage.
+      - name: "Run Vitest with coverage"
+        run: "npm run test:coverage"
+
+      # Report frontend coverage separately under the `web` flag in Codecov.
+      - name: "Upload web coverage to Codecov"
+        if: ${{ inputs.upload_coverage }}
+        uses: "codecov/codecov-action@v7"
+        with:
+          token: "${{ secrets.CODECOV_TOKEN }}"
+          files: "apps/web/coverage/lcov.info"
+          flags: "web"
+          name: "web-coverage"
+          fail_ci_if_error: true
+
+      # Optional raw LCOV artifact for inspecting per-run coverage details.
+      - name: "Upload web LCOV artifact"
+        if: ${{ inputs.upload_lcov_artifacts }}
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "web-coverage-lcov"
+          path: "apps/web/coverage/lcov.info"
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: "ignore"
+
+      # Build static site into `apps/web/dist`.
+      - name: "Build Astro site"
+        run: "npm run build"
+
+      # Export verified `dist/` so `release` can deploy and package it without
+      # rebuilding.
+      - name: "Upload Astro build artifact"
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "web-dist"
+          path: "apps/web/dist"
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: "error"
+
+  # Rust Cloudflare Worker verification (`workers/theminininja-api`)
+  worker:
+    name: "Rust Worker Gate, Test, Coverage & Dry-Run"
+    runs-on: "ubuntu-latest"
+    defaults:
+      run:
+        working-directory: "workers/theminininja-api"
+    steps:
+      - uses: "actions/checkout@v7"
+
+      # Include `wasm32-unknown-unknown` for Workers compilation plus `rustfmt`,
+      # `clippy`, and `llvm-tools-preview` (needed by `cargo-llvm-cov`).
+      - uses: "dtolnay/rust-toolchain@stable"
+        with:
+          targets: "wasm32-unknown-unknown"
+          components: "rustfmt, clippy, llvm-tools-preview"
+
+      - uses: "Swatinem/rust-cache@v2"
+        with:
+          workspaces: "workers/theminininja-api"
+
+      # Enforce Rust formatting, treat Clippy lints (including `clippy.toml`
+      # rules) as errors, and audit dependencies for security advisories.
+      - name: "Static analysis (rustfmt, clippy & cargo-audit)"
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo install cargo-audit --locked
+          cargo audit
+
+      # Run unit tests and emit summary + LCOV coverage (`lcov.info`).
+      - name: "Run Rust unit tests & generate coverage report"
+        run: |
+          cargo install cargo-llvm-cov --locked
+          cargo test
+          cargo llvm-cov --summary-only
+          cargo llvm-cov --lcov --output-path lcov.info
+
+      # Report Worker coverage separately under the `worker` flag in Codecov.
+      - name: "Upload worker coverage to Codecov"
+        if: ${{ inputs.upload_coverage }}
+        uses: "codecov/codecov-action@v7"
+        with:
+          token: "${{ secrets.CODECOV_TOKEN }}"
+          files: "workers/theminininja-api/lcov.info"
+          flags: "worker"
+          name: "worker-coverage"
+          fail_ci_if_error: true
+
+      # Optional raw LCOV artifact for inspecting Worker coverage on the run.
+      - name: "Upload worker LCOV artifact"
+        if: ${{ inputs.upload_lcov_artifacts }}
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "worker-coverage-lcov"
+          path: "workers/theminininja-api/lcov.info"
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: "ignore"
+
+      - uses: "actions/setup-node@v7"
+        with:
+          node-version: "lts/*"
+
+      # Verify Worker build via Wrangler dry-run before uploading build output.
+      - name: "Wrangler dry-run build"
+        run: "npx wrangler deploy --dry-run"
+
+      # Export verified Worker build output for `release` packaging/deploy.
+      - name: "Upload Worker build artifact"
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "worker-build"
+          path: "workers/theminininja-api/build"
+          retention-days: ${{ inputs.artifact_retention_days }}
+          if-no-files-found: "error"

@@ -3,7 +3,7 @@ export interface HeightTier {
   readonly max: number;
 }
 
-export type TierKey = 'low' | 'mid' | 'high';
+export type TierKey = "low" | "mid" | "high";
 
 export const ITEM_HEIGHT_TIERS: Record<TierKey, HeightTier> = {
   low: { min: 6, max: 14 },

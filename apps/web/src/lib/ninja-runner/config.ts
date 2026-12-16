@@ -1,4 +1,4 @@
-import type { BugKind, HealKind, LootKind } from './types';
+import type { BugKind, HealKind, LootKind } from "./types";
 
 export const STARTING_LIVES: number = 1;
 
@@ -71,10 +71,18 @@ export const ITEM_HEIGHT_TIERS = {
 
 export const BUG_SPECS: Record<
   BugKind,
-  { name: string; hp: number; damage: number; width: number; height: number; y: number; speedMult: number }
+  {
+    name: string;
+    hp: number;
+    damage: number;
+    width: number;
+    height: number;
+    y: number;
+    speedMult: number;
+  }
 > = {
   npe: {
-    name: 'NullPointerException',
+    name: "NullPointerException",
     hp: 1,
     damage: 10,
     width: 20,
@@ -83,7 +91,7 @@ export const BUG_SPECS: Record<
     speedMult: 1.05,
   },
   stackoverflow: {
-    name: 'StackOverflowError',
+    name: "StackOverflowError",
     hp: 2,
     damage: 25,
     width: 32,
@@ -92,7 +100,8 @@ export const BUG_SPECS: Record<
     speedMult: 0.92,
   },
   oom: {
-    name: 'OutOfMemoryError',
+    // biome-ignore lint/security/noSecrets: game enemy label, not a credential
+    name: "OutOfMemoryError",
     hp: 1,
     damage: 5,
     width: 22,
@@ -104,13 +113,25 @@ export const BUG_SPECS: Record<
 
 export const LOOT_SPECS: Record<
   LootKind,
-  { label: string; coins: number; width: number; height: number; rare?: boolean }
+  {
+    label: string;
+    coins: number;
+    width: number;
+    height: number;
+    rare?: boolean;
+  }
 > = {
-  floppy: { label: 'Floppy Disk', coins: 1, width: 14, height: 14 },
-  vhs: { label: 'Blockbuster VHS', coins: 2, width: 18, height: 12 },
-  dvd: { label: 'Blockbuster DVD', coins: 2, width: 15, height: 15 },
-  walkman: { label: 'Walkman', coins: 5, width: 16, height: 18, rare: true },
-  flipphone: { label: 'Flip Phone', coins: 5, width: 14, height: 20, rare: true },
+  floppy: { label: "Floppy Disk", coins: 1, width: 14, height: 14 },
+  vhs: { label: "Blockbuster VHS", coins: 2, width: 18, height: 12 },
+  dvd: { label: "Blockbuster DVD", coins: 2, width: 15, height: 15 },
+  walkman: { label: "Walkman", coins: 5, width: 16, height: 18, rare: true },
+  flipphone: {
+    label: "Flip Phone",
+    coins: 5,
+    width: 14,
+    height: 20,
+    rare: true,
+  },
 };
 
 export const HEAL_SPECS: Record<
@@ -125,11 +146,17 @@ export const HEAL_SPECS: Record<
     rare?: boolean;
   }
 > = {
-  mushroom: { label: '1-Up Mushroom', healHp: 20, width: 15, height: 15 },
-  soda: { label: 'Coke Can', healStamina: 20, width: 12, height: 16 },
-  energy: { label: 'Energy Drink', healStamina: 35, width: 13, height: 17, rare: true },
+  mushroom: { label: "1-Up Mushroom", healHp: 20, width: 15, height: 15 },
+  soda: { label: "Coke Can", healStamina: 20, width: 12, height: 16 },
+  energy: {
+    label: "Energy Drink",
+    healStamina: 35,
+    width: 13,
+    height: 17,
+    rare: true,
+  },
   phoenix: {
-    label: 'Phoenix Down',
+    label: "Phoenix Down",
     healHp: 100,
     healStamina: 100,
     clearCooldown: true,

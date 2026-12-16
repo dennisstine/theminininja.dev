@@ -15,7 +15,7 @@ import {
   SHURIKEN_COOLDOWN_MS,
   SHURIKEN_REGEN_SEC,
   STARTING_LIVES,
-} from './config';
+} from "./config";
 
 export interface RunnerState {
   mode: string;
@@ -52,7 +52,7 @@ export interface RunnerState {
   nextHealIn: number;
 }
 
-export function createInitialRunnerState(mode = 'off'): RunnerState {
+export function createInitialRunnerState(mode = "off"): RunnerState {
   return {
     mode,
     altitude: 0,
@@ -100,7 +100,11 @@ export function healRunnerHp(state: RunnerState, amount: number): number {
   return gained;
 }
 
-export function damageRunnerHp(state: RunnerState, amount: number, now: number): {
+export function damageRunnerHp(
+  state: RunnerState,
+  amount: number,
+  now: number,
+): {
   lost: number;
   lostLife: boolean;
 } {
@@ -115,21 +119,31 @@ export function damageRunnerHp(state: RunnerState, amount: number, now: number):
   return { lost, lostLife };
 }
 
-export function applyRunnerPickup(state: RunnerState, kind: string, now: number): void {
-  if (Object.prototype.hasOwnProperty.call(state.healCounts, kind)) {
+export function applyRunnerPickup(
+  state: RunnerState,
+  kind: string,
+  now: number,
+): void {
+  if (Object.hasOwn(state.healCounts, kind)) {
     state.healCounts[kind] = (state.healCounts[kind] || 0) + 1;
   }
 
-  if (kind === 'mushroom') {
+  if (kind === "mushroom") {
     healRunnerHp(state, MUSHROOM_HP_HEAL);
-  } else if (kind === 'soda') {
-    state.shurikenCharges = Math.min(state.maxShurikenCharges, state.shurikenCharges + 1);
-  } else if (kind === 'shield') {
+  } else if (kind === "soda") {
+    state.shurikenCharges = Math.min(
+      state.maxShurikenCharges,
+      state.shurikenCharges + 1,
+    );
+  } else if (kind === "shield") {
     state.shieldHits = 1;
     state.shieldUntil = now + SHIELD_DURATION_MS;
-  } else if (kind === 'reset') {
-    state.resetCharges = Math.min(state.maxResetCharges, state.resetCharges + 1);
-  } else if (kind === 'pizza') {
+  } else if (kind === "reset") {
+    state.resetCharges = Math.min(
+      state.maxResetCharges,
+      state.resetCharges + 1,
+    );
+  } else if (kind === "pizza") {
     healRunnerHp(state, 100);
     state.shurikenCharges = state.maxShurikenCharges;
     state.shurikenRegenSec = 0;
@@ -148,20 +162,29 @@ export function trimRunnerShield(state: RunnerState, now: number): boolean {
   return false;
 }
 
-export function bounceRunnerOnBug(state: RunnerState, kind: string, now: number): void {
+export function bounceRunnerOnBug(
+  state: RunnerState,
+  kind: string,
+  now: number,
+): void {
   state.vy = BOUNCE_VELOCITY;
   state.isAirborne = true;
   state.bugsCleared += 1;
-  if (Object.prototype.hasOwnProperty.call(state.bugCounts, kind)) {
+  if (Object.hasOwn(state.bugCounts, kind)) {
     state.bugCounts[kind] = (state.bugCounts[kind] || 0) + 1;
   }
-  state.shurikenCharges = Math.min(state.maxShurikenCharges, state.shurikenCharges + 1);
+  state.shurikenCharges = Math.min(
+    state.maxShurikenCharges,
+    state.shurikenCharges + 1,
+  );
   healRunnerHp(state, BOUNCE_HP_BONUS);
   trimRunnerShield(state, now);
 }
 
 export function stepRunnerJumpAndTimers(state: RunnerState, dt: number): void {
-  const speed: number = (185 + Math.min(95, state.elapsedSec * 1.6)) * (state.slowUntil > 0 ? 0.56 : 1);
+  const speed: number =
+    (185 + Math.min(95, state.elapsedSec * 1.6)) *
+    (state.slowUntil > 0 ? 0.56 : 1);
   state.elapsedSec += dt;
   state.distancePx += speed * dt;
 

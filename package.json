@@ -1,0 +1,27 @@
+{
+	"name": "theminininja.dev-workspace",
+	"private": true,
+	"type": "module",
+	"version": "1.0.0-dev.0",
+	"engines": {
+		"node": ">=26.15.0"
+	},
+	"scripts": {
+		"version": "node scripts/sync-version.ts",
+		"typecheck:scripts": "tsc -p scripts/tsconfig.json --noEmit",
+		"local:run-all": "node scripts/local-run-all.ts",
+    "local:verify": "node scripts/local-verify.ts",
+		"dev:web": "npm --prefix apps/web run dev",
+		"dev:api": "npx --prefix workers/theminininja-api wrangler dev",
+		"build:web": "npm --prefix apps/web run build",
+		"build:api": "npm --prefix workers/theminininja-api exec -- wrangler deploy --dry-run",
+		"build:all": "npm run build:web && npm run build:api",
+		"test:web": "npm --prefix apps/web exec -- astro check && npm --prefix apps/web test",
+		"test:api": "cargo test --manifest-path workers/theminininja-api/Cargo.toml",
+		"test:all": "npm run test:web && npm run test:api"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"typescript": "6.0.3"
+	}
+}

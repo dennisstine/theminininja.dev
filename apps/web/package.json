@@ -1,17 +1,29 @@
 {
-  "name": "web",
+  "name": "theminininja.dev",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0-dev.0",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26.15.0"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "format:astro": "prettier --write \"src/**/*.astro\"",
+    "check:astro": "prettier --check \"src/**/*.astro\""
   },
   "dependencies": {
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@biomejs/biome": "2.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "vitest": "^5.1.2"
   }
 }
