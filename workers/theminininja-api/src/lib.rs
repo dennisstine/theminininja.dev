@@ -8,7 +8,7 @@
 use http::{Response, StatusCode};
 use serde::Deserialize;
 use worker::email::SendEmailBuilder;
-use worker::{event, Context, Env, Method, Request, Result};
+use worker::{Context, Env, Method, Request, Result, event};
 
 const ALLOWED_TOPICS: [&str; 5] = ["hello", "devops", "engineering", "consulting", "other"];
 const TO_ADDRESS: &str = "dennis@theminininja.dev";
@@ -167,11 +167,7 @@ async fn send_contact_email(env: &Env, contact: &ValidatedContact) -> std::resul
 /// Handles `POST /api/contact` and returns `404 Not Found` for any other route
 /// or HTTP method.
 #[event(fetch)]
-async fn fetch(
-    mut req: Request,
-    env: Env,
-    _ctx: Context,
-) -> Result<Response<worker::Body>> {
+async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response<worker::Body>> {
     if req.method() == Method::Post && req.path() == "/api/contact" {
         let payload: ContactPayload = match req.json().await {
             Ok(data) => data,
@@ -377,7 +373,10 @@ mod tests {
             message: Some("Hi".to_string()),
             website: None,
         };
-        assert_eq!(evaluate_contact(email_with_extra_at), ContactDecision::Invalid);
+        assert_eq!(
+            evaluate_contact(email_with_extra_at),
+            ContactDecision::Invalid
+        );
 
         let email_leading_dot_domain = ContactPayload {
             name: Some("Dennis".to_string()),
@@ -434,7 +433,10 @@ mod tests {
             message: Some("Ok".to_string()),
             website: None,
         };
-        assert!(matches!(evaluate_contact(max_name), ContactDecision::Valid(_)));
+        assert!(matches!(
+            evaluate_contact(max_name),
+            ContactDecision::Valid(_)
+        ));
 
         let too_long_name = ContactPayload {
             name: Some("a".repeat(121)),
