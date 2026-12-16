@@ -1,973 +1,821 @@
 ---
 // apps/web/src/components/LolzBay.astro
 interface JokeEntry {
-	joke: string;
-	answer: string;
+  joke: string;
+  answer: string;
 }
 
 const programmerJokes: JokeEntry[] = [
-	{
-		joke: "Why did the developer go broke?",
-		answer: "Because they used up all their cache.",
-	},
-	{
-		joke: "Why do programmers prefer dark mode?",
-		answer: "Because light attracts bugs.",
-	},
-	{
-		joke: "How many types of people understand binary?",
-		answer: "10 — those who get it, and those who don't.",
-	},
-	{
-		joke: "A SQL query walks into a bar, walks up to two tables, and asks...",
-		answer: "'Can I join you?'",
-	},
-	{
-		joke: "Why did the sysadmin bring a ladder to work?",
-		answer: "To reach the high availability cluster.",
-	},
-	{
-		joke: "What happened when I told my YAML file a joke?",
-		answer: "It threw an indentation error.",
-	},
-	{
-		joke: "What did the QA engineer order at the bar?",
-		answer: "1 beer, 0 beers, 999999999 beers, a lizard, and -1 beers.",
-	},
-	{
-		joke: "Why did the Java developer wear glasses?",
-		answer: "Because they couldn't C#.",
-	},
-	{
-		joke: "What are the two hard things in computer science?",
-		answer: "Cache invalidation and naming things.",
-	},
-	{
-		joke: "Why didn't the deployment break prod?",
-		answer: "Because it worked on my machine.",
-	},
-	{
-		joke: "Why did the pipeline fail at 2 AM?",
-		answer: "Because Friday's 'quick 5-minute fix' had an expiration timer.",
-	},
-	{
-		joke: "A regex walks into a bar and the bartender says, 'We don't serve your type.'",
-		answer: "^[a-z]+$ didn't care—it had no case to give.",
-	},
+  {
+    joke: "Why did the developer go broke?",
+    answer: "Because they used up all their cache.",
+  },
+  {
+    joke: "Why do programmers prefer dark mode?",
+    answer: "Because light attracts bugs.",
+  },
+  {
+    joke: "How many types of people understand binary?",
+    answer: "10 — those who get it, and those who don't.",
+  },
+  {
+    joke: "A SQL query walks into a bar, walks up to two tables, and asks...",
+    answer: "'Can I join you?'",
+  },
+  {
+    joke: "Why did the sysadmin bring a ladder to work?",
+    answer: "To reach the high availability cluster.",
+  },
+  {
+    joke: "What happened when I told my YAML file a joke?",
+    answer: "It threw an indentation error.",
+  },
+  {
+    joke: "What did the QA engineer order at the bar?",
+    answer: "1 beer, 0 beers, 999999999 beers, a lizard, and -1 beers.",
+  },
+  {
+    joke: "Why did the Java developer wear glasses?",
+    answer: "Because they couldn't C#.",
+  },
+  {
+    joke: "What are the two hard things in computer science?",
+    answer: "Cache invalidation and naming things.",
+  },
+  {
+    joke: "Why didn't the deployment break prod?",
+    answer: "Because it worked on my machine.",
+  },
+  {
+    joke: "Why did the pipeline fail at 2 AM?",
+    answer: "Because Friday's 'quick 5-minute fix' had an expiration timer.",
+  },
+  {
+    joke: "A regex walks into a bar and the bartender says, 'We don't serve your type.'",
+    answer: "^[a-z]+$ didn't care—it had no case to give.",
+  },
 ];
 
 const catJokes: JokeEntry[] = [
-	{
-		joke: "Why did the cat sit on the computer?",
-		answer: "To keep an eye on the mouse.",
-	},
-	{
-		joke: "What do you call a pile of cats?",
-		answer: "A meowntain.",
-	},
-	{
-		joke: "Why are cats so bad at poker?",
-		answer:
-			"Because they always have a purr-fect poker face—until the treat bag crinkles.",
-	},
-	{
-		joke: "What is a cat's favorite color?",
-		answer: "Purr-ple.",
-	},
-	{
-		joke: "Why did the cat get kicked out of the library?",
-		answer: "Too much shushing, not enough mewing.",
-	},
-	{
-		joke: "How does a cat end a fight?",
-		answer: "'I'm outta here—fur real.'",
-	},
-	{
-		joke: "What do you call a cat that loves bowling?",
-		answer: "An alley cat.",
-	},
-	{
-		joke: "Why don't cats play poker in the jungle?",
-		answer: "Too many cheetahs.",
-	},
-	{
-		joke: "What did the cat say after making a mistake?",
-		answer: "'Mea meow-pa.'",
-	},
-	{
-		joke: "Why did the kitten look so confused?",
-		answer: "Because it was caught in a cat-astrophe of its own making.",
-	},
-	{
-		joke: "What do you get when you cross a cat with a lemon?",
-		answer: "A sourpuss.",
-	},
-	{
-		joke: "Why did the cat lie down in the sunbeam?",
-		answer: "Because it had nothing better to do for the next six hours.",
-	},
+  {
+    joke: "Why did the cat sit on the computer?",
+    answer: "To keep an eye on the mouse.",
+  },
+  {
+    joke: "What do you call a pile of cats?",
+    answer: "A meowntain.",
+  },
+  {
+    joke: "Why are cats so bad at poker?",
+    answer:
+      "Because they always have a purr-fect poker face—until the treat bag crinkles.",
+  },
+  {
+    joke: "What is a cat's favorite color?",
+    answer: "Purr-ple.",
+  },
+  {
+    joke: "Why did the cat get kicked out of the library?",
+    answer: "Too much shushing, not enough mewing.",
+  },
+  {
+    joke: "How does a cat end a fight?",
+    answer: "'I'm outta here—fur real.'",
+  },
+  {
+    joke: "What do you call a cat that loves bowling?",
+    answer: "An alley cat.",
+  },
+  {
+    joke: "Why don't cats play poker in the jungle?",
+    answer: "Too many cheetahs.",
+  },
+  {
+    joke: "What did the cat say after making a mistake?",
+    answer: "'Mea meow-pa.'",
+  },
+  {
+    joke: "Why did the kitten look so confused?",
+    answer: "Because it was caught in a cat-astrophe of its own making.",
+  },
+  {
+    joke: "What do you get when you cross a cat with a lemon?",
+    answer: "A sourpuss.",
+  },
+  {
+    joke: "Why did the cat lie down in the sunbeam?",
+    answer: "Because it had nothing better to do for the next six hours.",
+  },
 ];
 ---
 
 <div class="lolz-stack">
-    <!-- 1. Clippy (Programmer Jokes) -->
-    <div class="lolz-stage" data-lolz-root data-phase="joke">
-        <button
-            type="button"
-            class="lolz-btn"
-            data-lolz-poke
-            aria-label="Step Clippy joke"
-            title="Click to reveal answer or get next joke"
+  <!-- 1. Clippy (Programmer Jokes) -->
+  <div class="lolz-stage" data-lolz-root data-phase="joke">
+    <button
+      type="button"
+      class="lolz-btn"
+      data-lolz-poke
+      aria-label="Step Clippy joke"
+      title="Click to reveal answer or get next joke"
+    >
+      <span class="lolz-speaker-tag">CLIPPY</span>
+      <span class="lolz-sprite-wrap" data-lolz-sprite>
+        <svg
+          class="lolz-svg"
+          width="84"
+          height="100"
+          viewBox="0 0 32 38"
+          shape-rendering="crispEdges"
+          fill="none"
+          aria-hidden="true"
         >
-            <span class="lolz-speaker-tag">CLIPPY</span>
-            <span class="lolz-sprite-wrap" data-lolz-sprite>
-                <svg
-                    class="lolz-svg"
-                    width="84"
-                    height="100"
-                    viewBox="0 0 32 38"
-                    shape-rendering="crispEdges"
-                    fill="none"
-                    aria-hidden="true"
-                >
-                    <ellipse
-                        cx="16"
-                        cy="35"
-                        rx="9"
-                        ry="2"
-                        fill="rgba(0, 0, 0, 0.45)"
-                    />
+          <ellipse cx="16" cy="35" rx="9" ry="2" fill="rgba(0, 0, 0, 0.45)" />
 
-                    <g class="lolz-body">
-                        <rect
-                            x="11"
-                            y="5"
-                            width="10"
-                            height="2"
-                            fill="#cbd5e1"
-                        />
-                        <rect
-                            x="9"
-                            y="7"
-                            width="2"
-                            height="20"
-                            fill="#94a3b8"
-                        />
-                        <rect
-                            x="21"
-                            y="7"
-                            width="2"
-                            height="17"
-                            fill="#94a3b8"
-                        />
-                        <rect
-                            x="11"
-                            y="27"
-                            width="10"
-                            height="2"
-                            fill="#cbd5e1"
-                        />
-                        <rect
-                            x="13"
-                            y="9"
-                            width="6"
-                            height="2"
-                            fill="#e2e8f0"
-                        />
-                        <rect
-                            x="13"
-                            y="11"
-                            width="2"
-                            height="12"
-                            fill="#64748b"
-                        />
-                        <rect
-                            x="17"
-                            y="11"
-                            width="2"
-                            height="10"
-                            fill="#64748b"
-                        />
-                        <rect
-                            x="13"
-                            y="23"
-                            width="6"
-                            height="2"
-                            fill="#e2e8f0"
-                        />
+          <g class="lolz-body">
+            <rect x="11" y="5" width="10" height="2" fill="#cbd5e1" />
+            <rect x="9" y="7" width="2" height="20" fill="#94a3b8" />
+            <rect x="21" y="7" width="2" height="17" fill="#94a3b8" />
+            <rect x="11" y="27" width="10" height="2" fill="#cbd5e1" />
+            <rect x="13" y="9" width="6" height="2" fill="#e2e8f0" />
+            <rect x="13" y="11" width="2" height="12" fill="#64748b" />
+            <rect x="17" y="11" width="2" height="10" fill="#64748b" />
+            <rect x="13" y="23" width="6" height="2" fill="#e2e8f0" />
 
-                        <g class="lolz-brows" data-lolz-brows>
-                            <rect
-                                x="11"
-                                y="12"
-                                width="3"
-                                height="1"
-                                fill="var(--retro-cyan, #00f5d4)"
-                            />
-                            <rect
-                                x="18"
-                                y="12"
-                                width="3"
-                                height="1"
-                                fill="var(--retro-cyan, #00f5d4)"
-                            />
-                        </g>
+            <g class="lolz-brows" data-lolz-brows>
+              <rect
+                x="11"
+                y="12"
+                width="3"
+                height="1"
+                fill="var(--retro-cyan, #00f5d4)"
+              />
+              <rect
+                x="18"
+                y="12"
+                width="3"
+                height="1"
+                fill="var(--retro-cyan, #00f5d4)"
+              />
+            </g>
 
-                        <g class="lolz-eyes">
-                            <rect
-                                x="11"
-                                y="14"
-                                width="3"
-                                height="4"
-                                fill="#f8fafc"
-                            />
-                            <rect
-                                x="18"
-                                y="14"
-                                width="3"
-                                height="4"
-                                fill="#f8fafc"
-                            />
-                            <rect
-                                class="lolz-pupil-l"
-                                x="12"
-                                y="15"
-                                width="2"
-                                height="2"
-                                fill="#090a10"
-                            />
-                            <rect
-                                class="lolz-pupil-r"
-                                x="19"
-                                y="15"
-                                width="2"
-                                height="2"
-                                fill="#090a10"
-                            />
-                        </g>
-                    </g>
-                </svg>
-            </span>
-            <span class="lolz-poke-hint" data-lolz-action>
-                [REVEAL ANSWER]
-            </span>
-        </button>
+            <g class="lolz-eyes">
+              <rect x="11" y="14" width="3" height="4" fill="#f8fafc" />
+              <rect x="18" y="14" width="3" height="4" fill="#f8fafc" />
+              <rect
+                class="lolz-pupil-l"
+                x="12"
+                y="15"
+                width="2"
+                height="2"
+                fill="#090a10"
+              />
+              <rect
+                class="lolz-pupil-r"
+                x="19"
+                y="15"
+                width="2"
+                height="2"
+                fill="#090a10"
+              />
+            </g>
+          </g>
+        </svg>
+      </span>
+      <span class="lolz-poke-hint" data-lolz-action>
+        [REVEAL ANSWER]
+      </span>
+    </button>
 
-        <div class="qa-grid">
-            <div class="qa-box qa-box--joke">
-                <span class="qa-tag">JOKE</span>
-                <p
-                    class="qa-text"
-                    role="status"
-                    aria-live="polite"
-                    data-lolz-joke
-                >
-                    {programmerJokes[0].joke}
-                </p>
-            </div>
+    <div class="qa-grid">
+      <div class="qa-box qa-box--joke">
+        <span class="qa-tag">JOKE</span>
+        <p class="qa-text" role="status" aria-live="polite" data-lolz-joke>
+          {programmerJokes[0].joke}
+        </p>
+      </div>
 
-            <div
-                class="qa-box qa-box--answer is-hidden-answer"
-                data-lolz-answer-box
-            >
-                <span class="qa-tag">ANSWER</span>
-                <p class="qa-text" data-lolz-answer>
-                    ???
-                </p>
-            </div>
-        </div>
+      <div class="qa-box qa-box--answer is-hidden-answer" data-lolz-answer-box>
+        <span class="qa-tag">ANSWER</span>
+        <p class="qa-text" data-lolz-answer>
+          ???
+        </p>
+      </div>
     </div>
+  </div>
 
-    <!-- 2. Links underneath (Cat Jokes) -->
-    <div class="cat-stage" data-cat-root data-phase="joke">
-        <button
-            type="button"
-            class="cat-btn"
-            data-cat-poke
-            aria-label="Step Links joke"
-            title="Click to reveal answer or get next joke"
+  <!-- 2. Links underneath (Cat Jokes) -->
+  <div class="cat-stage" data-cat-root data-phase="joke">
+    <button
+      type="button"
+      class="cat-btn"
+      data-cat-poke
+      aria-label="Step Links joke"
+      title="Click to reveal answer or get next joke"
+    >
+      <span class="cat-speaker-tag">LINKS</span>
+      <span class="cat-sprite-wrap">
+        <svg
+          class="cat-svg"
+          width="92"
+          height="92"
+          viewBox="0 0 18 16"
+          shape-rendering="crispEdges"
+          fill="none"
+          aria-hidden="true"
         >
-            <span class="cat-speaker-tag">LINKS</span>
-            <span class="cat-sprite-wrap">
-                <svg
-                    class="cat-svg"
-                    width="92"
-                    height="92"
-                    viewBox="0 0 18 16"
-                    shape-rendering="crispEdges"
-                    fill="none"
-                    aria-hidden="true"
-                >
-                    <!-- Shadow -->
-                    <rect
-                        x="5"
-                        y="14"
-                        width="8"
-                        height="1"
-                        fill="rgba(0, 0, 0, 0.45)"
-                    />
+          <!-- Shadow -->
+          <rect x="5" y="14" width="8" height="1" fill="rgba(0, 0, 0, 0.45)" />
 
-                    <g class="cat-actor" data-cat-actor>
-                        <!-- Tail -->
-                        <rect
-                            class="cat-tail"
-                            x="14"
-                            y="10"
-                            width="2"
-                            height="1"
-                            fill="#94a3b8"
-                        />
-                        <rect
-                            class="cat-tail"
-                            x="15"
-                            y="8"
-                            width="2"
-                            height="2"
-                            fill="#cbd5e1"
-                        />
-                        <rect
-                            class="cat-tail"
-                            x="14"
-                            y="7"
-                            width="1"
-                            height="1"
-                            fill="var(--retro-cyan, #00f5d4)"
-                        />
+          <g class="cat-actor" data-cat-actor>
+            <!-- Tail -->
+            <rect
+              class="cat-tail"
+              x="14"
+              y="10"
+              width="2"
+              height="1"
+              fill="#94a3b8"
+            />
+            <rect
+              class="cat-tail"
+              x="15"
+              y="8"
+              width="2"
+              height="2"
+              fill="#cbd5e1"
+            />
+            <rect
+              class="cat-tail"
+              x="14"
+              y="7"
+              width="1"
+              height="1"
+              fill="var(--retro-cyan, #00f5d4)"
+            />
 
-                        <!-- Ears -->
-                        <rect x="4" y="2" width="2" height="2" fill="#cbd5e1" />
-                        <rect
-                            x="5"
-                            y="3"
-                            width="1"
-                            height="1"
-                            fill="var(--retro-purple, #a855f7)"
-                        />
-                        <rect
-                            x="12"
-                            y="2"
-                            width="2"
-                            height="2"
-                            fill="#cbd5e1"
-                        />
-                        <rect
-                            x="12"
-                            y="3"
-                            width="1"
-                            height="1"
-                            fill="var(--retro-purple, #a855f7)"
-                        />
+            <!-- Ears -->
+            <rect x="4" y="2" width="2" height="2" fill="#cbd5e1" />
+            <rect
+              x="5"
+              y="3"
+              width="1"
+              height="1"
+              fill="var(--retro-purple, #a855f7)"
+            />
+            <rect x="12" y="2" width="2" height="2" fill="#cbd5e1" />
+            <rect
+              x="12"
+              y="3"
+              width="1"
+              height="1"
+              fill="var(--retro-purple, #a855f7)"
+            />
 
-                        <!-- Head & Body -->
-                        <rect
-                            x="4"
-                            y="4"
-                            width="10"
-                            height="6"
-                            fill="#cbd5e1"
-                        />
-                        <rect
-                            x="5"
-                            y="10"
-                            width="8"
-                            height="3"
-                            fill="#94a3b8"
-                        />
+            <!-- Head & Body -->
+            <rect x="4" y="4" width="10" height="6" fill="#cbd5e1" />
+            <rect x="5" y="10" width="8" height="3" fill="#94a3b8" />
 
-                        <!-- Paws -->
-                        <rect
-                            x="5"
-                            y="13"
-                            width="2"
-                            height="1"
-                            fill="#e2e8f0"
-                        />
-                        <rect
-                            x="11"
-                            y="13"
-                            width="2"
-                            height="1"
-                            fill="#e2e8f0"
-                        />
+            <!-- Paws -->
+            <rect x="5" y="13" width="2" height="1" fill="#e2e8f0" />
+            <rect x="11" y="13" width="2" height="1" fill="#e2e8f0" />
 
-                        <!-- Whiskers -->
-                        <rect
-                            x="2"
-                            y="7"
-                            width="2"
-                            height="1"
-                            fill="var(--retro-yellow, #fde047)"
-                        />
-                        <rect
-                            x="14"
-                            y="7"
-                            width="2"
-                            height="1"
-                            fill="var(--retro-yellow, #fde047)"
-                        />
+            <!-- Whiskers -->
+            <rect
+              x="2"
+              y="7"
+              width="2"
+              height="1"
+              fill="var(--retro-yellow, #fde047)"
+            />
+            <rect
+              x="14"
+              y="7"
+              width="2"
+              height="1"
+              fill="var(--retro-yellow, #fde047)"
+            />
 
-                        <!-- Eyes (open + closed blink) -->
-                        <g class="cat-eyes-open" data-cat-eyes-open>
-                            <rect
-                                x="6"
-                                y="6"
-                                width="2"
-                                height="2"
-                                fill="#090a10"
-                            />
-                            <rect
-                                x="6"
-                                y="6"
-                                width="1"
-                                height="1"
-                                fill="var(--retro-cyan, #00f5d4)"
-                            />
-                            <rect
-                                x="10"
-                                y="6"
-                                width="2"
-                                height="2"
-                                fill="#090a10"
-                            />
-                            <rect
-                                x="10"
-                                y="6"
-                                width="1"
-                                height="1"
-                                fill="var(--retro-cyan, #00f5d4)"
-                            />
-                        </g>
+            <!-- Eyes (open + closed blink) -->
+            <g class="cat-eyes-open" data-cat-eyes-open>
+              <rect x="6" y="6" width="2" height="2" fill="#090a10" />
+              <rect
+                x="6"
+                y="6"
+                width="1"
+                height="1"
+                fill="var(--retro-cyan, #00f5d4)"
+              />
+              <rect x="10" y="6" width="2" height="2" fill="#090a10" />
+              <rect
+                x="10"
+                y="6"
+                width="1"
+                height="1"
+                fill="var(--retro-cyan, #00f5d4)"
+              />
+            </g>
 
-                        <g
-                            class="cat-eyes-closed is-hidden"
-                            data-cat-eyes-closed
-                        >
-                            <rect
-                                x="6"
-                                y="7"
-                                width="2"
-                                height="1"
-                                fill="#090a10"
-                            />
-                            <rect
-                                x="10"
-                                y="7"
-                                width="2"
-                                height="1"
-                                fill="#090a10"
-                            />
-                        </g>
+            <g class="cat-eyes-closed is-hidden" data-cat-eyes-closed>
+              <rect x="6" y="7" width="2" height="1" fill="#090a10" />
+              <rect x="10" y="7" width="2" height="1" fill="#090a10" />
+            </g>
 
-                        <!-- Nose & Mouth -->
-                        <rect x="8" y="8" width="2" height="1" fill="#f472b6" />
-                        <rect x="7" y="9" width="1" height="1" fill="#090a10" />
-                        <rect
-                            x="10"
-                            y="9"
-                            width="1"
-                            height="1"
-                            fill="#090a10"
-                        />
-                    </g>
-                </svg>
-            </span>
-            <span class="cat-hint" data-cat-action>
-                [REVEAL ANSWER]
-            </span>
-        </button>
+            <!-- Nose & Mouth -->
+            <rect x="8" y="8" width="2" height="1" fill="#f472b6" />
+            <rect x="7" y="9" width="1" height="1" fill="#090a10" />
+            <rect x="10" y="9" width="1" height="1" fill="#090a10" />
+          </g>
+        </svg>
+      </span>
+      <span class="cat-hint" data-cat-action>
+        [REVEAL ANSWER]
+      </span>
+    </button>
 
-        <div class="qa-grid">
-            <div class="qa-box qa-box--joke">
-                <span class="qa-tag">JOKE</span>
-                <p
-                    class="qa-text"
-                    role="status"
-                    aria-live="polite"
-                    data-cat-joke
-                >
-                    {catJokes[0].joke}
-                </p>
-            </div>
+    <div class="qa-grid">
+      <div class="qa-box qa-box--joke">
+        <span class="qa-tag">JOKE</span>
+        <p class="qa-text" role="status" aria-live="polite" data-cat-joke>
+          {catJokes[0].joke}
+        </p>
+      </div>
 
-            <div
-                class="qa-box qa-box--answer is-hidden-answer"
-                data-cat-answer-box
-            >
-                <span class="qa-tag">ANSWER</span>
-                <p class="qa-text" data-cat-answer>
-                    ???
-                </p>
-            </div>
-        </div>
+      <div class="qa-box qa-box--answer is-hidden-answer" data-cat-answer-box>
+        <span class="qa-tag">ANSWER</span>
+        <p class="qa-text" data-cat-answer>
+          ???
+        </p>
+      </div>
     </div>
+  </div>
 </div>
 
 <style>
-    .lolz-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-        width: 100%;
-        max-width: 780px;
-        margin: 0 auto;
-    }
+  .lolz-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+  }
 
+  .lolz-stage,
+  .cat-stage {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .cat-stage {
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--border-dim, #272b40);
+  }
+
+  .qa-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .qa-box {
+    min-height: 5.25rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 2px solid var(--retro-yellow, #fde047);
+    box-shadow: 3px 3px 0 var(--retro-purple, #a855f7);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    text-align: left;
+  }
+
+  .qa-box--answer {
+    border-color: var(--retro-cyan, #00f5d4);
+  }
+
+  .qa-box--answer.is-hidden-answer .qa-text {
+    color: var(--text-muted, #9ca3af);
+    letter-spacing: 0.14em;
+  }
+
+  .qa-tag {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .qa-box--answer .qa-tag {
+    color: var(--retro-cyan, #00f5d4);
+  }
+
+  .qa-text {
+    margin: 0;
+    min-height: calc(2 * 1.45em);
+    color: var(--text-main, #e5e7eb);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .lolz-btn,
+  .cat-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 1px dashed var(--border-dim, #272b40);
+    padding: 0.55rem 0.4rem;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono, monospace);
+    transition: border-color 0.15s ease;
+  }
+
+  .lolz-btn:hover,
+  .cat-btn:hover {
+    border-color: var(--retro-cyan, #00f5d4);
+  }
+
+  .lolz-btn:focus-visible,
+  .cat-btn:focus-visible {
+    outline: 1px dashed var(--retro-cyan, #00f5d4);
+    outline-offset: 3px;
+  }
+
+  .lolz-speaker-tag,
+  .cat-speaker-tag {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .lolz-sprite-wrap,
+  .cat-sprite-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center bottom;
+  }
+
+  .lolz-sprite-wrap.is-poked-shake {
+    animation: lolz-shake 0.45s ease-in-out;
+  }
+
+  .lolz-body {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: lolz-sway 2.8s ease-in-out infinite;
+  }
+
+  .lolz-brows {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.16s ease;
+  }
+
+  .lolz-brows.is-raised {
+    transform: translateY(-2.5px);
+  }
+
+  .lolz-pupil-l,
+  .lolz-pupil-r {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lolz-look 4.2s steps(1, end) infinite;
+  }
+
+  .lolz-poke-hint,
+  .cat-hint {
+    display: inline-block;
+    width: 17ch;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.64rem;
+    color: var(--retro-cyan, #00f5d4);
+    letter-spacing: 0.04em;
+  }
+
+  .cat-actor {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: cat-idle 3.4s ease-in-out infinite;
+  }
+
+  .cat-actor.is-wiggling {
+    animation: cat-wiggle 0.75s ease-in-out;
+  }
+
+  .is-hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 680px) {
     .lolz-stage,
     .cat-stage {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 148px minmax(0, 1fr);
-        align-items: center;
-        gap: 1rem;
-        padding: 0.5rem 0;
-    }
-
-    .cat-stage {
-        padding-top: 1.25rem;
-        border-top: 1px dashed var(--border-dim, #272b40);
-    }
-
-    .qa-grid {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem;
-    }
-
-    .qa-box {
-        min-height: 5.25rem;
-        padding: 0.65rem 0.85rem;
-        background: var(--bg-panel-alt, #171a2b);
-        border: 2px solid var(--retro-yellow, #fde047);
-        box-shadow: 3px 3px 0 var(--retro-purple, #a855f7);
-        display: flex;
-        flex-direction: column;
-        gap: 0.3rem;
-        text-align: left;
-    }
-
-    .qa-box--answer {
-        border-color: var(--retro-cyan, #00f5d4);
-    }
-
-    .qa-box--answer.is-hidden-answer .qa-text {
-        color: var(--text-muted, #9ca3af);
-        letter-spacing: 0.14em;
-    }
-
-    .qa-tag {
-        font-size: 0.64rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: var(--retro-yellow, #fde047);
-    }
-
-    .qa-box--answer .qa-tag {
-        color: var(--retro-cyan, #00f5d4);
-    }
-
-    .qa-text {
-        margin: 0;
-        min-height: calc(2 * 1.45em);
-        color: var(--text-main, #e5e7eb);
-        font-size: 0.82rem;
-        line-height: 1.45;
+      grid-template-columns: 1fr;
     }
 
     .lolz-btn,
     .cat-btn {
-        appearance: none;
-        -webkit-appearance: none;
-        background: var(--bg-panel-alt, #171a2b);
-        border: 1px dashed var(--border-dim, #272b40);
-        padding: 0.55rem 0.4rem;
-        cursor: pointer;
-        display: inline-flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.25rem;
-        font-family: var(--font-mono, monospace);
-        transition: border-color 0.15s ease;
+      width: 100%;
     }
 
-    .lolz-btn:hover,
-    .cat-btn:hover {
-        border-color: var(--retro-cyan, #00f5d4);
+    .qa-grid {
+      grid-template-columns: 1fr;
     }
+  }
 
-    .lolz-btn:focus-visible,
-    .cat-btn:focus-visible {
-        outline: 1px dashed var(--retro-cyan, #00f5d4);
-        outline-offset: 3px;
+  @keyframes lolz-sway {
+    0%,
+    100% {
+      transform: rotate(-2deg) translateY(0);
     }
-
-    .lolz-speaker-tag,
-    .cat-speaker-tag {
-        font-size: 0.6rem;
-        font-weight: 700;
-        letter-spacing: 0.1em;
-        color: var(--retro-yellow, #fde047);
+    50% {
+      transform: rotate(3deg) translateY(-3px);
     }
+  }
 
+  @keyframes lolz-shake {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    20% {
+      transform: translate3d(-4px, -2px, 0) rotate(-6deg);
+    }
+    45% {
+      transform: translate3d(4px, -1px, 0) rotate(6deg);
+    }
+    70% {
+      transform: translate3d(-2px, 0, 0) rotate(-3deg);
+    }
+    88% {
+      transform: translate3d(1px, 0, 0) rotate(1.5deg);
+    }
+  }
+
+  @keyframes lolz-look {
+    0%,
+    35% {
+      transform: translate(0, 0);
+    }
+    36%,
+    65% {
+      transform: translate(1px, 0);
+    }
+    66%,
+    85% {
+      transform: translate(-1px, 0);
+    }
+    86%,
+    100% {
+      transform: translate(0, 0);
+    }
+  }
+
+  @keyframes cat-idle {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-1.5px) rotate(1.5deg);
+    }
+  }
+
+  @keyframes cat-wiggle {
+    0%,
+    100% {
+      transform: rotate(0deg) translateY(0);
+    }
+    25% {
+      transform: rotate(-8deg) translateY(-3px);
+    }
+    55% {
+      transform: rotate(8deg) translateY(-2px);
+    }
+    80% {
+      transform: rotate(-3deg) translateY(-1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lolz-body,
     .lolz-sprite-wrap,
-    .cat-sprite-wrap {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transform-origin: center bottom;
-    }
-
-    .lolz-sprite-wrap.is-poked-shake {
-        animation: lolz-shake 0.45s ease-in-out;
-    }
-
-    .lolz-body {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: lolz-sway 2.8s ease-in-out infinite;
+    .lolz-pupil-l,
+    .lolz-pupil-r,
+    .cat-actor {
+      animation: none !important;
     }
 
     .lolz-brows {
-        transform-box: fill-box;
-        transform-origin: center;
-        transition: transform 0.16s ease;
+      transition: none !important;
     }
-
-    .lolz-brows.is-raised {
-        transform: translateY(-2.5px);
-    }
-
-    .lolz-pupil-l,
-    .lolz-pupil-r {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: lolz-look 4.2s steps(1, end) infinite;
-    }
-
-    .lolz-poke-hint,
-    .cat-hint {
-        display: inline-block;
-        width: 17ch;
-        text-align: center;
-        white-space: nowrap;
-        font-size: 0.64rem;
-        color: var(--retro-cyan, #00f5d4);
-        letter-spacing: 0.04em;
-    }
-
-    .cat-actor {
-        transform-box: fill-box;
-        transform-origin: center bottom;
-        animation: cat-idle 3.4s ease-in-out infinite;
-    }
-
-    .cat-actor.is-wiggling {
-        animation: cat-wiggle 0.75s ease-in-out;
-    }
-
-    .is-hidden {
-        opacity: 0;
-        pointer-events: none;
-    }
-
-    @media (max-width: 680px) {
-        .lolz-stage,
-        .cat-stage {
-            grid-template-columns: 1fr;
-        }
-
-        .lolz-btn,
-        .cat-btn {
-            width: 100%;
-        }
-
-        .qa-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @keyframes lolz-sway {
-        0%,
-        100% {
-            transform: rotate(-2deg) translateY(0);
-        }
-        50% {
-            transform: rotate(3deg) translateY(-3px);
-        }
-    }
-
-    @keyframes lolz-shake {
-        0%,
-        100% {
-            transform: translate3d(0, 0, 0) rotate(0deg);
-        }
-        20% {
-            transform: translate3d(-4px, -2px, 0) rotate(-6deg);
-        }
-        45% {
-            transform: translate3d(4px, -1px, 0) rotate(6deg);
-        }
-        70% {
-            transform: translate3d(-2px, 0, 0) rotate(-3deg);
-        }
-        88% {
-            transform: translate3d(1px, 0, 0) rotate(1.5deg);
-        }
-    }
-
-    @keyframes lolz-look {
-        0%,
-        35% {
-            transform: translate(0, 0);
-        }
-        36%,
-        65% {
-            transform: translate(1px, 0);
-        }
-        66%,
-        85% {
-            transform: translate(-1px, 0);
-        }
-        86%,
-        100% {
-            transform: translate(0, 0);
-        }
-    }
-
-    @keyframes cat-idle {
-        0%,
-        100% {
-            transform: translateY(0) rotate(0deg);
-        }
-        50% {
-            transform: translateY(-1.5px) rotate(1.5deg);
-        }
-    }
-
-    @keyframes cat-wiggle {
-        0%,
-        100% {
-            transform: rotate(0deg) translateY(0);
-        }
-        25% {
-            transform: rotate(-8deg) translateY(-3px);
-        }
-        55% {
-            transform: rotate(8deg) translateY(-2px);
-        }
-        80% {
-            transform: rotate(-3deg) translateY(-1px);
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .lolz-body,
-        .lolz-sprite-wrap,
-        .lolz-pupil-l,
-        .lolz-pupil-r,
-        .cat-actor {
-            animation: none !important;
-        }
-
-        .lolz-brows {
-            transition: none !important;
-        }
-    }
+  }
 </style>
 
 <script define:vars={{ programmerJokes, catJokes }}>
-    const pickRandomIndex = (length, excludeIdx) => {
-        if (length <= 1) return 0;
-        let next = Math.floor(Math.random() * length);
-        if (typeof excludeIdx === "number" && next === excludeIdx) {
-            next =
-                (next + 1 + Math.floor(Math.random() * (length - 1))) % length;
+  const pickRandomIndex = (length, excludeIdx) => {
+    if (length <= 1) return 0;
+    let next = Math.floor(Math.random() * length);
+    if (typeof excludeIdx === "number" && next === excludeIdx) {
+      next = (next + 1 + Math.floor(Math.random() * (length - 1))) % length;
+    }
+    return next;
+  };
+
+  const initLolzAssistant = () => {
+    document.querySelectorAll("[data-lolz-root]").forEach((root) => {
+      const btn = root.querySelector("[data-lolz-poke]");
+      const sprite = root.querySelector("[data-lolz-sprite]");
+      const jokeEl = root.querySelector("[data-lolz-joke]");
+      const answerBox = root.querySelector("[data-lolz-answer-box]");
+      const answerEl = root.querySelector("[data-lolz-answer]");
+      const actionEl = root.querySelector("[data-lolz-action]");
+      const brows = root.querySelector("[data-lolz-brows]");
+      if (
+        !btn ||
+        !jokeEl ||
+        !answerBox ||
+        !answerEl ||
+        !Array.isArray(programmerJokes) ||
+        programmerJokes.length === 0
+      )
+        return;
+
+      let idx = pickRandomIndex(programmerJokes.length);
+      let phase = "joke";
+
+      const showJoke = () => {
+        phase = "joke";
+        root.dataset.phase = "joke";
+        jokeEl.textContent = programmerJokes[idx].joke;
+        answerEl.textContent = "???";
+        answerBox.classList.add("is-hidden-answer");
+        if (actionEl) actionEl.textContent = "[REVEAL ANSWER]";
+      };
+
+      const showAnswer = () => {
+        phase = "answer";
+        root.dataset.phase = "answer";
+        answerEl.textContent = programmerJokes[idx].answer;
+        answerBox.classList.remove("is-hidden-answer");
+        if (actionEl) actionEl.textContent = "[NEXT JOKE]";
+      };
+
+      showJoke();
+
+      if (root.dataset.lolzBound === "true") return;
+      root.dataset.lolzBound = "true";
+
+      let browTimer = 0;
+      let pokeTimer = 0;
+
+      btn.addEventListener("click", () => {
+        if (phase === "joke") {
+          showAnswer();
+        } else {
+          idx = pickRandomIndex(programmerJokes.length, idx);
+          showJoke();
         }
-        return next;
-    };
 
-    const initLolzAssistant = () => {
-        document.querySelectorAll("[data-lolz-root]").forEach((root) => {
-            const btn = root.querySelector("[data-lolz-poke]");
-            const sprite = root.querySelector("[data-lolz-sprite]");
-            const jokeEl = root.querySelector("[data-lolz-joke]");
-            const answerBox = root.querySelector("[data-lolz-answer-box]");
-            const answerEl = root.querySelector("[data-lolz-answer]");
-            const actionEl = root.querySelector("[data-lolz-action]");
-            const brows = root.querySelector("[data-lolz-brows]");
-            if (
-                !btn ||
-                !jokeEl ||
-                !answerBox ||
-                !answerEl ||
-                !Array.isArray(programmerJokes) ||
-                programmerJokes.length === 0
-            )
-                return;
+        if (sprite) {
+          window.clearTimeout(pokeTimer);
+          sprite.classList.remove("is-poked-shake");
+          void sprite.offsetWidth;
+          sprite.classList.add("is-poked-shake");
+          pokeTimer = window.setTimeout(() => {
+            sprite.classList.remove("is-poked-shake");
+          }, 470);
+        }
 
-            let idx = pickRandomIndex(programmerJokes.length);
-            let phase = "joke";
+        if (brows) {
+          window.clearTimeout(browTimer);
+          brows.classList.add("is-raised");
+          browTimer = window.setTimeout(() => {
+            brows.classList.remove("is-raised");
+          }, 1100);
+        }
+      });
+    });
 
-            const showJoke = () => {
-                phase = "joke";
-                root.dataset.phase = "joke";
-                jokeEl.textContent = programmerJokes[idx].joke;
-                answerEl.textContent = "???";
-                answerBox.classList.add("is-hidden-answer");
-                if (actionEl) actionEl.textContent = "[REVEAL ANSWER]";
-            };
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
 
-            const showAnswer = () => {
-                phase = "answer";
-                root.dataset.phase = "answer";
-                answerEl.textContent = programmerJokes[idx].answer;
-                answerBox.classList.remove("is-hidden-answer");
-                if (actionEl) actionEl.textContent = "[NEXT JOKE]";
-            };
+    document.querySelectorAll("[data-cat-root]").forEach((root) => {
+      const btn = root.querySelector("[data-cat-poke]");
+      const actor = root.querySelector("[data-cat-actor]");
+      const jokeEl = root.querySelector("[data-cat-joke]");
+      const answerBox = root.querySelector("[data-cat-answer-box]");
+      const answerEl = root.querySelector("[data-cat-answer]");
+      const actionEl = root.querySelector("[data-cat-action]");
+      const eyesOpen = root.querySelector("[data-cat-eyes-open]");
+      const eyesClosed = root.querySelector("[data-cat-eyes-closed]");
+      if (
+        !btn ||
+        !actor ||
+        !jokeEl ||
+        !answerBox ||
+        !answerEl ||
+        !Array.isArray(catJokes) ||
+        catJokes.length === 0
+      )
+        return;
 
-            showJoke();
+      let jokeIdx = pickRandomIndex(catJokes.length);
+      let phase = "joke";
 
-            if (root.dataset.lolzBound === "true") return;
-            root.dataset.lolzBound = "true";
+      const showCatJoke = () => {
+        phase = "joke";
+        root.dataset.phase = "joke";
+        jokeEl.textContent = catJokes[jokeIdx].joke;
+        answerEl.textContent = "???";
+        answerBox.classList.add("is-hidden-answer");
+        if (actionEl) actionEl.textContent = "[REVEAL ANSWER]";
+      };
 
-            let browTimer = 0;
-            let pokeTimer = 0;
+      const showCatAnswer = () => {
+        phase = "answer";
+        root.dataset.phase = "answer";
+        answerEl.textContent = catJokes[jokeIdx].answer;
+        answerBox.classList.remove("is-hidden-answer");
+        if (actionEl) actionEl.textContent = "[NEXT JOKE]";
+      };
 
-            btn.addEventListener("click", () => {
-                if (phase === "joke") {
-                    showAnswer();
-                } else {
-                    idx = pickRandomIndex(programmerJokes.length, idx);
-                    showJoke();
-                }
+      showCatJoke();
 
-                if (sprite) {
-                    window.clearTimeout(pokeTimer);
-                    sprite.classList.remove("is-poked-shake");
-                    void sprite.offsetWidth;
-                    sprite.classList.add("is-poked-shake");
-                    pokeTimer = window.setTimeout(() => {
-                        sprite.classList.remove("is-poked-shake");
-                    }, 470);
-                }
+      if (root.dataset.catBound === "true") return;
+      root.dataset.catBound = "true";
 
-                if (brows) {
-                    window.clearTimeout(browTimer);
-                    brows.classList.add("is-raised");
-                    browTimer = window.setTimeout(() => {
-                        brows.classList.remove("is-raised");
-                    }, 1100);
-                }
-            });
-        });
+      let t1 = 0;
+      let t2 = 0;
+      let t3 = 0;
+      let wiggleTimer = 0;
 
-        const reducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
+      const setBlinkClosed = (closed) => {
+        if (!eyesOpen || !eyesClosed) return;
+        eyesOpen.classList.toggle("is-hidden", closed);
+        eyesClosed.classList.toggle("is-hidden", !closed);
+      };
 
-        document.querySelectorAll("[data-cat-root]").forEach((root) => {
-            const btn = root.querySelector("[data-cat-poke]");
-            const actor = root.querySelector("[data-cat-actor]");
-            const jokeEl = root.querySelector("[data-cat-joke]");
-            const answerBox = root.querySelector("[data-cat-answer-box]");
-            const answerEl = root.querySelector("[data-cat-answer]");
-            const actionEl = root.querySelector("[data-cat-action]");
-            const eyesOpen = root.querySelector("[data-cat-eyes-open]");
-            const eyesClosed = root.querySelector("[data-cat-eyes-closed]");
-            if (
-                !btn ||
-                !actor ||
-                !jokeEl ||
-                !answerBox ||
-                !answerEl ||
-                !Array.isArray(catJokes) ||
-                catJokes.length === 0
-            )
-                return;
+      const doubleBlink = () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+        window.clearTimeout(t3);
+        setBlinkClosed(true);
+        t1 = window.setTimeout(() => setBlinkClosed(false), 130);
+        t2 = window.setTimeout(() => setBlinkClosed(true), 250);
+        t3 = window.setTimeout(() => setBlinkClosed(false), 410);
+      };
 
-            let jokeIdx = pickRandomIndex(catJokes.length);
-            let phase = "joke";
+      const wiggle = () => {
+        if (reducedMotion || document.hidden) return;
+        window.clearTimeout(wiggleTimer);
+        actor.classList.remove("is-wiggling");
+        void actor.offsetWidth;
+        actor.classList.add("is-wiggling");
+        wiggleTimer = window.setTimeout(
+          () => actor.classList.remove("is-wiggling"),
+          780,
+        );
+      };
 
-            const showCatJoke = () => {
-                phase = "joke";
-                root.dataset.phase = "joke";
-                jokeEl.textContent = catJokes[jokeIdx].joke;
-                answerEl.textContent = "???";
-                answerBox.classList.add("is-hidden-answer");
-                if (actionEl) actionEl.textContent = "[REVEAL ANSWER]";
-            };
+      btn.addEventListener("click", () => {
+        if (phase === "joke") {
+          showCatAnswer();
+        } else {
+          jokeIdx = pickRandomIndex(catJokes.length, jokeIdx);
+          showCatJoke();
+        }
 
-            const showCatAnswer = () => {
-                phase = "answer";
-                root.dataset.phase = "answer";
-                answerEl.textContent = catJokes[jokeIdx].answer;
-                answerBox.classList.remove("is-hidden-answer");
-                if (actionEl) actionEl.textContent = "[NEXT JOKE]";
-            };
+        doubleBlink();
+      });
 
-            showCatJoke();
+      if (!reducedMotion) {
+        window.setInterval(() => {
+          if (document.hidden) return;
+          doubleBlink();
+        }, 3800);
 
-            if (root.dataset.catBound === "true") return;
-            root.dataset.catBound = "true";
+        window.setInterval(() => {
+          wiggle();
+        }, 6500);
+      }
+    });
+  };
 
-            let t1 = 0;
-            let t2 = 0;
-            let t3 = 0;
-            let wiggleTimer = 0;
-
-            const setBlinkClosed = (closed) => {
-                if (!eyesOpen || !eyesClosed) return;
-                eyesOpen.classList.toggle("is-hidden", closed);
-                eyesClosed.classList.toggle("is-hidden", !closed);
-            };
-
-            const doubleBlink = () => {
-                window.clearTimeout(t1);
-                window.clearTimeout(t2);
-                window.clearTimeout(t3);
-                setBlinkClosed(true);
-                t1 = window.setTimeout(() => setBlinkClosed(false), 130);
-                t2 = window.setTimeout(() => setBlinkClosed(true), 250);
-                t3 = window.setTimeout(() => setBlinkClosed(false), 410);
-            };
-
-            const wiggle = () => {
-                if (reducedMotion || document.hidden) return;
-                window.clearTimeout(wiggleTimer);
-                actor.classList.remove("is-wiggling");
-                void actor.offsetWidth;
-                actor.classList.add("is-wiggling");
-                wiggleTimer = window.setTimeout(
-                    () => actor.classList.remove("is-wiggling"),
-                    780,
-                );
-            };
-
-            btn.addEventListener("click", () => {
-                if (phase === "joke") {
-                    showCatAnswer();
-                } else {
-                    jokeIdx = pickRandomIndex(catJokes.length, jokeIdx);
-                    showCatJoke();
-                }
-
-                doubleBlink();
-            });
-
-            if (!reducedMotion) {
-                window.setInterval(() => {
-                    if (document.hidden) return;
-                    doubleBlink();
-                }, 3800);
-
-                window.setInterval(() => {
-                    wiggle();
-                }, 6500);
-            }
-        });
-    };
-
-    initLolzAssistant();
-    document.addEventListener("astro:page-load", initLolzAssistant);
+  initLolzAssistant();
+  document.addEventListener("astro:page-load", initLolzAssistant);
 </script>

@@ -6,30 +6,30 @@ import LolzBay from "../components/LolzBay.astro";
 ---
 
 <BaseLayout title="theminininja.dev // /lolz" enableScanlines={true}>
-    <section class="retro-panel lolz-panel">
-        <p class="panel-label">{">"} HIDDEN SUBROUTINE // LOLZ.EXE</p>
-        <h1 class="lolz-title">LOLZ // JOKE BAY</h1>
-        <p class="lolz-sub">
-            Programmer bits from Clippy and cat bits from Links. Poke either one
-            for another round.
-        </p>
+  <section class="retro-panel lolz-panel">
+    <p class="panel-label">{">"} HIDDEN SUBROUTINE // LOLZ.EXE</p>
+    <h1 class="lolz-title">LOLZ // JOKE BAY</h1>
+    <p class="lolz-sub">
+      Programmer bits from Clippy and cat bits from Links. Poke either one for
+      another round.
+    </p>
 
-        <LolzBay />
-    </section>
+    <LolzBay />
+  </section>
 </BaseLayout>
 
 <style>
-    .lolz-title {
-        font-family: var(--font-pixel);
-        font-size: clamp(1rem, 2.4vw, 1.5rem);
-        color: var(--retro-cyan);
-        text-shadow: 3px 3px 0 var(--retro-purple);
-        margin: 0.25rem 0 0.5rem 0;
-    }
+  .lolz-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(1rem, 2.4vw, 1.5rem);
+    color: var(--retro-cyan);
+    text-shadow: 3px 3px 0 var(--retro-purple);
+    margin: 0.25rem 0 0.5rem 0;
+  }
 
-    .lolz-sub {
-        color: var(--text-muted);
-        font-size: 0.88rem;
-        margin: 0 0 0.75rem 0;
-    }
+  .lolz-sub {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin: 0 0 0.75rem 0;
+  }
 </style>
