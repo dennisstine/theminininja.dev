@@ -18,9 +18,9 @@
 		"test:web": "npm --prefix apps/web exec -- astro check && npm --prefix apps/web test",
 		"test:api": "cargo test --manifest-path workers/theminininja-api/Cargo.toml",
 		"test:all": "npm run test:web && npm run test:api",
+    "coverage:web": "npm --prefix apps/web run test:coverage",
 		"coverage:api": "cargo llvm-cov --manifest-path workers/theminininja-api/Cargo.toml --lcov --output-path coverage/api.lcov",
-		"coverage:web": "npm --prefix apps/web run test:coverage",
-		"coverage:all": "npm run coverage:api && npm run coverage:web"
+		"coverage:all": "npm run coverage:web && npm run coverage:api"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.12",

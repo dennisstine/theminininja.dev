@@ -39,6 +39,33 @@ The `version` field in the root [`package.json`](./package.json) (the stick of t
 
 ---
 
+### Local `package.json` Scripts
+
+The root `package.json` includes helper scripts for local development and testing (`npm run ...`).
+
+Running the local instances:
+
+- `run:all` calls `scripts/run-all-local.ts` to start the Astro and worker projects
+   - `run-all-local.ts` invokes the same commands as `run:api` and `run:web` (below)
+   - If either crash, the other is taken down
+   - SIGINT (`Ctrl` + `C`) stops both
+- `run:web` runs `run dev` from within `apps/web` to start the local UI (port: `4321`)
+- `run:api` runs `wrangler dev` from within `workers/theminininja-api` to start the local worker API (port: `7878`)
+
+Running the tests:
+
+- `test:all` runs `test:web` && `test:api`
+- `test:web` runs `astro check` && `test` from within `apps/web`
+- `test:api` runs `cargo test` from within `workers/theminininja-api`
+
+Running the tests with coverage reports:
+
+- `coverage:all` runs `coverage:web` && `coverage:api`
+- `coverage:web` runs `test:coverage` from within `apps/web`
+- `coverage:api` runs `cargo llvm-cov` from within `workers/theminininja-api`
+
+**Note:** When running locally, the UI proxies `/api/contact` to `localhost:7878/api/contact` and traps the outbound emails (logs and creates a temporary file).
+
 ### Automated GitHub Workflows
 
 #### Releases
