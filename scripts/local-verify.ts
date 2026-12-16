@@ -36,15 +36,35 @@ const npmCmd = isWin ? "npm.cmd" : "npm";
 const npxCmd = isWin ? "npx.cmd" : "npx";
 const cargoCmd = "cargo";
 
+function resolveSpawnTarget(
+	command: string,
+	args: readonly string[],
+): { file: string; spawnArgs: string[] } {
+	if (isWin && command.toLowerCase().endsWith(".cmd")) {
+		const comSpec = process.env.ComSpec || "cmd.exe";
+		return {
+			file: comSpec,
+			spawnArgs: ["/d", "/s", "/c", command, ...args],
+		};
+	}
+
+	return {
+		file: command,
+		spawnArgs: [...args],
+	};
+}
+
 function runStep(step: VerifyStep): Promise<void> {
 	return new Promise((resolve, reject) => {
 		console.log(`\n▶ [${step.name}] (${path.relative(repoRoot, step.cwd) || "."})`);
 		console.log(`  $ ${step.command} ${step.args.join(" ")}`);
 
-		const child = spawn(step.command, [...step.args], {
+		const { file, spawnArgs } = resolveSpawnTarget(step.command, step.args);
+
+		const child = spawn(file, spawnArgs, {
 			cwd: step.cwd,
 			stdio: "inherit",
-			shell: isWin,
+			shell: false,
 		});
 
 		child.on("error", (err) => {
