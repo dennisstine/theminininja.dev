@@ -16,12 +16,12 @@ Personal site and Cloudflare Workers playground for `theminininja.dev`.
 ```text
 theminininja.dev/
 ├── .github/
-│   └── workflows/                  # GitHub CI/CD workflows
+│   └── workflows/            # GitHub CI/CD workflows
 ├── apps/
-│   └── web/                        # Astro frontend
-├── scripts/                        # Utility scripts used by the CI/CD workflow
-└── workers/
-    └── theminininja-api/           # Rust Cloudflare Worker (workers-rs)
+│   └── web/                  # Astro frontend
+├── workers/
+│   └── theminininja-api/     # Rust Cloudflare Worker
+└── scripts/                  # Workspace automation & type-checking scripts
 ```
 
 For specific details, see:
@@ -29,9 +29,7 @@ For specific details, see:
 - **Frontend UI (`apps/web`)**: Builds into static assets (`dist/`) served via Cloudflare Pages / Workers Static Assets ([README](./apps/web/README.md)).
 - **Backend API (`workers/theminininja-api`)**: Handles `/api/*` endpoints (such as `/api/contact`) and outbound notifications ([README](./workers/theminininja-api/README.md)).
 
-## Versioning, Releases & Next Dev Branch
-
-### TL;DR
+## TL;DR
 
 As long as you're using the auto-generated `#.#.#-dev.#` branch and open a pull request into `main` to perform releases, everything should be automated including preparing for the next dev iteration.
 
@@ -39,36 +37,9 @@ The `version` field in the root [`package.json`](./package.json) (the stick of t
 
 ---
 
-### Local `package.json` Scripts
+## Automated GitHub Workflows
 
-The root `package.json` includes helper scripts for local development and testing (`npm run ...`).
-
-Running the local instances:
-
-- `run:all` calls `scripts/run-all-local.ts` to start the Astro and worker projects
-   - `run-all-local.ts` invokes the same commands as `run:api` and `run:web` (below)
-   - If either crash, the other is taken down
-   - SIGINT (`Ctrl` + `C`) stops both
-- `run:web` runs `run dev` from within `apps/web` to start the local UI (port: `4321`)
-- `run:api` runs `wrangler dev` from within `workers/theminininja-api` to start the local worker API (port: `7878`)
-
-Running the tests:
-
-- `test:all` runs `test:web` && `test:api`
-- `test:web` runs `astro check` && `test` from within `apps/web`
-- `test:api` runs `cargo test` from within `workers/theminininja-api`
-
-Running the tests with coverage reports:
-
-- `coverage:all` runs `coverage:web` && `coverage:api`
-- `coverage:web` runs `test:coverage` from within `apps/web`
-- `coverage:api` runs `cargo llvm-cov` from within `workers/theminininja-api`
-
-**Note:** When running locally, the UI proxies `/api/contact` to `localhost:7878/api/contact` and traps the outbound emails (logs and creates a temporary file).
-
-### Automated GitHub Workflows
-
-#### Releases
+### Releases
 
 The included [`ci-release.yml`](/.github/workflows/ci-release.yml) does the following on PR merge into `main`:
 
@@ -112,29 +83,29 @@ This diagram shows how `plan`, parallel verification (`web-verify` and `worker-v
 
 ```mermaid
 flowchart LR
-  Plan["Determine Actions"]
+  Plan["Determine Actions<br/>scripts/resolve-release-intent.ts"]
 
   subgraph Web["web-verify"]
-    W1["Web Gate<br/>Biome + astro check"] --> W2["Web Test & Coverage<br/>Vitest + Codecov"] --> W3["Web Build<br/>npm run build"]
+    W1["Web Gate<br/>Biome + Prettier Astro + astro check"] --> W2["Web Test & Coverage<br/>Vitest + Codecov"] --> W3["Web Build<br/>npm run build + upload web-dist"]
   end
 
   subgraph Worker["worker-verify"]
-    R1["Rust Gate<br/>fmt + clippy + audit"] --> R2["Rust Test & Coverage<br/>test + llvm-cov + Codecov"] --> R3["Rust Dry-Run<br/>wrangler --dry-run"]
+    R1["Rust Gate<br/>fmt + clippy + cargo-audit"] --> R2["Rust Test & Coverage<br/>test + llvm-cov + Codecov"] --> R3["Rust Dry-Run<br/>wrangler --dry-run + upload worker-build"]
   end
 
   Plan --> W1
   Plan --> R1
 
-  Gate{"Parallel Jobs Successful?"}
+  Gate{"Parallel Jobs Passed<br/>& main push/dispatch?"}
   W3 --> Gate
   R3 --> Gate
 
-  Gate -- "No / PR" --> Stop(["Abort Workflow"])
+  Gate -- "No / PR" --> Stop(["Stop / PR Checks Complete"])
 
-  Gate -- "Yes" --> Bump["Bump root package.json version + sync"] --> Kind{"release?"}
-  Kind -- "Yes" --> Deploy["Deploy to Cloudflare"] --> Pub["Tag and GitHub Release"]
+  Gate -- "Yes" --> Bump["Bump root package.json + sync<br/>apps/web/package.json & Cargo.toml"] --> Kind{"kind == release?"}
+  Kind -- "Yes" --> Deploy["Deploy to Cloudflare"] --> Pub["Commit, Tag & GitHub Release"]
   Kind -- "No (milestone)" --> Pub
-  Pub --> Dev["Next -dev.# branch"]
+  Pub --> Dev["Bump & push next -dev branch"]
 ```
 
 ### Project Versioning
@@ -150,6 +121,33 @@ After a release is successful, the next version is applied to the root `package.
 Branches labeled as `milestone` are built, tested, and released in GitHub as such and are not deployed to Cloudflare.
 
 `milestone` releases are meant to merge into main and iterate to the next `-dev.#` branch/cycle for another feature before doing an actual `release` with deployment.
+
+---
+
+## Local `package.json` Scripts
+
+The root `package.json` includes helper scripts for local development and testing (`npm run ...`).
+
+### Local Development
+* **`npm run local:run-all`** (`node scripts/local-run-all.ts`) — Starts local development processes across the workspace
+* **`npm run dev:web`** (`npm --prefix apps/web run dev`) — Starts the Astro web dev server
+* **`npm run dev:api`** (`npx --prefix workers/theminininja-api wrangler dev`) — Starts the Wrangler dev server for the Rust worker
+
+### Builds & Dry-Runs
+* **`npm run build:web`** (`npm --prefix apps/web run build`) — Builds the Astro web application
+* **`npm run build:api`** (`npm --prefix workers/theminininja-api exec -- wrangler deploy --dry-run`) — Runs a Wrangler dry-run build for the Rust worker
+* **`npm run build:all`** (`npm run build:web && npm run build:api`) — Runs both the web build and worker dry-run sequentially
+
+### Tests & Checks
+* **`npm run test:web`** (`npm --prefix apps/web exec -- astro check && npm --prefix apps/web test`) — Runs Astro checks and web tests
+* **`npm run test:api`** (`cargo test --manifest-path workers/theminininja-api/Cargo.toml`) — Runs Rust worker unit tests
+* **`npm run test:all`** (`npm run test:web && npm run test:api`) — Runs both web and worker test suites sequentially
+
+### Simulating CI/CD Workflow
+* **`npm run local:verify`** (`node scripts/local-verify.ts`) — Mirrors CI/CD verification checks locally before pushing
+
+**Note:** When running locally, the UI proxies `/api/contact` to `localhost:7878/api/contact` and traps the outbound emails (logs and creates a temporary file).
+
 
 ### Repository Secrets
 
