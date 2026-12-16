@@ -11,7 +11,9 @@
 		"preview": "astro preview",
 		"astro": "astro",
 		"test": "vitest run",
-		"test:coverage": "vitest run --coverage"
+		"test:coverage": "vitest run --coverage",
+		"format:astro": "prettier --write \"src/**/*.astro\"",
+		"check:astro": "prettier --check \"src/**/*.astro\""
 	},
 	"dependencies": {
 		"astro": "^7.4.13"
@@ -20,6 +22,8 @@
 		"@astrojs/check": "^0.9.12",
 		"@biomejs/biome": "2.6.11",
 		"@vitest/coverage-v8": "^5.1.2",
+		"prettier": "^3.10.3",
+		"prettier-plugin-astro": "^1.1.2",
 		"vitest": "^5.1.2"
 	}
 }
