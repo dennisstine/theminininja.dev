@@ -7,24 +7,30 @@
 #      `scripts/resolve-release-intent.ts` to determine `should_run`, `kind`
 #      (`release` | `milestone` | `none`), and `bump` (`prepatch` | `preminor`
 #      | `premajor`).
-#   2. `verify` job: Delegates parallel web (`apps/web`) and Rust Worker
-#      (`workers/theminininja-api`) gates, tests, coverage uploads, Prettier
-#      `.astro` checks, and build artifact uploads to `shared-verify.yml` so
-#      verification logic isn't duplicated across workflows.
+#   2. `verify` job: Delegates parallel `web` (`apps/web`) and `worker`
+#      (`workers/theminininja-api`) verification to
+#      `./.github/workflows/verify-monorepo.yml`.
 #   3. `release` job: Runs only on eligible `main` pushes or manual dispatch
-#      (never on PRs) after `plan` and `verify` succeed. Downloads verified
-#      `web-dist` and `worker-build` artifacts, bumps the root version and syncs
-#      `apps/web/package.json` + `workers/theminininja-api/Cargo.toml`,
-#      refreshes `Cargo.lock`, deploys final `release` builds to Cloudflare,
-#      packages zip archives + SHA-256 checksums, commits/tags on `main`, creates
-#      the GitHub Release (or `--prerelease` milestone), and opens the next `-dev`
-#      branch.
+#      (never on PRs) after `plan` and `verify` succeed:
+#        - Downloads verified `web-dist` and `worker-build` artifacts.
+#        - Sets publication version (`1.0.0` for `release` by stripping `-dev.*`,
+#          or keeps current version for `milestone`), syncs root `package.json`
+#          -> `apps/web/package.json` & `workers/theminininja-api/Cargo.toml`,
+#          and refreshes `Cargo.lock`.
+#        - Deploys to Cloudflare when `kind == 'release'` (if token is set).
+#        - Packages zip archives + `SHA256SUMS` into `release-assets/`.
+#        - Commits version/lockfile changes, tags `v${VER}` on `main`, and
+#          creates the GitHub Release (`--prerelease` for milestones).
+#        - Branches off `main` as the next `-dev` version (`1.0.1-dev.0` etc.
+#          after a `release`, or `1.0.0-dev.<n+1>` after a `milestone`), applies
+#          it to root `package.json`, runs `scripts/sync-version.ts` +
+#          `Cargo.lock`, and commits/pushes to the new branch.
 #
 # Required Secrets & Permissions:
 #   - `GITHUB_TOKEN` (automatic) with `contents: write` and `pull-requests: read`
 #     to push commits/tags/branches, inspect PR labels, and create releases.
 #   - `CODECOV_TOKEN` for uploading `web` and `worker` LCOV reports from
-#     `shared-verify.yml`.
+#     `verify-monorepo.yml`.
 #   - `CLOUDFLARE_API_TOKEN` for deploying Cloudflare Pages (`theminininja-dev`)
 #     and the Rust Cloudflare Worker when `kind == 'release'`.
 # ==============================================================================
@@ -110,10 +116,8 @@ jobs:
           MANUAL_BUMP: "${{ github.event.inputs.next_bump }}"
         run: "node scripts/resolve-release-intent.ts"
 
-  # Calls the shared verification workflow so `web` (Biome, Prettier on `.astro`,
-  # `astro sync`/`astro check`, Vitest coverage, Codecov, build) and `worker`
-  # (`rustfmt`, `clippy`, `cargo-audit`, `cargo test`, `cargo llvm-cov`,
-  # Codecov, Wrangler dry-run) run in parallel from a single source of truth.
+  # Calls the shared verification workflow so `web` and `worker` checks run in
+  # parallel from a single source of truth.
   verify:
     needs: "plan"
     if: "needs.plan.outputs.should_run == 'true'"
@@ -128,7 +132,7 @@ jobs:
   # Runs only on `main` pushes or `workflow_dispatch` (never on PRs) after
   # `plan` and `verify` succeed. Any failure in `verify` blocks this job.
   release:
-    name: "Publish Release / Milestone & Open Next Dev Branch"
+    name: "Deploy, Publish Release / Milestone & Open Next Dev Branch"
     needs:
       - "plan"
       - "verify"
@@ -143,7 +147,10 @@ jobs:
         with:
           node-version: "lts/*"
           cache: "npm"
-          cache-dependency-path: "apps/web/package-lock.json"
+          cache-dependency-path: "package-lock.json"
+
+      - name: "Install root tooling"
+        run: "npm ci"
 
       - uses: "dtolnay/rust-toolchain@stable"
         with:
@@ -152,8 +159,9 @@ jobs:
       - uses: "Swatinem/rust-cache@v2"
         with:
           workspaces: "workers/theminininja-api"
+          prefix-key: "worker-v1"
 
-      # Reuse the build artifacts produced by `shared-verify.yml` so the
+      # Reuse the build artifacts produced by `verify-monorepo.yml` so the
       # release job packages and deploys the exact verified outputs.
       - name: "Download verified web build"
         uses: "actions/download-artifact@v8"
@@ -167,42 +175,58 @@ jobs:
           name: "worker-build"
           path: "workers/theminininja-api/build"
 
-      # For `milestone`, advances the prerelease (`-dev.<n+1>`). For `release`,
-      # strips `-dev.*` to publish a clean release version (`--no-git-tag-version`
-      # defers git commit/tagging until after syncing and deploying).
-      - name: "Bump version for publication"
+      # Resolve publication version:
+      # - `milestone`: leaves current version alone (no pre-release bump)
+      # - `release`: strips `-dev.*` / prerelease metadata (e.g., `1.0.0-dev.4` -> `1.0.0`)
+      # Then syncs root `package.json` -> `apps/web/package.json` & `Cargo.toml`
+      # and refreshes `Cargo.lock`.
+      - name: "Set & sync publication version"
         id: "pub_ver"
-        working-directory: "apps/web"
+        env:
+          KIND: "${{ needs.plan.outputs.kind }}"
         run: |
-          CURRENT=$(node -p "require('./package.json').version")
-          if [ "${{ needs.plan.outputs.kind }}" = "milestone" ]; then
-            npm version prerelease --preid=dev --no-git-tag-version
-            IS_PRE="true"
-          else
-            if [[ "$CURRENT" == *"-dev."* ]]; then
-              npm version patch --no-git-tag-version
-            fi
-            IS_PRE="false"
-          fi
-          VER=$(node -p "require('./package.json').version")
-          echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
+          node -e '
+            const fs = require("node:fs");
+            const pkgPath = "package.json";
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+            const current = String(pkg.version || "").trim();
+            if (!current) throw new Error("Missing version in root package.json");
 
-      # Keep `Cargo.lock` aligned with the updated `Cargo.toml` version.
-      - name: "Refresh Cargo.lock"
-        working-directory: "workers/theminininja-api"
-        run: "cargo generate-lockfile"
+            const kind = process.env.KIND;
+            let pubVer;
+            let isPre;
 
-      # Final releases deploy to Cloudflare before creating the GitHub Release
-      # tag; milestones skip Cloudflare deployment.
-      - name: "Deploy Astro & Rust Worker to Cloudflare (final release only)"
+            if (kind === "milestone") {
+              pubVer = current;
+              isPre = "true";
+            } else {
+              const match = current.match(/^(\d+\.\d+\.\d+)/);
+              if (!match) throw new Error(`Invalid semver version: ${current}`);
+              pubVer = match[1];
+              isPre = "false";
+            }
+
+            pkg.version = pubVer;
+            fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, "\t") + "\n", "utf8");
+            fs.appendFileSync(
+              process.env.GITHUB_OUTPUT,
+              `version=${pubVer}\nis_prerelease=${isPre}\n`,
+              "utf8"
+            );
+          '
+          npm run version
+          (cd workers/theminininja-api && cargo generate-lockfile)
+
+      # Final releases deploy to Cloudflare before tagging/releasing on `main`;
+      # milestones skip Cloudflare deployment.
+      - name: "Deploy Astro & Rust Worker to Cloudflare (release only)"
         if: "needs.plan.outputs.kind == 'release'"
         env:
           CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "CLOUDFLARE_API_TOKEN not set; skipping Cloudflare deploy."
-            exit 0
+            echo "CLOUDFLARE_API_TOKEN is required for label == 'release'."
+            exit 1
           fi
           npx wrangler pages deploy apps/web/dist --project-name=theminininja-dev
           (cd workers/theminininja-api && npx wrangler deploy)
@@ -220,8 +244,8 @@ jobs:
           (cd workers/theminininja-api/build && zip -qr "$ASSETS_DIR/theminininja-api-worker-v${VER}.zip" .)
           (cd "$ASSETS_DIR" && sha256sum *.zip > "SHA256SUMS-v${VER}.txt")
 
-      # Commit version/lockfile updates, push annotated tag `v${VER}` on `main`,
-      # and publish the GitHub Release (`--prerelease` for milestones).
+      # Commit version/lockfile state on `main`, tag `v${VER}`, and publish the
+      # GitHub Release (`--prerelease` for milestones).
       - name: "Commit version, tag main & create GitHub Release"
         env:
           GH_TOKEN: "${{ github.token }}"
@@ -230,10 +254,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/web/package.json workers/theminininja-api/Cargo.toml workers/theminininja-api/Cargo.lock
-          git commit -m "chore(release): v${VER}"
-          git tag -a "v${VER}" -m "v${VER}"
-          git push origin main --follow-tags
+
+          git add package.json apps/web/package.json workers/theminininja-api/Cargo.toml workers/theminininja-api/Cargo.lock
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): v${VER}"
+            git push origin main
+          fi
+
+          if ! git rev-parse -q --verify "refs/tags/v${VER}" >/dev/null; then
+            git tag -a "v${VER}" -m "v${VER}"
+            git push origin "v${VER}"
+          fi
 
           if [ "$IS_PRE" = "true" ]; then
             gh release create "v${VER}" \
@@ -248,19 +279,57 @@ jobs:
               release-assets/*
           fi
 
-      # Bump to the next `-dev` prerelease version, refresh `Cargo.lock`, and
-      # push a new development branch if one does not already exist on `origin`.
-      - name: "Open next -dev branch & sync versions"
-        working-directory: "apps/web"
+      # Wrap up & prep next cycle:
+      # 1. Start from `main` and compute the next `-dev` version (`1.0.1-dev.0`
+      #    etc. for `release`, or `1.0.0-dev.<n+1>` for `milestone`).
+      # 2. Create the new branch from `main` named after that next version.
+      # 3. Apply the new version to root `package.json`, run `sync-version.ts`
+      #    (`npm run version`) + refresh `Cargo.lock`, and commit/push.
+      - name: "Branch from main, set next version, sync & commit"
+        env:
+          KIND: "${{ needs.plan.outputs.kind }}"
+          BUMP: "${{ needs.plan.outputs.bump }}"
         run: |
-          if [ "${{ needs.plan.outputs.kind }}" = "milestone" ]; then
-            npm version prerelease --preid=dev --no-git-tag-version
-          else
-            npm version "${{ needs.plan.outputs.bump }}" --preid=dev --no-git-tag-version
-          fi
-          NEXT_DEV=$(node -p "require('./package.json').version")
-          cd ../..
-          (cd workers/theminininja-api && cargo generate-lockfile)
+          git checkout -B main origin/main
+
+          NEXT_DEV=$(node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const current = String(pkg.version || "").trim();
+            const kind = process.env.KIND;
+            const bump = process.env.BUMP || "prepatch";
+
+            if (kind === "milestone") {
+              const preMatch = current.match(/^(\d+\.\d+\.\d+)-dev\.(\d+)$/);
+              if (preMatch) {
+                process.stdout.write(`${preMatch[1]}-dev.${Number(preMatch[2]) + 1}`);
+                process.exit(0);
+              }
+              const baseMatch = current.match(/^(\d+\.\d+\.\d+)$/);
+              if (baseMatch) {
+                process.stdout.write(`${baseMatch[1]}-dev.0`);
+                process.exit(0);
+              }
+              throw new Error(`Unsupported milestone version format: ${current}`);
+            }
+
+            const coreMatch = current.match(/^(\d+)\.(\d+)\.(\d+)/);
+            if (!coreMatch) throw new Error(`Invalid release version format: ${current}`);
+            let [major, minor, patch] = coreMatch.slice(1).map(Number);
+
+            if (bump === "premajor") {
+              major += 1;
+              minor = 0;
+              patch = 0;
+            } else if (bump === "preminor") {
+              minor += 1;
+              patch = 0;
+            } else {
+              patch += 1;
+            }
+
+            process.stdout.write(`${major}.${minor}.${patch}-dev.0`);
+          ')
 
           if git ls-remote --exit-code --heads origin "refs/heads/${NEXT_DEV}" >/dev/null 2>&1; then
             echo "Branch ${NEXT_DEV} already exists on origin; skipping branch creation."
@@ -272,6 +341,18 @@ jobs:
           fi
 
           git checkout -b "$NEXT_DEV"
-          git add apps/web/package.json workers/theminininja-api/Cargo.toml workers/theminininja-api/Cargo.lock
-          git commit -m "chore: start $NEXT_DEV"
+
+          node -e '
+            const fs = require("node:fs");
+            const ver = process.argv[1];
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.version = ver;
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, "\t") + "\n", "utf8");
+          ' "$NEXT_DEV"
+
+          npm run version
+          (cd workers/theminininja-api && cargo generate-lockfile)
+
+          git add package.json apps/web/package.json workers/theminininja-api/Cargo.toml workers/theminininja-api/Cargo.lock
+          git commit -m "chore: start ${NEXT_DEV}"
           git push -u origin "$NEXT_DEV"
