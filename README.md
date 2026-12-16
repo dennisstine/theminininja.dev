@@ -83,10 +83,10 @@ This diagram shows how `plan`, parallel verification (`web-verify` and `worker-v
 
 ```mermaid
 flowchart LR
-  Plan["<b>plan</b><br/>resolve-release-intent.ts"]
+  Plan["<b>plan</b><br/>typecheck:scripts + resolve-release-intent.ts"]
 
   subgraph Web["web-verify"]
-    W1["Gate: Biome + Prettier + astro check"] --> W2["Vitest cov + Codecov"] --> W3["Build -> web-dist"]
+    W1["Gate: Biome + Prettier astro + astro check"] --> W2["Vitest cov + Codecov"] --> W3["Build -> web-dist"]
   end
 
   subgraph Worker["worker-verify"]
@@ -96,19 +96,24 @@ flowchart LR
   Plan --> W1
   Plan --> R1
 
-  Gates{"Both gates passed?"}
+  Gates{"Both verify jobs passed?"}
   W3 --> Gates
   R3 --> Gates
 
   Gates -- "No" --> Fail(["Fail"])
 
-  Gates -- "Yes" --> Kind{"Release Kind?<br/>(per PR label)"}
+  MainGate{"main push or dispatch?"}
+  Gates -- "Yes" --> MainGate
 
-  Kind -- "milestone" --> MilVer["Keep current -dev.#"] --> RelGH
+  MainGate -- "PR only" --> DonePR(["PR verified"])
 
-  Kind -- "release" --> RelVer["Drop -dev.# suffix<br/>+ sync versions"] --> RelDeploy["Deploy to Cloudflare"] --> RelGH
+  MainGate -- "Yes" --> Kind{"Release Kind?"}
 
-  RelGH["gh release create<br/>+ upload assets"] --> RelNext["Apply next version + -dev.#<br/>+ sync versions"] --> RelBranch["Create new 1.0.n-dev.# branch with updates"]
+  Kind -- "milestone" --> MilPub["Keep version, sync, zip + SHA256SUMS, gh release"] --> TagMain
+
+  Kind -- "release" --> RelVer["Drop -dev.# + sync"] --> Deploy["Deploy to Cloudflare"] --> RelPub["Zip + SHA256SUMS, gh release"] --> TagMain
+
+  TagMain["Commit & tag version on main"] --> NextBranch["Branch from main, set next version in root package.json, sync + lockfile, commit"]
 ```
 
 ### Project Versioning
