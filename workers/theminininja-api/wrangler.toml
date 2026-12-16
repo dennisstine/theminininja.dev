@@ -1,0 +1,12 @@
+name = "theminininja-api"
+main = "build/index.js"
+compatibility_date = "2026-12-14"
+
+[build]
+command = "cargo install -q \"worker-build@^0.9\" && worker-build --release"
+
+# Restrict outbound mail strictly to your verified destination and sender address.
+[[send_email]]
+name = "EMAIL"
+destination_address = "dennis@theminininja.dev"
+allowed_sender_addresses = ["noreply@theminininja.dev"]

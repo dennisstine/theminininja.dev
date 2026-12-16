@@ -37,3 +37,6 @@ workers/**/.wrangler/
 # General Wrangler & build outputs
 .wrangler/
 dist/
+
+# Uusing a root package.json for /web/apps and /scripts (centralized... simpler...)
+node_modules/

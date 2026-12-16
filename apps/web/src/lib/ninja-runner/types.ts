@@ -1,11 +1,11 @@
-export type BugKind = 'npe' | 'stackoverflow' | 'oom';
-export type LootKind = 'floppy' | 'vhs' | 'dvd' | 'walkman' | 'flipphone';
-export type HealKind = 'mushroom' | 'soda' | 'energy' | 'phoenix';
-export type GameMode = 'attract' | 'playing' | 'paused' | 'gameover';
+export type BugKind = "npe" | "stackoverflow" | "oom";
+export type LootKind = "floppy" | "vhs" | "dvd" | "walkman" | "flipphone";
+export type HealKind = "mushroom" | "soda" | "energy" | "phoenix";
+export type GameMode = "attract" | "playing" | "paused" | "gameover";
 
 export interface ActiveEntity {
   id: number;
-  category: 'bug' | 'loot' | 'heal';
+  category: "bug" | "loot" | "heal";
   kind: BugKind | LootKind | HealKind;
   x: number;
   y: number;

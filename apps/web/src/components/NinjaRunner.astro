@@ -1,19 +1,13 @@
 ---
 // apps/web/src/components/NinjaRunner.astro
-interface Props {
-  scene?: 'rooftop' | 'server-rack';
-  label?: string;
-}
 
-const {
-  scene = 'rooftop',
-  label = 'STAGE 01 // NIGHT RUN',
-} = Astro.props;
+const { scene = "rooftop", label = "STAGE 01 // NIGHT RUN" } = Astro.props;
 ---
 
 <div
-  class:list={['arcade-stage', `scene-${scene}`]}
+  class:list={["arcade-stage", `scene-${scene}`]}
   data-airborne="false"
+  data-crouching="false"
   data-ghosted="false"
   data-shielded="false"
   data-downed="false"
@@ -22,27 +16,41 @@ const {
   data-slowed="false"
   role="button"
   tabindex="0"
-  aria-label="8-bit Mini Ninja runner strip. Space to jump; left click to throw shurikens; right click for master reset."
+  aria-label="8-bit Mini Ninja runner strip. Space or W to jump; Down/S to crouch; left click to throw shurikens; right click for master reset."
 >
   <div class="stage-hud">
     <div class="hud-left">
-      <span class="stage-label" data-stage-label data-dark-label={label} data-light-label="STAGE 01 // DAY RUN">{label}</span>
+      <span
+        class="stage-label"
+        data-stage-label
+        data-dark-label={label}
+        data-light-label="STAGE 01 // DAY RUN"
+      >
+        {label}
+      </span>
     </div>
 
     <div class="hud-center">
       <div class="score-box" aria-label="Score">
-        <span class="score-readout">SCORE <strong data-coins>0000</strong></span>
+        <span class="score-readout">
+          SCORE <strong data-coins>0000</strong>
+        </span>
       </div>
     </div>
 
     <div class="hud-right">
       <span class="gauge-wrap hp-wrap" title="Health">
         <span>HP</span>
-        <span class="gauge-bar"><i class="hp-fill" data-hp-fill></i></span>
+        <span class="gauge-bar">
+          <i class="hp-fill" data-hp-fill></i>
+        </span>
         <span class="hp-delta" data-hp-delta></span>
       </span>
 
-      <span class="gauge-wrap shuriken-wrap" title="Shuriken charges (5 max, recharges over time or +1 on bug bounce)">
+      <span
+        class="gauge-wrap shuriken-wrap"
+        title="Shuriken charges (5 max, recharges over time or +1 on bug bounce)"
+      >
         <span>SHU</span>
         <span class="shu-pips" data-shu-pips></span>
       </span>
@@ -52,29 +60,48 @@ const {
         data-reset-badge
         title="Master Reset (Right-click or 3s right-hold): 360° blast wiping all bugs"
       >
-        <span class="reset-icon" data-reset-icon>◈</span>
-        <span class="reset-count" data-reset-count>0</span>
+        <span class="reset-icon" data-reset-icon>
+          ◈
+        </span>
+        <span class="reset-count" data-reset-count>
+          0
+        </span>
       </span>
 
-      <button type="button" class="pause-btn" data-pause-btn aria-label="Pause game">II</button>
+      <button
+        type="button"
+        class="pause-btn"
+        data-pause-btn
+        aria-label="Pause game"
+      >
+        II
+      </button>
     </div>
   </div>
 
   <div class="parallax-sky" aria-hidden="true"></div>
   <div class="parallax-skyline" aria-hidden="true"></div>
+  <div class="parallax-backdrop" aria-hidden="true"></div>
 
   <div class="entity-lane" data-entity-lane aria-hidden="true"></div>
   <div class="shuriken-lane" data-shuriken-lane aria-hidden="true"></div>
   <div class="fx-lane" data-fx-lane aria-hidden="true"></div>
 
   <div class="ninja-anchor" aria-hidden="true">
-    <span class="brace left-brace">{'{'}</span>
+    <span class="brace left-brace">{"{"}</span>
 
     <div class="ninja-jump-box" data-jump-state="ground">
       <span class="shield-bubble" data-shield-bubble></span>
 
       <div class="ninja-sprite">
-        <svg class="ninja-svg" width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <svg
+          class="ninja-svg"
+          width="48"
+          height="48"
+          viewBox="0 0 16 16"
+          shape-rendering="crispEdges"
+          aria-hidden="true"
+        >
           <g class="ninja-scarf">
             <rect x="0" y="3" width="4" height="2" fill="#a855f7" />
             <rect x="1" y="5" width="3" height="2" fill="#00f5d4" />
@@ -125,7 +152,7 @@ const {
       </div>
     </div>
 
-    <span class="brace right-brace">{'}'}</span>
+    <span class="brace right-brace">{"}"}</span>
   </div>
 
   <div class="ground-track" aria-hidden="true"></div>
@@ -146,7 +173,9 @@ const {
     user-select: none;
     touch-action: manipulation;
     outline: none;
-    transition: border-color 0.1s ease, box-shadow 0.1s ease;
+    transition:
+      border-color 0.1s ease,
+      box-shadow 0.1s ease;
   }
 
   .demo-fade-layer {
@@ -185,7 +214,9 @@ const {
         rgba(0, 245, 212, 0.25) 52%,
         transparent 100%
       );
-    background-size: 100% 3px, 100% 42px;
+    background-size:
+      100% 3px,
+      100% 42px;
     background-repeat: repeat, no-repeat;
   }
 
@@ -196,21 +227,31 @@ const {
 
   @keyframes vhs-warmup-sweep {
     0% {
-      background-position: 0 0, 0 -42px;
+      background-position:
+        0 0,
+        0 -42px;
       opacity: 1;
     }
     70% {
-      background-position: 0 0, 0 110px;
+      background-position:
+        0 0,
+        0 110px;
       opacity: 0.9;
     }
     100% {
-      background-position: 0 0, 0 150px;
+      background-position:
+        0 0,
+        0 150px;
       opacity: 0;
     }
   }
 
-  .arcade-stage.hit-flash-light { animation: hit-outline-once 0.42s ease-out forwards; }
-  .arcade-stage.hit-flash-heavy { animation: hit-outline-twice 0.72s ease-out forwards; }
+  .arcade-stage.hit-flash-light {
+    animation: hit-outline-once 0.42s ease-out forwards;
+  }
+  .arcade-stage.hit-flash-heavy {
+    animation: hit-outline-twice 0.72s ease-out forwards;
+  }
 
   .arcade-stage.reset-blast-flash {
     animation: reset-emp-flash 0.45s ease-out forwards;
@@ -221,19 +262,24 @@ const {
   }
 
   .arcade-stage.is-stage-shake.hit-flash-light {
-    animation: stage-impact-shake 0.28s steps(3, end), hit-outline-once 0.42s ease-out forwards;
+    animation:
+      stage-impact-shake 0.28s steps(3, end),
+      hit-outline-once 0.42s ease-out forwards;
   }
 
   .arcade-stage.is-stage-shake.hit-flash-heavy {
-    animation: stage-impact-shake 0.28s steps(3, end), hit-outline-twice 0.72s ease-out forwards;
+    animation:
+      stage-impact-shake 0.28s steps(3, end),
+      hit-outline-twice 0.72s ease-out forwards;
   }
 
-  .arcade-stage[data-slowed='true'] {
+  .arcade-stage[data-slowed="true"] {
     box-shadow: inset 0 0 18px rgba(99, 102, 241, 0.25);
   }
 
-  .arcade-stage[data-ghosted='true'] .ninja-sprite {
-    filter: brightness(0.45) contrast(1.25) drop-shadow(0 0 2px #38bdf8) drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+  .arcade-stage[data-ghosted="true"] .ninja-sprite {
+    filter: brightness(0.45) contrast(1.25) drop-shadow(0 0 2px #38bdf8)
+      drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
     animation: ninja-ghost-blink 0.16s steps(2, end) infinite;
   }
 
@@ -257,15 +303,29 @@ const {
     }
   }
 
-  .arcade-stage[data-downed='true'] .ninja-leg-front,
-  .arcade-stage[data-downed='true'] .ninja-leg-back,
+  .arcade-stage[data-crouching="true"][data-airborne="false"][data-downed="false"]
+    .ninja-leg-front,
+  .arcade-stage[data-crouching="true"][data-airborne="false"][data-downed="false"]
+    .ninja-leg-back {
+    display: none;
+  }
+
+  .arcade-stage[data-crouching="true"][data-airborne="false"][data-downed="false"]
+    .ninja-sprite {
+    transform: scaleY(0.62) translateY(2px);
+    transform-origin: center bottom;
+  }
+
+  .arcade-stage[data-downed="true"] .ninja-leg-front,
+  .arcade-stage[data-downed="true"] .ninja-leg-back,
   .arcade-stage.is-paused .ninja-leg-front,
   .arcade-stage.is-paused .ninja-leg-back {
     display: none;
   }
 
-  .arcade-stage[data-downed='true'] .ninja-sprite {
-    filter: brightness(0.6) saturate(0.8) drop-shadow(0 0 2px #f87171) drop-shadow(0 0 7px rgba(248, 113, 113, 0.75));
+  .arcade-stage[data-downed="true"] .ninja-sprite {
+    filter: brightness(0.6) saturate(0.8) drop-shadow(0 0 2px #f87171)
+      drop-shadow(0 0 7px rgba(248, 113, 113, 0.75));
   }
 
   .ninja-sprite.is-demo-ko {
@@ -276,6 +336,7 @@ const {
 
   .arcade-stage.is-paused .parallax-sky,
   .arcade-stage.is-paused .parallax-skyline,
+  .arcade-stage.is-paused .parallax-backdrop,
   .arcade-stage.is-paused .ground-track,
   .arcade-stage.is-paused .ninja-svg,
   .arcade-stage.is-paused .shield-bubble,
@@ -302,8 +363,12 @@ const {
     letter-spacing: 0.04em;
   }
 
-  .hud-left { justify-self: start; }
-  .hud-center { justify-self: center; }
+  .hud-left {
+    justify-self: start;
+  }
+  .hud-center {
+    justify-self: center;
+  }
   .hud-right {
     display: inline-flex;
     align-items: center;
@@ -311,7 +376,10 @@ const {
     justify-self: end;
   }
 
-  .stage-label { color: var(--retro-lime); white-space: nowrap; }
+  .stage-label {
+    color: var(--retro-lime);
+    white-space: nowrap;
+  }
 
   .score-box,
   .gauge-wrap {
@@ -324,9 +392,16 @@ const {
     flex-shrink: 0;
   }
 
-  .score-box { border-color: var(--retro-cyan); color: var(--text-main); }
-  .score-readout strong { color: var(--retro-yellow); }
-  .hp-wrap { color: #f87171; }
+  .score-box {
+    border-color: var(--retro-cyan);
+    color: var(--text-main);
+  }
+  .score-readout strong {
+    color: var(--retro-yellow);
+  }
+  .hp-wrap {
+    color: #f87171;
+  }
 
   .shuriken-wrap {
     color: var(--retro-yellow);
@@ -349,7 +424,9 @@ const {
     line-height: 1;
     color: #475569;
     text-shadow: none;
-    transition: transform 0.1s ease, color 0.12s ease;
+    transition:
+      transform 0.1s ease,
+      color 0.12s ease;
   }
 
   .shu-pips :global(.shu-star.is-ready) {
@@ -359,7 +436,7 @@ const {
   }
 
   .shu-pips :global(.shu-star.is-charging)::after {
-    content: '★';
+    content: "★";
     position: absolute;
     inset: 0;
     color: var(--retro-yellow);
@@ -374,7 +451,11 @@ const {
     color: #fde047;
     box-shadow: 0 0 8px rgba(225, 29, 72, 0.5);
     font-weight: 700;
-    transition: opacity 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    transition:
+      opacity 0.12s ease,
+      border-color 0.12s ease,
+      background 0.12s ease,
+      box-shadow 0.12s ease;
   }
 
   .reset-wrap.is-empty {
@@ -413,9 +494,11 @@ const {
     transition: width 0.08s linear;
   }
 
-  .arcade-stage[data-hp-refilling='true'] .hp-fill {
+  .arcade-stage[data-hp-refilling="true"] .hp-fill {
     background: #4ade80;
-    transition: width 0.42s cubic-bezier(0.2, 0.85, 0.3, 1), background-color 0.45s ease;
+    transition:
+      width 0.42s cubic-bezier(0.2, 0.85, 0.3, 1),
+      background-color 0.45s ease;
   }
 
   .hp-delta {
@@ -427,10 +510,18 @@ const {
     font-size: 0.58rem;
     font-weight: 700;
   }
-  .hp-delta[data-tone='plus'] { color: #4ade80; }
-  .hp-delta[data-tone='minus'] { color: #f87171; }
-  .hp-delta[data-tone='shield'] { color: #38bdf8; }
-  .hp-delta[data-tone='reset'] { color: #fb7185; }
+  .hp-delta[data-tone="plus"] {
+    color: #4ade80;
+  }
+  .hp-delta[data-tone="minus"] {
+    color: #f87171;
+  }
+  .hp-delta[data-tone="shield"] {
+    color: #38bdf8;
+  }
+  .hp-delta[data-tone="reset"] {
+    color: #fb7185;
+  }
 
   .pause-btn {
     border: 1px solid var(--retro-cyan);
@@ -442,15 +533,30 @@ const {
     cursor: pointer;
     line-height: 1.2;
   }
-  .pause-btn:hover { background: var(--retro-cyan); color: #090a10; }
+  .pause-btn:hover {
+    background: var(--retro-cyan);
+    color: #090a10;
+  }
 
   .parallax-sky {
     position: absolute;
     inset: 0;
     background-image:
-      radial-gradient(2px 2px at 14% 28%, var(--retro-cyan) 50%, transparent 51%),
-      radial-gradient(2px 2px at 42% 20%, var(--retro-yellow) 50%, transparent 51%),
-      radial-gradient(2px 2px at 72% 30%, var(--retro-purple) 50%, transparent 51%);
+      radial-gradient(
+        2px 2px at 14% 28%,
+        var(--retro-cyan) 50%,
+        transparent 51%
+      ),
+      radial-gradient(
+        2px 2px at 42% 20%,
+        var(--retro-yellow) 50%,
+        transparent 51%
+      ),
+      radial-gradient(
+        2px 2px at 72% 30%,
+        var(--retro-purple) 50%,
+        transparent 51%
+      );
     background-size: 320px 100%;
     animation: ninja-sky-move 20s linear infinite;
     opacity: 0.75;
@@ -475,6 +581,52 @@ const {
     );
     background-size: 88px 100%;
     animation: ninja-skyline-move 7s linear infinite;
+  }
+
+  .parallax-backdrop {
+    position: absolute;
+    left: 0;
+    bottom: 14px;
+    width: calc(100% + 128px);
+    height: 30px;
+    z-index: 2;
+    pointer-events: none;
+    will-change: transform;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 22px,
+      rgba(0, 245, 212, 0.24) 22px,
+      rgba(0, 245, 212, 0.24) 27px,
+      transparent 27px,
+      transparent 72px,
+      rgba(168, 85, 247, 0.26) 72px,
+      rgba(168, 85, 247, 0.26) 76px,
+      transparent 76px,
+      transparent 128px
+    );
+    background-size: 128px 100%;
+    background-repeat: repeat-x;
+    animation: ninja-backdrop-move 4.8s linear infinite;
+  }
+
+  .scene-server-rack .parallax-backdrop {
+    width: calc(100% + 112px);
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 16px,
+      rgba(56, 189, 248, 0.26) 16px,
+      rgba(56, 189, 248, 0.26) 20px,
+      transparent 20px,
+      transparent 58px,
+      rgba(253, 224, 71, 0.2) 58px,
+      rgba(253, 224, 71, 0.2) 61px,
+      transparent 61px,
+      transparent 112px
+    );
+    background-size: 112px 100%;
+    animation: ninja-rack-backdrop-move 4.4s linear infinite;
   }
 
   .entity-lane,
@@ -507,19 +659,25 @@ const {
 
   .fx-lane :global(.pickup-pop.tier-1) {
     color: #38bdf8;
-    text-shadow: 0 0 6px rgba(56, 189, 248, 0.8), 1px 1px 0 #082f49;
+    text-shadow:
+      0 0 6px rgba(56, 189, 248, 0.8),
+      1px 1px 0 #082f49;
   }
 
   .fx-lane :global(.pickup-pop.tier-2) {
     color: #4ade80;
     font-size: 0.68rem;
-    text-shadow: 0 0 8px rgba(74, 222, 128, 0.85), 1px 1px 0 #052e16;
+    text-shadow:
+      0 0 8px rgba(74, 222, 128, 0.85),
+      1px 1px 0 #052e16;
   }
 
   .fx-lane :global(.pickup-pop.tier-3) {
     color: #a7f3d0;
     font-size: 0.74rem;
-    text-shadow: 0 0 10px rgba(52, 211, 153, 0.95), 0 0 5px rgba(56, 189, 248, 0.8);
+    text-shadow:
+      0 0 10px rgba(52, 211, 153, 0.95),
+      0 0 5px rgba(56, 189, 248, 0.8);
   }
 
   @keyframes pickup-float-up {
@@ -548,7 +706,9 @@ const {
 
   .entity-lane :global(.runner-entity svg) {
     display: block;
-    transition: transform 0.14s ease-out, filter 0.14s ease-out;
+    transition:
+      transform 0.14s ease-out,
+      filter 0.14s ease-out;
   }
 
   .entity-lane :global(.entity-bug.is-flip-fall) {
@@ -565,7 +725,8 @@ const {
   }
 
   .entity-lane :global(.entity-loot svg) {
-    filter: drop-shadow(0 0 1px rgba(248, 250, 252, 0.7)) drop-shadow(0 0 4px rgba(56, 189, 248, 0.65));
+    filter: drop-shadow(0 0 1px rgba(248, 250, 252, 0.7))
+      drop-shadow(0 0 4px rgba(56, 189, 248, 0.65));
   }
 
   .entity-lane :global(.entity-loot.is-rare svg) {
@@ -573,15 +734,20 @@ const {
   }
 
   .entity-lane :global(.entity-heal svg) {
-    filter: drop-shadow(0 0 1.5px #4ade80) drop-shadow(0 0 6px rgba(74, 222, 128, 0.75));
+    filter: drop-shadow(0 0 1.5px #4ade80)
+      drop-shadow(0 0 6px rgba(74, 222, 128, 0.75));
   }
 
   .entity-lane :global(.entity-heal)::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: -3px;
     border-radius: 999px;
-    background: radial-gradient(circle, rgba(74, 222, 128, 0.28) 0%, transparent 70%);
+    background: radial-gradient(
+      circle,
+      rgba(74, 222, 128, 0.28) 0%,
+      transparent 70%
+    );
     pointer-events: none;
   }
 
@@ -590,10 +756,11 @@ const {
   }
 
   .entity-lane :global(.entity-bug svg) {
-    filter: drop-shadow(0 0 1.5px #ff3b3b) drop-shadow(0 0 7px rgba(239, 68, 68, 0.85));
+    filter: drop-shadow(0 0 1.5px #ff3b3b)
+      drop-shadow(0 0 7px rgba(239, 68, 68, 0.85));
   }
   .entity-lane :global(.entity-bug)::after {
-    content: '';
+    content: "";
     position: absolute;
     left: -6px;
     right: -6px;
@@ -602,12 +769,22 @@ const {
     border-radius: 999px;
     pointer-events: none;
     background:
-      radial-gradient(circle at 22% 55%, rgba(239, 68, 68, 0.34), transparent 58%),
-      radial-gradient(circle at 78% 45%, rgba(248, 113, 113, 0.28), transparent 60%);
+      radial-gradient(
+        circle at 22% 55%,
+        rgba(239, 68, 68, 0.34),
+        transparent 58%
+      ),
+      radial-gradient(
+        circle at 78% 45%,
+        rgba(248, 113, 113, 0.28),
+        transparent 60%
+      );
     animation: bug-hazard-cloud 0.7s ease-in-out infinite;
   }
 
-  .entity-lane :global(.is-damaged) { filter: brightness(2.2); }
+  .entity-lane :global(.is-damaged) {
+    filter: brightness(2.2);
+  }
 
   .shuriken-lane :global(.shuriken) {
     position: absolute;
@@ -616,7 +793,8 @@ const {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    filter: drop-shadow(0 0 1px #0f172a) drop-shadow(0 0 3px rgba(148, 163, 184, 0.55));
+    filter: drop-shadow(0 0 1px #0f172a)
+      drop-shadow(0 0 3px rgba(148, 163, 184, 0.55));
   }
 
   .shuriken-lane :global(.shuriken svg) {
@@ -631,8 +809,16 @@ const {
     margin-left: -9px;
     margin-bottom: -9px;
     border-radius: 50%;
-    background: radial-gradient(circle, #fef08a 0%, #fb923c 48%, #e11d48 85%, transparent 100%);
-    box-shadow: 0 0 12px #fde047, 0 0 20px rgba(225, 29, 72, 0.9);
+    background: radial-gradient(
+      circle,
+      #fef08a 0%,
+      #fb923c 48%,
+      #e11d48 85%,
+      transparent 100%
+    );
+    box-shadow:
+      0 0 12px #fde047,
+      0 0 20px rgba(225, 29, 72, 0.9);
     animation: reset-orb-pulse 0.22s linear infinite;
   }
 
@@ -651,7 +837,9 @@ const {
       rgba(251, 146, 60, 0.2) 55%,
       rgba(225, 29, 72, 0.08) 100%
     );
-    box-shadow: 0 0 18px rgba(253, 224, 71, 0.9), inset 0 0 12px rgba(225, 29, 72, 0.65);
+    box-shadow:
+      0 0 18px rgba(253, 224, 71, 0.9),
+      inset 0 0 12px rgba(225, 29, 72, 0.65);
     transform-origin: center center;
   }
 
@@ -710,7 +898,7 @@ const {
     transition: opacity 0.14s ease;
   }
 
-  .arcade-stage[data-shielded='true'] .shield-bubble {
+  .arcade-stage[data-shielded="true"] .shield-bubble {
     opacity: 1;
     animation: shield-dome-pulse 1.2s ease-in-out infinite;
   }
@@ -754,29 +942,38 @@ const {
     z-index: 4;
   }
 
-  /* =========================================================
-     DAYLIGHT / LIGHT MODE STAGE OVERRIDES (:root[data-theme='light'])
-     ========================================================= */
-  :global(:root[data-theme='light']) .arcade-stage {
+  :global(:root[data-theme="light"]) .arcade-stage {
     background: linear-gradient(180deg, #dbeafe 0%, #eff6ff 68%, #f8fafc 100%);
     border-color: #94a3b8;
     border-left-color: #0e7490;
     border-right-color: #6d28d9;
   }
 
-  :global(:root[data-theme='light']) .demo-fade-layer {
+  :global(:root[data-theme="light"]) .demo-fade-layer {
     background: #e2e8f0;
   }
 
-  :global(:root[data-theme='light']) .parallax-sky {
+  :global(:root[data-theme="light"]) .parallax-sky {
     background-image:
-      radial-gradient(14px 6px at 18% 24%, rgba(255, 255, 255, 0.92) 65%, transparent 68%),
-      radial-gradient(18px 7px at 54% 18%, rgba(255, 255, 255, 0.88) 65%, transparent 68%),
-      radial-gradient(12px 5px at 82% 28%, rgba(255, 255, 255, 0.9) 65%, transparent 68%);
+      radial-gradient(
+        14px 6px at 18% 24%,
+        rgba(255, 255, 255, 0.92) 65%,
+        transparent 68%
+      ),
+      radial-gradient(
+        18px 7px at 54% 18%,
+        rgba(255, 255, 255, 0.88) 65%,
+        transparent 68%
+      ),
+      radial-gradient(
+        12px 5px at 82% 28%,
+        rgba(255, 255, 255, 0.9) 65%,
+        transparent 68%
+      );
     opacity: 0.95;
   }
 
-  :global(:root[data-theme='light']) .parallax-skyline {
+  :global(:root[data-theme="light"]) .parallax-skyline {
     background-image: repeating-linear-gradient(
       90deg,
       transparent 0px,
@@ -791,7 +988,23 @@ const {
     opacity: 0.65;
   }
 
-  :global(:root[data-theme='light']) .ground-track {
+  :global(:root[data-theme="light"]) .parallax-backdrop {
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 22px,
+      rgba(14, 116, 144, 0.24) 22px,
+      rgba(14, 116, 144, 0.24) 27px,
+      transparent 27px,
+      transparent 72px,
+      rgba(109, 40, 217, 0.22) 72px,
+      rgba(109, 40, 217, 0.22) 76px,
+      transparent 76px,
+      transparent 128px
+    );
+  }
+
+  :global(:root[data-theme="light"]) .ground-track {
     border-top-color: #0e7490;
     background-image: repeating-linear-gradient(
       90deg,
@@ -802,119 +1015,140 @@ const {
     );
   }
 
-  :global(:root[data-theme='light']) .stage-label {
+  :global(:root[data-theme="light"]) .stage-label {
     color: #15803d;
     font-weight: 700;
   }
 
-  :global(:root[data-theme='light']) .score-box,
-  :global(:root[data-theme='light']) .gauge-wrap {
+  :global(:root[data-theme="light"]) .score-box,
+  :global(:root[data-theme="light"]) .gauge-wrap {
     background: rgba(255, 255, 255, 0.92);
     border-color: #cbd5e1;
     color: #0f172a;
     box-shadow: 1px 1px 0 rgba(15, 23, 42, 0.08);
   }
 
-  :global(:root[data-theme='light']) .score-box {
+  :global(:root[data-theme="light"]) .score-box {
     border-color: #0e7490;
   }
 
-  :global(:root[data-theme='light']) .score-readout strong {
+  :global(:root[data-theme="light"]) .score-readout strong {
     color: #b45309;
   }
 
-  :global(:root[data-theme='light']) .hp-wrap {
+  :global(:root[data-theme="light"]) .hp-wrap {
     color: #dc2626;
   }
 
-  :global(:root[data-theme='light']) .shuriken-wrap {
+  :global(:root[data-theme="light"]) .shuriken-wrap {
     color: #92400e;
     border-color: rgba(109, 40, 217, 0.45);
   }
 
-  :global(:root[data-theme='light']) .shu-pips :global(.shu-star) {
+  :global(:root[data-theme="light"]) .shu-pips :global(.shu-star) {
     color: #cbd5e1;
   }
 
-  :global(:root[data-theme='light']) .shu-pips :global(.shu-star.is-ready),
-  :global(:root[data-theme='light']) .shu-pips :global(.shu-star.is-charging)::after {
+  :global(:root[data-theme="light"]) .shu-pips :global(.shu-star.is-ready),
+  :global(:root[data-theme="light"])
+    .shu-pips
+    :global(.shu-star.is-charging)::after {
     color: #d97706;
     text-shadow: 0 0 3px rgba(217, 119, 6, 0.45);
   }
 
-  :global(:root[data-theme='light']) .reset-wrap {
+  :global(:root[data-theme="light"]) .reset-wrap {
     border-color: #e11d48;
     background: rgba(254, 226, 226, 0.92);
     color: #be123c;
     box-shadow: 0 0 6px rgba(225, 29, 72, 0.25);
   }
 
-  :global(:root[data-theme='light']) .reset-wrap.is-empty {
+  :global(:root[data-theme="light"]) .reset-wrap.is-empty {
     border-color: #cbd5e1;
     background: rgba(241, 245, 249, 0.85);
     color: #94a3b8;
     box-shadow: none;
   }
 
-  :global(:root[data-theme='light']) .gauge-bar {
+  :global(:root[data-theme="light"]) .gauge-bar {
     background: #e2e8f0;
     border-color: #94a3b8;
   }
 
-  :global(:root[data-theme='light']) .hp-delta[data-tone='plus'] { color: #15803d; }
-  :global(:root[data-theme='light']) .hp-delta[data-tone='minus'] { color: #dc2626; }
-  :global(:root[data-theme='light']) .hp-delta[data-tone='shield'] { color: #0369a1; }
-  :global(:root[data-theme='light']) .hp-delta[data-tone='reset'] { color: #be123c; }
+  :global(:root[data-theme="light"]) .hp-delta[data-tone="plus"] {
+    color: #15803d;
+  }
+  :global(:root[data-theme="light"]) .hp-delta[data-tone="minus"] {
+    color: #dc2626;
+  }
+  :global(:root[data-theme="light"]) .hp-delta[data-tone="shield"] {
+    color: #0369a1;
+  }
+  :global(:root[data-theme="light"]) .hp-delta[data-tone="reset"] {
+    color: #be123c;
+  }
 
-  :global(:root[data-theme='light']) .pause-btn {
+  :global(:root[data-theme="light"]) .pause-btn {
     background: rgba(255, 255, 255, 0.94);
     border-color: #0e7490;
     color: #0e7490;
   }
 
-  :global(:root[data-theme='light']) .pause-btn:hover {
+  :global(:root[data-theme="light"]) .pause-btn:hover {
     background: #0e7490;
     color: #ffffff;
   }
 
-  :global(:root[data-theme='light']) .brace {
+  :global(:root[data-theme="light"]) .brace {
     color: #0e7490;
     text-shadow: 2px 2px 0 rgba(109, 40, 217, 0.35);
   }
 
-  :global(:root[data-theme='light']) .ninja-svg {
-    filter: drop-shadow(0 1px 0 #0f172a) drop-shadow(0 0 2px rgba(15, 23, 42, 0.35));
+  :global(:root[data-theme="light"]) .ninja-svg {
+    filter: drop-shadow(0 1px 0 #0f172a)
+      drop-shadow(0 0 2px rgba(15, 23, 42, 0.35));
   }
 
-  :global(:root[data-theme='light']) .entity-lane :global(.entity-loot svg) {
-    filter: drop-shadow(0 1px 0 #0f172a) drop-shadow(0 0 4px rgba(14, 116, 144, 0.55));
+  :global(:root[data-theme="light"]) .entity-lane :global(.entity-loot svg) {
+    filter: drop-shadow(0 1px 0 #0f172a)
+      drop-shadow(0 0 4px rgba(14, 116, 144, 0.55));
   }
 
-  :global(:root[data-theme='light']) .entity-lane :global(.entity-heal svg) {
-    filter: drop-shadow(0 1px 0 #0f172a) drop-shadow(0 0 4px rgba(21, 128, 61, 0.6));
+  :global(:root[data-theme="light"]) .entity-lane :global(.entity-heal svg) {
+    filter: drop-shadow(0 1px 0 #0f172a)
+      drop-shadow(0 0 4px rgba(21, 128, 61, 0.6));
   }
 
-  :global(:root[data-theme='light']) .entity-lane :global(.entity-bug svg) {
-    filter: drop-shadow(0 1px 0 #0f172a) drop-shadow(0 0 5px rgba(220, 38, 38, 0.65));
+  :global(:root[data-theme="light"]) .entity-lane :global(.entity-bug svg) {
+    filter: drop-shadow(0 1px 0 #0f172a)
+      drop-shadow(0 0 5px rgba(220, 38, 38, 0.65));
   }
 
-  :global(:root[data-theme='light']) .fx-lane :global(.pickup-pop.tier-1) {
+  :global(:root[data-theme="light"]) .fx-lane :global(.pickup-pop.tier-1) {
     color: #0369a1;
-    text-shadow: 0 1px 0 #ffffff, 0 0 4px rgba(255, 255, 255, 0.9);
+    text-shadow:
+      0 1px 0 #ffffff,
+      0 0 4px rgba(255, 255, 255, 0.9);
   }
 
-  :global(:root[data-theme='light']) .fx-lane :global(.pickup-pop.tier-2) {
+  :global(:root[data-theme="light"]) .fx-lane :global(.pickup-pop.tier-2) {
     color: #15803d;
-    text-shadow: 0 1px 0 #ffffff, 0 0 4px rgba(255, 255, 255, 0.9);
+    text-shadow:
+      0 1px 0 #ffffff,
+      0 0 4px rgba(255, 255, 255, 0.9);
   }
 
-  :global(:root[data-theme='light']) .fx-lane :global(.pickup-pop.tier-3) {
+  :global(:root[data-theme="light"]) .fx-lane :global(.pickup-pop.tier-3) {
     color: #047857;
-    text-shadow: 0 1px 0 #ffffff, 0 0 6px rgba(255, 255, 255, 0.95);
+    text-shadow:
+      0 1px 0 #ffffff,
+      0 0 6px rgba(255, 255, 255, 0.95);
   }
 
   @keyframes shield-dome-pulse {
-    0%, 100% {
+    0%,
+    100% {
       transform: scale(0.97);
       border-color: rgba(56, 189, 248, 0.92);
     }
@@ -925,186 +1159,312 @@ const {
   }
 
   @keyframes reset-orb-pulse {
-    0%, 100% { transform: scale(0.9); }
-    50% { transform: scale(1.25); }
+    0%,
+    100% {
+      transform: scale(0.9);
+    }
+    50% {
+      transform: scale(1.25);
+    }
   }
 
   @keyframes reset-emp-flash {
     0% {
       border-color: #fde047;
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.95), inset 0 0 36px rgba(225, 29, 72, 0.55);
+      box-shadow:
+        0 0 24px rgba(253, 224, 71, 0.95),
+        inset 0 0 36px rgba(225, 29, 72, 0.55);
     }
     100% {
       border-color: var(--retro-cyan);
-      box-shadow: 0 0 0 rgba(253, 224, 71, 0), inset 0 0 0 rgba(225, 29, 72, 0);
+      box-shadow:
+        0 0 0 rgba(253, 224, 71, 0),
+        inset 0 0 0 rgba(225, 29, 72, 0);
     }
   }
 
   @keyframes shuriken-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   @keyframes stage-impact-shake {
-    0% { transform: translate3d(-4px, 1px, 0); }
-    33% { transform: translate3d(4px, -1px, 0); }
-    66% { transform: translate3d(-3px, -1px, 0); }
-    100% { transform: translate3d(0, 0, 0); }
+    0% {
+      transform: translate3d(-4px, 1px, 0);
+    }
+    33% {
+      transform: translate3d(4px, -1px, 0);
+    }
+    66% {
+      transform: translate3d(-3px, -1px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   @keyframes ninja-hit-shake {
-    0% { transform: translate3d(-5px, 0, 0); }
-    33% { transform: translate3d(5px, 0, 0); }
-    66% { transform: translate3d(-3px, 0, 0); }
-    100% { transform: translate3d(0, 0, 0); }
+    0% {
+      transform: translate3d(-5px, 0, 0);
+    }
+    33% {
+      transform: translate3d(5px, 0, 0);
+    }
+    66% {
+      transform: translate3d(-3px, 0, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   @keyframes ninja-stand-up {
-    0% { transform: translate3d(-4px, 7px, 0); }
-    100% { transform: translate3d(0, 0, 0); }
+    0% {
+      transform: translate3d(-4px, 7px, 0);
+    }
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
   }
 
   @keyframes ninja-ghost-blink {
-    0%, 49% { opacity: 0.72; }
-    50%, 100% { opacity: 0.25; }
+    0%,
+    49% {
+      opacity: 0.72;
+    }
+    50%,
+    100% {
+      opacity: 0.25;
+    }
   }
 
   @keyframes bug-hazard-cloud {
-    0%, 100% { opacity: 0.65; transform: scale(0.96); }
-    50% { opacity: 1; transform: scale(1.08); }
+    0%,
+    100% {
+      opacity: 0.65;
+      transform: scale(0.96);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
   }
 
   @keyframes rare-cycle-glow {
-    0%, 100% {
-      filter: drop-shadow(0 0 2px #38bdf8) drop-shadow(0 0 9px rgba(56, 189, 248, 0.9));
+    0%,
+    100% {
+      filter: drop-shadow(0 0 2px #38bdf8)
+        drop-shadow(0 0 9px rgba(56, 189, 248, 0.9));
       transform: scale(1);
     }
     45% {
-      filter: drop-shadow(0 0 2px #a855f7) drop-shadow(0 0 11px rgba(168, 85, 247, 0.92));
+      filter: drop-shadow(0 0 2px #a855f7)
+        drop-shadow(0 0 11px rgba(168, 85, 247, 0.92));
       transform: scale(1.07);
     }
     80% {
-      filter: drop-shadow(0 0 2px #fde047) drop-shadow(0 0 12px rgba(253, 224, 71, 0.95));
+      filter: drop-shadow(0 0 2px #fde047)
+        drop-shadow(0 0 12px rgba(253, 224, 71, 0.95));
       transform: scale(1.1);
     }
   }
 
   @keyframes hit-outline-once {
-    0% { border-color: #ff2e2e; box-shadow: 0 0 16px rgba(255, 46, 46, 0.95), inset 0 0 24px rgba(239, 68, 68, 0.45); }
-    100% { border-color: var(--retro-cyan); box-shadow: 0 0 0 rgba(255, 46, 46, 0), inset 0 0 0 rgba(239, 68, 68, 0); }
+    0% {
+      border-color: #ff2e2e;
+      box-shadow:
+        0 0 16px rgba(255, 46, 46, 0.95),
+        inset 0 0 24px rgba(239, 68, 68, 0.45);
+    }
+    100% {
+      border-color: var(--retro-cyan);
+      box-shadow:
+        0 0 0 rgba(255, 46, 46, 0),
+        inset 0 0 0 rgba(239, 68, 68, 0);
+    }
   }
   @keyframes hit-outline-twice {
-    0% { border-color: #ff1e1e; box-shadow: 0 0 22px rgba(255, 30, 30, 1), inset 0 0 32px rgba(239, 68, 68, 0.55); }
-    25% { border-color: rgba(239, 68, 68, 0.25); box-shadow: 0 0 4px rgba(239, 68, 68, 0.15), inset 0 0 6px rgba(239, 68, 68, 0.08); }
-    50% { border-color: #ff2e2e; box-shadow: 0 0 18px rgba(255, 46, 46, 0.9), inset 0 0 26px rgba(239, 68, 68, 0.42); }
-    100% { border-color: var(--retro-cyan); box-shadow: 0 0 0 rgba(255, 46, 46, 0), inset 0 0 0 rgba(239, 68, 68, 0); }
+    0% {
+      border-color: #ff1e1e;
+      box-shadow:
+        0 0 22px rgba(255, 30, 30, 1),
+        inset 0 0 32px rgba(239, 68, 68, 0.55);
+    }
+    25% {
+      border-color: rgba(239, 68, 68, 0.25);
+      box-shadow:
+        0 0 4px rgba(239, 68, 68, 0.15),
+        inset 0 0 6px rgba(239, 68, 68, 0.08);
+    }
+    50% {
+      border-color: #ff2e2e;
+      box-shadow:
+        0 0 18px rgba(255, 46, 46, 0.9),
+        inset 0 0 26px rgba(239, 68, 68, 0.42);
+    }
+    100% {
+      border-color: var(--retro-cyan);
+      box-shadow:
+        0 0 0 rgba(255, 46, 46, 0),
+        inset 0 0 0 rgba(239, 68, 68, 0);
+    }
   }
-  @keyframes ninja-sky-move { from { background-position-x: 0; } to { background-position-x: -320px; } }
-  @keyframes ninja-skyline-move { from { background-position-x: 0; } to { background-position-x: -88px; } }
-  @keyframes ninja-ground-move { from { background-position-x: 0; } to { background-position-x: -32px; } }
-  @keyframes ninja-body-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  @keyframes ninja-sky-move {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: -320px;
+    }
+  }
+  @keyframes ninja-skyline-move {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: -88px;
+    }
+  }
+  @keyframes ninja-backdrop-move {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-128px, 0, 0);
+    }
+  }
+  @keyframes ninja-rack-backdrop-move {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-112px, 0, 0);
+    }
+  }
+  @keyframes ninja-ground-move {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: -32px;
+    }
+  }
+  @keyframes ninja-body-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2px);
+    }
+  }
 
   @media (max-width: 720px) {
-    .stage-label { display: none; }
-    .stage-hud { grid-template-columns: auto 1fr; }
-    .gauge-bar { width: 28px; }
-    .shu-pips :global(.shu-star) { font-size: 0.48rem; }
+    .stage-label {
+      display: none;
+    }
+    .stage-hud {
+      grid-template-columns: auto 1fr;
+    }
+    .gauge-bar {
+      width: 28px;
+    }
+    .shu-pips :global(.shu-star) {
+      font-size: 0.48rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .parallax-sky, .parallax-skyline, .shield-bubble, .ninja-svg, .ninja-sprite, .ninja-jump-box, .ground-track,
-    .vhs-scan, .demo-fade-layer, .hit-flash-light, .hit-flash-heavy, .reset-blast-flash, .shuriken-lane :global(.shuriken svg),
-    .shuriken-lane :global(.reset-orb), .shuriken-lane :global(.emp-ring), .fx-lane :global(.pickup-pop), .entity-lane :global(.is-rare svg),
-    .entity-lane :global(.entity-bug)::after {
+    .vhs-scan,
+    .demo-fade-layer,
+    .hit-flash-light,
+    .hit-flash-heavy,
+    .reset-blast-flash {
       animation: none !important;
       transition: none !important;
     }
   }
 
-  @media print { .arcade-stage { display: none !important; } }
+  @media print {
+    .arcade-stage {
+      display: none !important;
+    }
+  }
 </style>
 
 <script>
-  import { getBugSvg, getHealSvg, getLootSvg, getShurikenSvg } from '../lib/ninja-runner/sprites';
+  const svgBug = (kind: string): string => {
+    if (kind === "stackoverflow") {
+      return '<svg width="32" height="16" viewBox="0 0 16 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="14" height="4" fill="#ef4444"/><rect x="3" y="1" width="2" height="1" fill="#fca5a5"/><rect x="7" y="1" width="2" height="1" fill="#fca5a5"/><rect x="11" y="1" width="2" height="1" fill="#fca5a5"/><rect x="2" y="6" width="2" height="2" fill="#991b1b"/><rect x="7" y="6" width="2" height="2" fill="#991b1b"/><rect x="12" y="6" width="2" height="2" fill="#991b1b"/><rect x="12" y="3" width="2" height="2" fill="#fde047"/></svg>';
+    }
+    if (kind === "oom") {
+      return '<svg width="22" height="26" viewBox="0 0 11 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="7" height="10" fill="#a855f7"/><rect x="1" y="3" width="9" height="6" fill="#7e22ce"/><rect x="3" y="4" width="2" height="2" fill="#fde047"/><rect x="6" y="4" width="2" height="2" fill="#fde047"/><rect x="2" y="11" width="2" height="2" fill="#f87171"/><rect x="7" y="11" width="2" height="2" fill="#f87171"/></svg>';
+    }
+    if (kind === "heapdump") {
+      return '<svg width="34" height="26" viewBox="0 0 17 13" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="13" height="9" fill="#dc2626"/><rect x="4" y="1" width="9" height="11" fill="#ef4444"/><rect x="4" y="4" width="3" height="2" fill="#fde047"/><rect x="10" y="4" width="3" height="2" fill="#fde047"/><rect x="5" y="8" width="7" height="2" fill="#090a10"/></svg>';
+    }
+    return '<svg width="20" height="14" viewBox="0 0 10 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="6" height="4" fill="#ef4444"/><rect x="1" y="2" width="8" height="2" fill="#f87171"/><rect x="2" y="5" width="2" height="2" fill="#fde047"/><rect x="6" y="5" width="2" height="2" fill="#fde047"/></svg>';
+  };
 
-  interface RunnerEntity {
-    id: number;
-    category: 'bug' | 'loot' | 'heal';
-    kind: string;
-    x: number;
-    y: number;
-    baseY?: number;
-    waveAmp?: number;
-    waveFreq?: number;
-    wavePhase?: number;
-    width: number;
-    height: number;
-    speed: number;
-    hp: number;
-    bobPhase: number;
-    el: HTMLElement;
-  }
+  const svgLoot = (kind: string): string => {
+    if (kind === "walkman") {
+      return '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="#38bdf8"/><rect x="2" y="2" width="4" height="3" fill="#0f172a"/><rect x="2" y="6" width="4" height="1" fill="#fde047"/></svg>';
+    }
+    if (kind === "vhs") {
+      return '<svg width="16" height="14" viewBox="0 0 8 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="1" width="8" height="5" fill="#6366f1"/><rect x="2" y="2" width="4" height="2" fill="#e2e8f0"/></svg>';
+    }
+    return '<svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="7" height="7" fill="#0284c7"/><rect x="2" y="0" width="3" height="2" fill="#e2e8f0"/><rect x="1" y="4" width="5" height="3" fill="#38bdf8"/></svg>';
+  };
 
-  interface DyingBug {
-    x: number;
-    y: number;
-    vx: number;
-    vy: number;
-    el: HTMLElement;
-  }
+  const svgHeal = (kind: string): string => {
+    if (kind === "pizza") {
+      return '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><polygon points="4,1 7,7 1,7" fill="#fde047"/><rect x="1" y="6" width="6" height="1" fill="#d97706"/><circle cx="4" cy="5" r="1" fill="#ef4444"/></svg>';
+    }
+    if (kind === "soda") {
+      return '<svg width="14" height="16" viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="5" height="5" fill="#22c55e"/><rect x="2" y="1" width="3" height="1" fill="#e2e8f0"/><rect x="2" y="4" width="3" height="1" fill="#fde047"/></svg>';
+    }
+    if (kind === "shield") {
+      return '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><polygon points="4,1 7,2 6,6 4,7 2,6 1,2" fill="#38bdf8"/><polygon points="4,2 6,2.6 5.4,5.4 4,6 2.6,5.4 2,2.6" fill="#e0f2fe"/></svg>';
+    }
+    if (kind === "reset") {
+      return '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><circle cx="4" cy="4" r="3" fill="#fb7185"/><circle cx="4" cy="4" r="1.5" fill="#fde047"/></svg>';
+    }
+    return '<svg width="16" height="16" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="6" height="4" fill="#4ade80"/><rect x="3" y="5" width="2" height="2" fill="#fef08a"/></svg>';
+  };
 
-  interface ActiveShuriken {
-    id: number;
-    x: number;
-    y: number;
-    el: HTMLElement;
-  }
+  const svgShuriken = (): string =>
+    '<svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><polygon points="3.5,0 4.4,2.6 7,3.5 4.4,4.4 3.5,7 2.6,4.4 0,3.5 2.6,2.6" fill="#f8fafc"/><circle cx="3.5" cy="3.5" r="1" fill="#38bdf8"/></svg>';
 
-  interface ActiveResetOrb {
-    id: number;
-    startX: number;
-    startY: number;
-    x: number;
-    y: number;
-    targetX: number;
-    centerX: number;
-    centerY: number;
-    el: HTMLElement;
-  }
+  const STARTING_LIVES = 1;
+  const JUMP_VELOCITY = 270;
+  const JUMP_GRAVITY = 943;
+  const MAX_JUMP_ALTITUDE = 58;
+  const BOUNCE_VELOCITY = 245;
 
-  interface ActiveEmpRing {
-    id: number;
-    age: number;
-    duration: number;
-    el: HTMLElement;
-  }
+  const MAX_SHURIKEN_CHARGES = 5;
+  const SHURIKEN_COOLDOWN_MS = 120;
+  const SHURIKEN_REGEN_SEC = 0.4;
 
-  const STARTING_LIVES: number = 1;
-  const JUMP_VELOCITY: number = 270;
-  const JUMP_GRAVITY: number = 943;
-  const MAX_JUMP_ALTITUDE: number = 58;
-  const BOUNCE_VELOCITY: number = 245;
+  const MAX_RESET_CHARGES = 2;
+  const MOBILE_RESET_HOLD_MS = 3000;
 
-  const MAX_SHURIKEN_CHARGES: number = 5;
-  const SHURIKEN_COOLDOWN_MS: number = 120;
-  const SHURIKEN_REGEN_SEC: number = 0.4;
+  const SHIELD_DURATION_MS = 10000;
+  const SHIELD_ZAP_TRIM_MS = 650;
 
-  const MAX_RESET_CHARGES: number = 2;
-  const MOBILE_RESET_HOLD_MS: number = 3000;
+  const MILESTONE_STEP_SEC = 10;
+  const MILESTONE_HP_BONUS = 10;
+  const BOUNCE_HP_BONUS = 5;
+  const MUSHROOM_HP_HEAL = 25;
 
-  const SHIELD_DURATION_MS: number = 10000;
-  const SHIELD_ZAP_TRIM_MS: number = 650;
-
-  const MILESTONE_STEP_SEC: number = 10;
-  const MILESTONE_HP_BONUS: number = 10;
-  const BOUNCE_HP_BONUS: number = 5;
-  const MUSHROOM_HP_HEAL: number = 25;
-
-  const HIT_GHOST_MS: number = 1100;
-  const CRT_BOOT_MS: number = 850;
-  const DEMO_KNEEL_HOLD_MS: number = 1800;
-  const DEMO_BLACKOUT_MS: number = 750;
-  const DEMO_FADE_IN_MS: number = 360;
+  const HIT_GHOST_MS = 1100;
+  const CRT_BOOT_MS = 850;
+  const DEMO_KNEEL_HOLD_MS = 1800;
+  const DEMO_BLACKOUT_MS = 750;
+  const DEMO_FADE_IN_MS = 360;
 
   const pickWeightedLocal = (entries: Array<[string, number]>): string => {
     const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
@@ -1117,37 +1477,48 @@ const {
   };
 
   const pickTierYLocal = (rare: boolean): number => {
-    if (rare) {
-      return 44 + Math.round(Math.random() * 8);
-    }
+    if (rare) return 44 + Math.round(Math.random() * 8);
     const tierRoll = Math.random();
-    if (tierRoll < 0.34) {
-      return 6 + Math.round(Math.random() * 8);
-    }
-    if (tierRoll < 0.68) {
-      return 22 + Math.round(Math.random() * 10);
-    }
+    if (tierRoll < 0.34) return 6 + Math.round(Math.random() * 8);
+    if (tierRoll < 0.68) return 22 + Math.round(Math.random() * 10);
     return 44 + Math.round(Math.random() * 8);
   };
 
-  const stages = document.querySelectorAll('.arcade-stage');
-  for (let sIdx = 0; sIdx < stages.length; sIdx++) {
-    const stage = stages[sIdx] as HTMLElement;
-    const jumper = stage.querySelector('.ninja-jump-box') as HTMLElement | null;
-    const sprite = stage.querySelector('.ninja-sprite') as HTMLElement | null;
-    const entityLane = stage.querySelector('[data-entity-lane]') as HTMLElement | null;
-    const shurikenLane = stage.querySelector('[data-shuriken-lane]') as HTMLElement | null;
-    const fxLane = stage.querySelector('[data-fx-lane]') as HTMLElement | null;
-    const vhsScan = stage.querySelector('[data-vhs-scan]') as HTMLElement | null;
-    const fadeLayer = stage.querySelector('[data-demo-fade]') as HTMLElement | null;
-    const stageLabelEl = stage.querySelector('[data-stage-label]') as HTMLElement | null;
-    if (!jumper || !sprite || !entityLane || !shurikenLane) continue;
+  const mountStage = (stage: HTMLElement) => {
+    if (stage.dataset.runnerMounted === "true") return;
+    stage.dataset.runnerMounted = "true";
+
+    const jumper = stage.querySelector(".ninja-jump-box") as HTMLElement | null;
+    const sprite = stage.querySelector(".ninja-sprite") as HTMLElement | null;
+    const entityLane = stage.querySelector(
+      "[data-entity-lane]",
+    ) as HTMLElement | null;
+    const shurikenLane = stage.querySelector(
+      "[data-shuriken-lane]",
+    ) as HTMLElement | null;
+    const fxLane = stage.querySelector("[data-fx-lane]") as HTMLElement | null;
+    const vhsScan = stage.querySelector(
+      "[data-vhs-scan]",
+    ) as HTMLElement | null;
+    const fadeLayer = stage.querySelector(
+      "[data-demo-fade]",
+    ) as HTMLElement | null;
+    const stageLabelEl = stage.querySelector(
+      "[data-stage-label]",
+    ) as HTMLElement | null;
+    if (!jumper || !sprite || !entityLane || !shurikenLane) return;
 
     const syncStageThemeLabel = () => {
       if (!stageLabelEl) return;
-      const isLight = document.documentElement.dataset.theme === 'light';
-      const darkText = stageLabelEl.dataset.darkLabel || 'STAGE 01 // NIGHT RUN';
-      const lightText = stageLabelEl.dataset.lightLabel || 'STAGE 01 // DAY RUN';
+      const themeAttr =
+        document.documentElement.dataset.theme ||
+        document.documentElement.getAttribute("data-theme") ||
+        "dark";
+      const isLight = themeAttr === "light";
+      const darkText =
+        stageLabelEl.dataset.darkLabel || "STAGE 01 // NIGHT RUN";
+      const lightText =
+        stageLabelEl.dataset.lightLabel || "STAGE 01 // DAY RUN";
       stageLabelEl.textContent = isLight ? lightText : darkText;
     };
 
@@ -1155,75 +1526,36 @@ const {
     const themeObserver = new MutationObserver(syncStageThemeLabel);
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme'],
+      attributeFilter: ["data-theme"],
     });
+    document.addEventListener("astro:page-load", syncStageThemeLabel);
+    window.addEventListener("ninja:theme-change", syncStageThemeLabel);
 
-    const root = stage.closest('[data-attract-root]') as HTMLElement | null;
-    const coinsEl = stage.querySelector('[data-coins]') as HTMLElement | null;
-    const shuPipsEl = stage.querySelector('[data-shu-pips]') as HTMLElement | null;
-    const resetBadgeEl = stage.querySelector('[data-reset-badge]') as HTMLElement | null;
-    const resetCountEl = stage.querySelector('[data-reset-count]') as HTMLElement | null;
-    const hpFill = stage.querySelector('[data-hp-fill]') as HTMLElement | null;
-    const hpDeltaEl = stage.querySelector('[data-hp-delta]') as HTMLElement | null;
-    const pauseBtn = stage.querySelector('[data-pause-btn]') as HTMLButtonElement | null;
+    const root = stage.closest("[data-attract-root]") as HTMLElement | null;
+    const coinsEl = stage.querySelector("[data-coins]") as HTMLElement | null;
+    const shuPipsEl = stage.querySelector(
+      "[data-shu-pips]",
+    ) as HTMLElement | null;
+    const resetBadgeEl = stage.querySelector(
+      "[data-reset-badge]",
+    ) as HTMLElement | null;
+    const resetCountEl = stage.querySelector(
+      "[data-reset-count]",
+    ) as HTMLElement | null;
+    const hpFill = stage.querySelector("[data-hp-fill]") as HTMLElement | null;
+    const hpDeltaEl = stage.querySelector(
+      "[data-hp-delta]",
+    ) as HTMLElement | null;
+    const pauseBtn = stage.querySelector(
+      "[data-pause-btn]",
+    ) as HTMLButtonElement | null;
 
-    const state: {
-      mode: string;
-      altitude: number;
-      vy: number;
-      isAirborne: boolean;
-      shurikenCharges: number;
-      maxShurikenCharges: number;
-      shurikenRegenSec: number;
-      shurikenCooldownUntil: number;
-      resetCharges: number;
-      maxResetCharges: number;
-      resetBonusPoints: number;
-      lives: number;
-      hp: number;
-      milestoneCount: number;
-      shieldHits: number;
-      shieldUntil: number;
-      ghostUntil: number;
-      downUntil: number;
-      slowUntil: number;
-      elapsedSec: number;
-      distancePx: number;
-      coins: number;
-      lootCounts: Record<string, number>;
-      bugCounts: Record<string, number>;
-      healCounts: Record<string, number>;
-      hpHealed: number;
-      hpLost: number;
-      bugsCleared: number;
-      nextId: number;
-      nextBugIn: number;
-      nextLootIn: number;
-      nextHealIn: number;
-      lastTick: number;
-      hpDeltaTimer: number;
-      hitFlashTimer: number;
-      resetFlashTimer: number;
-      stageShakeTimer: number;
-      shakeTimer: number;
-      ghostEntryTimer: number;
-      finalCountdownTimer: number;
-      bootTimer: number;
-      demoKneelTimer: number;
-      demoResetTimer: number;
-      demoFadeClearTimer: number;
-      mobileResetTimer: number;
-      mobileResetTriggered: boolean;
-      entities: RunnerEntity[];
-      dyingBugs: DyingBug[];
-      shurikens: ActiveShuriken[];
-      resetOrbs: ActiveResetOrb[];
-      empRings: ActiveEmpRing[];
-    } = {
-      mode: 'off',
+    const state: Record<string, any> = {
+      mode: "off",
       altitude: 0,
       vy: 0,
       isAirborne: false,
+      isCrouching: false,
       shurikenCharges: MAX_SHURIKEN_CHARGES,
       maxShurikenCharges: MAX_SHURIKEN_CHARGES,
       shurikenRegenSec: 0,
@@ -1249,8 +1581,8 @@ const {
       hpLost: 0,
       bugsCleared: 0,
       nextId: 1,
-      nextBugIn: 0.1,
-      nextLootIn: 0.5,
+      nextBugIn: 0.05,
+      nextLootIn: 0.45,
       nextHealIn: 2.2,
       lastTick: performance.now(),
       hpDeltaTimer: 0,
@@ -1273,9 +1605,23 @@ const {
       empRings: [],
     };
 
-    const spawnPickupPop = (x: number, y: number, label: string, tier: 1 | 2 | 3) => {
-      if (!fxLane || state.mode !== 'playing') return;
-      const pop = document.createElement('span');
+    const getZoomScale = () => {
+      const rect = stage.getBoundingClientRect();
+      const cw = stage.clientWidth;
+      if (cw > 0 && rect.width > 0) return rect.width / cw;
+      return 1;
+    };
+
+    const getNinjaLocalX = (stageW: number) => stageW * 0.22;
+
+    const spawnPickupPop = (
+      x: number,
+      y: number,
+      label: string,
+      tier: 1 | 2 | 3,
+    ) => {
+      if (!fxLane || state.mode !== "playing") return;
+      const pop = document.createElement("span");
       pop.className = `pickup-pop tier-${tier}`;
       pop.textContent = label;
       pop.style.left = `${Math.max(24, x).toFixed(1)}px`;
@@ -1288,47 +1634,42 @@ const {
       x: number,
       y: number,
       kind: string,
-      source: 'shuriken' | 'stomp' | 'emp',
-      totalEmpCleared = 1
+      source: "shuriken" | "stomp" | "emp",
+      totalEmpCleared = 1,
     ) => {
-      if (source === 'emp') {
-        if (totalEmpCleared >= 3) {
-          spawnPickupPop(x, y, '+++', 3);
-        } else if (totalEmpCleared === 2) {
-          spawnPickupPop(x, y, '++', 2);
-        } else {
-          spawnPickupPop(x, y, '+', 1);
-        }
+      if (source === "emp") {
+        if (totalEmpCleared >= 3) spawnPickupPop(x, y, "+++", 3);
+        else if (totalEmpCleared === 2) spawnPickupPop(x, y, "++", 2);
+        else spawnPickupPop(x, y, "+", 1);
         return;
       }
-
-      if (source === 'stomp') {
-        const tier: 1 | 2 | 3 = kind === 'heapdump' ? 3 : 2;
-        spawnPickupPop(x, y, tier === 3 ? '+++' : '++', tier);
+      if (source === "stomp") {
+        const tier: 1 | 2 | 3 = kind === "heapdump" ? 3 : 2;
+        spawnPickupPop(x, y, tier === 3 ? "+++" : "++", tier);
         return;
       }
-
-      if (kind === 'heapdump') {
-        spawnPickupPop(x, y, '+++', 3);
-      } else if (kind === 'stackoverflow') {
-        spawnPickupPop(x, y, '++', 2);
-      } else {
-        spawnPickupPop(x, y, '+', 1);
-      }
+      if (kind === "heapdump") spawnPickupPop(x, y, "+++", 3);
+      else if (kind === "stackoverflow") spawnPickupPop(x, y, "++", 2);
+      else spawnPickupPop(x, y, "+", 1);
     };
 
     const triggerGhostEntryFeedback = () => {
-      sprite.classList.remove('is-ghost-entry');
+      sprite.classList.remove("is-ghost-entry");
       void sprite.offsetWidth;
-      sprite.classList.add('is-ghost-entry');
+      sprite.classList.add("is-ghost-entry");
       window.clearTimeout(state.ghostEntryTimer);
       state.ghostEntryTimer = window.setTimeout(() => {
-        sprite.classList.remove('is-ghost-entry');
+        sprite.classList.remove("is-ghost-entry");
       }, 250);
     };
 
     const emitCycleMode = (mode: string) => {
-      root?.dispatchEvent(new CustomEvent('runner:cycle-mode', { bubbles: true, detail: { mode } }));
+      root?.dispatchEvent(
+        new CustomEvent("runner:cycle-mode", {
+          bubbles: true,
+          detail: { mode },
+        }),
+      );
     };
 
     const stopDemoFade = () => {
@@ -1339,42 +1680,38 @@ const {
       state.demoResetTimer = 0;
       state.demoFadeClearTimer = 0;
       if (fadeLayer) {
-        fadeLayer.classList.remove('is-blackout');
-        fadeLayer.style.opacity = '0';
+        fadeLayer.classList.remove("is-blackout");
+        fadeLayer.style.opacity = "0";
       }
     };
 
     const finishBlackoutReset = () => {
-      resetRun('attract', true);
-      state.mode = 'demo-resetting';
+      resetRun("attract", true);
+      state.mode = "demo-resetting";
       state.lastTick = performance.now();
-
       if (fadeLayer) {
-        fadeLayer.classList.remove('is-blackout');
-        fadeLayer.style.opacity = '0';
+        fadeLayer.classList.remove("is-blackout");
+        fadeLayer.style.opacity = "0";
       }
-
       state.demoFadeClearTimer = window.setTimeout(() => {
         state.demoFadeClearTimer = 0;
-        state.mode = 'attract';
+        state.mode = "attract";
         state.lastTick = performance.now();
-        emitCycleMode('attract');
+        emitCycleMode("attract");
       }, DEMO_FADE_IN_MS);
     };
 
     const startBlackoutAndReset = () => {
       window.clearTimeout(state.demoResetTimer);
       window.clearTimeout(state.demoFadeClearTimer);
-      state.mode = 'demo-resetting';
-      stage.dataset.downed = 'false';
-      jumper.classList.remove('is-single-knee-down', 'is-stand-up');
-      sprite.classList.remove('is-demo-ko');
-
+      state.mode = "demo-resetting";
+      stage.dataset.downed = "false";
+      jumper.classList.remove("is-single-knee-down", "is-stand-up");
+      sprite.classList.remove("is-demo-ko");
       if (fadeLayer) {
-        fadeLayer.classList.add('is-blackout');
-        fadeLayer.style.opacity = '1';
+        fadeLayer.classList.add("is-blackout");
+        fadeLayer.style.opacity = "1";
       }
-
       state.demoResetTimer = window.setTimeout(() => {
         state.demoResetTimer = 0;
         finishBlackoutReset();
@@ -1383,19 +1720,20 @@ const {
 
     const runDemoDownedThenReset = (now: number) => {
       stopDemoFade();
-      state.mode = 'demo-downed';
+      state.mode = "demo-downed";
       state.altitude = 0;
       state.vy = 0;
       state.isAirborne = false;
+      state.isCrouching = false;
       state.shieldHits = 0;
       state.shieldUntil = 0;
       state.downUntil = now + DEMO_KNEEL_HOLD_MS;
-      jumper.style.transform = 'translate3d(0, 0px, 0)';
-      jumper.classList.remove('is-single-knee-down', 'is-stand-up');
-      sprite.classList.remove('is-single-knee-down', 'is-stand-up');
-      sprite.classList.add('is-demo-ko');
-      stage.dataset.downed = 'true';
-
+      jumper.style.transform = "translate3d(0, 0px, 0)";
+      jumper.classList.remove("is-single-knee-down", "is-stand-up");
+      sprite.classList.remove("is-single-knee-down", "is-stand-up");
+      sprite.classList.add("is-demo-ko");
+      stage.dataset.downed = "true";
+      stage.dataset.crouching = "false";
       state.demoKneelTimer = window.setTimeout(() => {
         state.demoKneelTimer = 0;
         startBlackoutAndReset();
@@ -1405,9 +1743,7 @@ const {
     const stopBootSweep = () => {
       window.clearTimeout(state.bootTimer);
       state.bootTimer = 0;
-      if (vhsScan) {
-        vhsScan.classList.remove('is-booting');
-      }
+      if (vhsScan) vhsScan.classList.remove("is-booting");
     };
 
     const clearMobileResetHold = () => {
@@ -1426,100 +1762,109 @@ const {
       state.ghostEntryTimer = 0;
       state.finalCountdownTimer = 0;
       stopBootSweep();
-      if (!preserveFade) {
-        stopDemoFade();
-      }
+      if (!preserveFade) stopDemoFade();
       clearMobileResetHold();
     };
 
-    const flashHpDelta = (text: string, tone: 'plus' | 'minus' | 'shield' | 'reset') => {
+    const flashHpDelta = (
+      text: string,
+      tone: "plus" | "minus" | "shield" | "reset",
+    ) => {
       if (!hpDeltaEl) return;
       hpDeltaEl.textContent = text;
       hpDeltaEl.dataset.tone = tone;
       window.clearTimeout(state.hpDeltaTimer);
       state.hpDeltaTimer = window.setTimeout(() => {
-        if (hpDeltaEl) hpDeltaEl.textContent = '';
+        if (hpDeltaEl) hpDeltaEl.textContent = "";
       }, 1100);
     };
 
     const healHp = (amount: number, showDelta: boolean) => {
-      const before: number = state.hp;
+      const before = state.hp;
       state.hp = Math.min(100, before + amount);
-      const gained: number = state.hp - before;
+      const gained = state.hp - before;
       if (gained > 0) {
         state.hpHealed += gained;
-        if (showDelta) flashHpDelta(`+${gained}`, 'plus');
+        if (showDelta) flashHpDelta(`+${gained}`, "plus");
       }
       return gained;
     };
 
     const recordLootPicked = (kind: string) => {
-      if (kind === 'floppy') state.lootCounts.floppy += 1;
-      else if (kind === 'vhs') state.lootCounts.vhs += 1;
-      else if (kind === 'walkman') state.lootCounts.walkman += 1;
+      if (kind === "floppy") state.lootCounts.floppy += 1;
+      else if (kind === "vhs") state.lootCounts.vhs += 1;
+      else if (kind === "walkman") state.lootCounts.walkman += 1;
     };
 
     const recordBugCleared = (kind: string) => {
       state.bugsCleared += 1;
-      if (kind === 'npe') state.bugCounts.npe += 1;
-      else if (kind === 'stackoverflow' || kind === 'stack') state.bugCounts.stackoverflow += 1;
-      else if (kind === 'oom') state.bugCounts.oom += 1;
-      else if (kind === 'heapdump' || kind === 'heap') state.bugCounts.heapdump += 1;
+      if (kind === "npe") state.bugCounts.npe += 1;
+      else if (kind === "stackoverflow" || kind === "stack")
+        state.bugCounts.stackoverflow += 1;
+      else if (kind === "oom") state.bugCounts.oom += 1;
+      else if (kind === "heapdump" || kind === "heap")
+        state.bugCounts.heapdump += 1;
     };
 
     const trimShieldOnBugZap = (now: number) => {
       if (state.shieldHits > 0 && now < state.shieldUntil) {
-        state.shieldUntil = Math.max(now, state.shieldUntil - SHIELD_ZAP_TRIM_MS);
+        state.shieldUntil = Math.max(
+          now,
+          state.shieldUntil - SHIELD_ZAP_TRIM_MS,
+        );
         if (state.shieldUntil <= now) {
           state.shieldHits = 0;
           state.shieldUntil = 0;
-          stage.dataset.shielded = 'false';
+          stage.dataset.shielded = "false";
         }
       }
     };
 
     const triggerHitFlash = (severe: boolean) => {
-      const cls = severe ? 'hit-flash-heavy' : 'hit-flash-light';
-      stage.classList.remove('hit-flash-light', 'hit-flash-heavy');
+      const cls = severe ? "hit-flash-heavy" : "hit-flash-light";
+      stage.classList.remove("hit-flash-light", "hit-flash-heavy");
       void stage.offsetWidth;
       stage.classList.add(cls);
       window.clearTimeout(state.hitFlashTimer);
-      state.hitFlashTimer = window.setTimeout(() => {
-        stage.classList.remove('hit-flash-light', 'hit-flash-heavy');
-      }, severe ? 720 : 420);
+      state.hitFlashTimer = window.setTimeout(
+        () => {
+          stage.classList.remove("hit-flash-light", "hit-flash-heavy");
+        },
+        severe ? 720 : 420,
+      );
     };
 
     const triggerResetFlash = () => {
-      stage.classList.remove('reset-blast-flash');
+      stage.classList.remove("reset-blast-flash");
       void stage.offsetWidth;
-      stage.classList.add('reset-blast-flash');
+      stage.classList.add("reset-blast-flash");
       window.clearTimeout(state.resetFlashTimer);
       state.resetFlashTimer = window.setTimeout(() => {
-        stage.classList.remove('reset-blast-flash');
+        stage.classList.remove("reset-blast-flash");
       }, 450);
     };
 
     const triggerStageAndNinjaShake = () => {
-      stage.classList.remove('is-stage-shake');
+      stage.classList.remove("is-stage-shake");
       void stage.offsetWidth;
-      stage.classList.add('is-stage-shake');
+      stage.classList.add("is-stage-shake");
       window.clearTimeout(state.stageShakeTimer);
       state.stageShakeTimer = window.setTimeout(() => {
-        stage.classList.remove('is-stage-shake');
+        stage.classList.remove("is-stage-shake");
       }, 290);
 
-      sprite.classList.remove('is-hit-shake');
+      sprite.classList.remove("is-hit-shake");
       void sprite.offsetWidth;
-      sprite.classList.add('is-hit-shake');
+      sprite.classList.add("is-hit-shake");
       window.clearTimeout(state.shakeTimer);
       state.shakeTimer = window.setTimeout(() => {
-        sprite.classList.remove('is-hit-shake');
+        sprite.classList.remove("is-hit-shake");
       }, 290);
     };
 
-    const startBugFlipFall = (ent: RunnerEntity) => {
-      ent.el.classList.remove('is-damaged');
-      ent.el.classList.add('is-flip-fall');
+    const startBugFlipFall = (ent: any) => {
+      ent.el.classList.remove("is-damaged");
+      ent.el.classList.add("is-flip-fall");
       state.dyingBugs.push({
         x: Number(ent.x) || 0,
         y: Number(ent.y) || 0,
@@ -1535,7 +1880,7 @@ const {
       for (const s of state.shurikens) s.el.remove();
       for (const o of state.resetOrbs) o.el.remove();
       for (const r of state.empRings) r.el.remove();
-      if (fxLane) fxLane.innerHTML = '';
+      if (fxLane) fxLane.innerHTML = "";
       state.entities = [];
       state.dyingBugs = [];
       state.shurikens = [];
@@ -1544,21 +1889,12 @@ const {
     };
 
     const computeScores = () => {
-      const lootCounts = {
-        floppy: state.lootCounts.floppy,
-        vhs: state.lootCounts.vhs,
-        walkman: state.lootCounts.walkman,
-      };
-      const bugCounts = {
-        npe: state.bugCounts.npe,
-        stackoverflow: state.bugCounts.stackoverflow,
-        oom: state.bugCounts.oom,
-        heapdump: state.bugCounts.heapdump,
-      };
-
+      const lootCounts = { ...state.lootCounts };
+      const bugCounts = { ...state.bugCounts };
       const itemsScore =
-        lootCounts.floppy * 100 + lootCounts.vhs * 200 + lootCounts.walkman * 500;
-
+        lootCounts.floppy * 100 +
+        lootCounts.vhs * 200 +
+        lootCounts.walkman * 500;
       const bugsBonus = state.bugsCleared * 10 + state.resetBonusPoints;
       const timeBlocks = Math.floor(state.elapsedSec / 10);
       const timeBonus = timeBlocks * 5;
@@ -1596,53 +1932,53 @@ const {
 
     const spawnBug = (speed: number) => {
       const kind = pickWeightedLocal([
-        ['npe', 34],
-        ['stackoverflow', 26],
-        ['oom', 24],
-        ['heapdump', 16],
+        ["npe", 34],
+        ["stackoverflow", 26],
+        ["oom", 24],
+        ["heapdump", 16],
       ]);
 
-      const isGroundOnly = kind === 'heapdump';
+      const isGroundOnly = kind === "heapdump";
       const flightPattern = isGroundOnly
-        ? 'ground'
+        ? "ground"
         : pickWeightedLocal([
-            ['ground', 42],
-            ['high-hover', 28],
-            ['wave', 30],
+            ["ground", 42],
+            ["high-hover", 28],
+            ["wave", 30],
           ]);
 
       const spec =
-        kind === 'heapdump'
+        kind === "heapdump"
           ? { damage: 30, width: 36, height: 28, mult: 0.76, hp: 6 }
-          : kind === 'npe'
+          : kind === "npe"
             ? { damage: 20, width: 20, height: 14, mult: 1.05, hp: 1 }
-            : kind === 'stackoverflow'
+            : kind === "stackoverflow"
               ? { damage: 35, width: 32, height: 15, mult: 0.92, hp: 3 }
               : { damage: 12, width: 22, height: 26, mult: 0.82, hp: 1 };
 
       let baseY = 0;
       let waveAmp = 0;
       let waveFreq = 1;
-      if (flightPattern === 'high-hover') {
+      if (flightPattern === "high-hover") {
         baseY = 32 + Math.round(Math.random() * 14);
         waveAmp = 4;
         waveFreq = 1.0;
-      } else if (flightPattern === 'wave') {
+      } else if (flightPattern === "wave") {
         baseY = 28 + Math.round(Math.random() * 10);
         waveAmp = 10;
         waveFreq = 1.15;
       }
 
       const startX = getSpawnX(24);
-      const el = document.createElement('div');
+      const el = document.createElement("div");
       el.className = `runner-entity entity-bug bug-${kind}`;
-      el.innerHTML = getBugSvg(kind);
+      el.innerHTML = svgBug(kind);
       el.style.transform = `translate3d(${startX.toFixed(1)}px, ${(-baseY).toFixed(1)}px, 0)`;
       entityLane.appendChild(el);
 
       state.entities.push({
         id: state.nextId++,
-        category: 'bug',
+        category: "bug",
         kind,
         x: startX,
         y: baseY,
@@ -1661,22 +1997,22 @@ const {
 
     const spawnLoot = (speed: number) => {
       const kind = pickWeightedLocal([
-        ['floppy', 52],
-        ['vhs', 32],
-        ['walkman', 16],
+        ["floppy", 52],
+        ["vhs", 32],
+        ["walkman", 16],
       ]);
-      const rare = kind === 'walkman';
+      const rare = kind === "walkman";
       const startX = getSpawnX(42);
       const startY = pickTierYLocal(rare);
-      const el = document.createElement('div');
-      el.className = `runner-entity entity-loot loot-${kind}${rare ? ' is-rare' : ''}`;
-      el.innerHTML = getLootSvg(kind);
+      const el = document.createElement("div");
+      el.className = `runner-entity entity-loot loot-${kind}${rare ? " is-rare" : ""}`;
+      el.innerHTML = svgLoot(kind);
       el.style.transform = `translate3d(${startX.toFixed(1)}px, ${(-startY).toFixed(1)}px, 0)`;
       entityLane.appendChild(el);
 
       state.entities.push({
         id: state.nextId++,
-        category: 'loot',
+        category: "loot",
         kind,
         x: startX,
         y: startY,
@@ -1691,24 +2027,24 @@ const {
 
     const spawnHeal = (speed: number) => {
       const kind = pickWeightedLocal([
-        ['mushroom', 48],
-        ['soda', 26],
-        ['pizza', 12],
-        ['shield', 8],
-        ['reset', 6],
+        ["mushroom", 48],
+        ["soda", 26],
+        ["pizza", 12],
+        ["shield", 8],
+        ["reset", 6],
       ]);
-      const rare = kind === 'pizza' || kind === 'shield' || kind === 'reset';
+      const rare = kind === "pizza" || kind === "shield" || kind === "reset";
       const startX = getSpawnX(48);
       const startY = pickTierYLocal(rare);
-      const el = document.createElement('div');
-      el.className = `runner-entity entity-heal heal-${kind}${rare ? ' is-rare' : ''}`;
-      el.innerHTML = getHealSvg(kind);
+      const el = document.createElement("div");
+      el.className = `runner-entity entity-heal heal-${kind}${rare ? " is-rare" : ""}`;
+      el.innerHTML = svgHeal(kind);
       el.style.transform = `translate3d(${startX.toFixed(1)}px, ${(-startY).toFixed(1)}px, 0)`;
       entityLane.appendChild(el);
 
       state.entities.push({
         id: state.nextId++,
-        category: 'heal',
+        category: "heal",
         kind,
         x: startX,
         y: startY,
@@ -1728,6 +2064,7 @@ const {
       state.altitude = 0;
       state.vy = 0;
       state.isAirborne = false;
+      state.isCrouching = false;
       state.shurikenCharges = MAX_SHURIKEN_CHARGES;
       state.maxShurikenCharges = MAX_SHURIKEN_CHARGES;
       state.shurikenRegenSec = 0;
@@ -1748,88 +2085,111 @@ const {
       state.coins = 0;
       state.lootCounts = { floppy: 0, vhs: 0, walkman: 0 };
       state.bugCounts = { npe: 0, stackoverflow: 0, oom: 0, heapdump: 0 };
-      state.healCounts = { mushroom: 0, soda: 0, pizza: 0, shield: 0, reset: 0 };
+      state.healCounts = {
+        mushroom: 0,
+        soda: 0,
+        pizza: 0,
+        shield: 0,
+        reset: 0,
+      };
       state.hpHealed = 0;
       state.hpLost = 0;
       state.bugsCleared = 0;
       state.nextBugIn = 0.05;
       state.nextLootIn = 0.45;
       state.nextHealIn = 2.2;
-      stage.dataset.reviving = 'false';
-      stage.dataset.downed = 'false';
-      stage.dataset.shielded = 'false';
-      stage.dataset.hpRefilling = 'false';
-      stage.classList.remove('is-paused', 'is-stage-shake', 'hit-flash-light', 'hit-flash-heavy', 'reset-blast-flash');
-      sprite.classList.remove('is-hit-shake', 'is-demo-ko', 'is-ghost-entry');
-      jumper.classList.remove('is-single-knee-down', 'is-stand-up');
-      jumper.style.transform = 'translate3d(0, 0px, 0)';
-      if (hpDeltaEl) hpDeltaEl.textContent = '';
+      state.lastTick = performance.now();
+      stage.dataset.reviving = "false";
+      stage.dataset.downed = "false";
+      stage.dataset.crouching = "false";
+      stage.dataset.shielded = "false";
+      stage.dataset.hpRefilling = "false";
+      stage.classList.remove(
+        "is-paused",
+        "is-stage-shake",
+        "hit-flash-light",
+        "hit-flash-heavy",
+        "reset-blast-flash",
+      );
+      sprite.classList.remove("is-hit-shake", "is-demo-ko", "is-ghost-entry");
+      jumper.classList.remove("is-single-knee-down", "is-stand-up");
+      jumper.style.transform = "translate3d(0, 0px, 0)";
+      if (hpDeltaEl) hpDeltaEl.textContent = "";
 
       spawnBug(185);
       spawnLoot(185);
     };
 
     const startTvPowerCycle = () => {
-      resetRun('loading');
-      emitCycleMode('loading');
+      resetRun("loading");
+      emitCycleMode("loading");
       if (vhsScan) {
         void vhsScan.offsetWidth;
-        vhsScan.classList.add('is-booting');
+        vhsScan.classList.add("is-booting");
       }
       state.bootTimer = window.setTimeout(() => {
         stopBootSweep();
-        state.mode = 'attract';
+        state.mode = "attract";
         state.lastTick = performance.now();
-        emitCycleMode('attract');
+        emitCycleMode("attract");
       }, CRT_BOOT_MS);
     };
 
     const triggerGameOver = (now: number) => {
-      if (state.mode === 'attract') {
+      if (state.mode === "attract") {
         runDemoDownedThenReset(now);
         return;
       }
 
-      state.mode = 'dying';
+      state.mode = "dying";
       state.altitude = 0;
       state.vy = 0;
       state.isAirborne = false;
+      state.isCrouching = false;
       state.shieldHits = 0;
       state.shieldUntil = 0;
       state.downUntil = now + 1500;
-      jumper.style.transform = 'translate3d(0, 0px, 0)';
-      jumper.classList.remove('is-stand-up', 'is-single-knee-down');
-      sprite.classList.remove('is-single-knee-down', 'is-stand-up', 'is-ghost-entry');
-      sprite.classList.add('is-demo-ko');
-      stage.dataset.downed = 'true';
-      stage.dataset.reviving = 'true';
+      jumper.style.transform = "translate3d(0, 0px, 0)";
+      jumper.classList.remove("is-stand-up", "is-single-knee-down");
+      sprite.classList.remove(
+        "is-single-knee-down",
+        "is-stand-up",
+        "is-ghost-entry",
+      );
+      sprite.classList.add("is-demo-ko");
+      stage.dataset.downed = "true";
+      stage.dataset.crouching = "false";
+      stage.dataset.reviving = "true";
 
       window.clearTimeout(state.finalCountdownTimer);
       state.finalCountdownTimer = window.setTimeout(() => {
-        state.mode = 'gameover';
-        stage.dataset.reviving = 'false';
-        stage.dataset.downed = 'false';
-        stage.classList.add('is-paused');
+        state.mode = "gameover";
+        stage.dataset.reviving = "false";
+        stage.dataset.downed = "false";
+        stage.classList.add("is-paused");
         const summary = buildSummary();
         const targetEl: HTMLElement = root || stage;
-        targetEl.dispatchEvent(new CustomEvent('runner:gameover', { bubbles: true, detail: summary }));
+        targetEl.dispatchEvent(
+          new CustomEvent("runner:gameover", {
+            bubbles: true,
+            detail: summary,
+          }),
+        );
       }, 1500);
     };
 
     const applyDamage = (amount: number, now: number) => {
-      const actualLost: number = Math.min(state.hp, amount);
+      const actualLost = Math.min(state.hp, amount);
       state.hpLost += actualLost;
       state.hp = Math.max(0, state.hp - amount);
       state.ghostUntil = now + HIT_GHOST_MS;
-      stage.dataset.ghosted = 'true';
-      flashHpDelta(`-${amount}`, 'minus');
+      stage.dataset.ghosted = "true";
+      flashHpDelta(`-${amount}`, "minus");
 
-      const lostLife: boolean = state.hp <= 0;
+      const lostLife = state.hp <= 0;
       triggerHitFlash(amount >= 20 || lostLife);
       triggerStageAndNinjaShake();
-      if (!lostLife) {
-        triggerGhostEntryFeedback();
-      }
+      if (!lostLife) triggerGhostEntryFeedback();
 
       if (lostLife) {
         state.lives = 0;
@@ -1842,49 +2202,51 @@ const {
         state.healCounts[kind] = (state.healCounts[kind] || 0) + 1;
       }
 
-      if (kind === 'mushroom') {
-        healHp(MUSHROOM_HP_HEAL, state.mode === 'playing');
-        spawnPickupPop(x, y, '+', 1);
-      } else if (kind === 'soda') {
-        state.shurikenCharges = Math.min(state.maxShurikenCharges, state.shurikenCharges + 1);
-        spawnPickupPop(x, y, '++', 2);
-      } else if (kind === 'shield') {
+      if (kind === "mushroom") {
+        healHp(MUSHROOM_HP_HEAL, state.mode === "playing");
+        spawnPickupPop(x, y, "+", 1);
+      } else if (kind === "soda") {
+        state.shurikenCharges = Math.min(
+          state.maxShurikenCharges,
+          state.shurikenCharges + 1,
+        );
+        spawnPickupPop(x, y, "++", 2);
+      } else if (kind === "shield") {
         state.shieldHits = 1;
         state.shieldUntil = now + SHIELD_DURATION_MS;
-        stage.dataset.shielded = 'true';
-        if (state.mode === 'playing') flashHpDelta('10s SHD', 'shield');
-        spawnPickupPop(x, y, '++', 2);
-      } else if (kind === 'reset') {
-        state.resetCharges = Math.min(state.maxResetCharges, state.resetCharges + 1);
-        if (state.mode === 'playing') flashHpDelta('+EMP', 'reset');
-        spawnPickupPop(x, y, '+++', 3);
-      } else if (kind === 'pizza') {
-        healHp(100, state.mode === 'playing');
+        stage.dataset.shielded = "true";
+        if (state.mode === "playing") flashHpDelta("10s SHD", "shield");
+        spawnPickupPop(x, y, "++", 2);
+      } else if (kind === "reset") {
+        state.resetCharges = Math.min(
+          state.maxResetCharges,
+          state.resetCharges + 1,
+        );
+        if (state.mode === "playing") flashHpDelta("+EMP", "reset");
+        spawnPickupPop(x, y, "+++", 3);
+      } else if (kind === "pizza") {
+        healHp(100, state.mode === "playing");
         state.shurikenCharges = state.maxShurikenCharges;
         state.shurikenRegenSec = 0;
-        spawnPickupPop(x, y, '+++', 3);
+        spawnPickupPop(x, y, "+++", 3);
       }
     };
 
     const triggerMasterReset = (now: number) => {
-      if (state.mode !== 'playing' || now < state.downUntil) return false;
+      if (state.mode !== "playing" || now < state.downUntil) return false;
       if (state.resetCharges <= 0) return false;
 
       state.resetCharges -= 1;
       state.slowUntil = 0;
-      stage.dataset.slowed = 'false';
+      stage.dataset.slowed = "false";
 
-      const stageRect = stage.getBoundingClientRect();
-      const ninjaRect = jumper.getBoundingClientRect();
-      const rawNinjaX = ninjaRect.left - stageRect.left + ninjaRect.width * 0.5;
-      const centerX =
-        Number.isFinite(rawNinjaX) && rawNinjaX > 0 ? rawNinjaX : Math.round((stage.clientWidth || 640) * 0.22);
-      const centerY = 14 + state.altitude + 20;
       const stageW = stage.clientWidth || 640;
+      const centerX = Math.round(getNinjaLocalX(stageW));
+      const centerY = 14 + state.altitude + 20;
       const targetX = Math.round(centerX + (stageW - centerX) * 0.65);
 
-      const orbEl = document.createElement('span');
-      orbEl.className = 'reset-orb';
+      const orbEl = document.createElement("span");
+      orbEl.className = "reset-orb";
       orbEl.style.left = `${centerX.toFixed(1)}px`;
       orbEl.style.bottom = `${centerY.toFixed(1)}px`;
       shurikenLane.appendChild(orbEl);
@@ -1904,11 +2266,15 @@ const {
       return true;
     };
 
-    const detonateMasterReset = (now: number, centerX: number, centerY: number) => {
-      const deadBugs: RunnerEntity[] = [];
+    const detonateMasterReset = (
+      now: number,
+      centerX: number,
+      centerY: number,
+    ) => {
+      const deadBugs: any[] = [];
       for (let i = state.entities.length - 1; i >= 0; i--) {
         const ent = state.entities[i];
-        if (ent.category === 'bug') {
+        if (ent.category === "bug") {
           recordBugCleared(String(ent.kind));
           startBugFlipFall(ent);
           deadBugs.push(ent);
@@ -1918,21 +2284,21 @@ const {
 
       const blownBugs = deadBugs.length;
       for (const b of deadBugs) {
-        spawnBugDeathPop(b.x, b.y, String(b.kind), 'emp', blownBugs);
+        spawnBugDeathPop(b.x, b.y, String(b.kind), "emp", blownBugs);
       }
 
       state.resetBonusPoints += 100 + blownBugs * 25;
       trimShieldOnBugZap(now);
       triggerResetFlash();
       triggerStageAndNinjaShake();
-      flashHpDelta(`360-${blownBugs}`, 'reset');
+      flashHpDelta(`360-${blownBugs}`, "reset");
 
-      const ringEl = document.createElement('span');
-      ringEl.className = 'emp-ring';
+      const ringEl = document.createElement("span");
+      ringEl.className = "emp-ring";
       ringEl.style.left = `${centerX.toFixed(1)}px`;
       ringEl.style.bottom = `${centerY.toFixed(1)}px`;
-      ringEl.style.transform = 'scale(0.35)';
-      ringEl.style.opacity = '1';
+      ringEl.style.transform = "scale(0.35)";
+      ringEl.style.opacity = "1";
       shurikenLane.appendChild(ringEl);
 
       state.empRings.push({
@@ -1944,29 +2310,51 @@ const {
     };
 
     const startJump = (now: number) => {
-      if ((state.mode !== 'playing' && state.mode !== 'attract') || now < state.downUntil) return;
+      if (
+        (state.mode !== "playing" && state.mode !== "attract") ||
+        now < state.downUntil
+      )
+        return;
       if (state.altitude <= 0 && !state.isAirborne) {
+        state.isCrouching = false;
         state.isAirborne = true;
         state.vy = JUMP_VELOCITY;
       }
     };
 
+    const setCrouch = (crouching: boolean, now: number) => {
+      if (
+        (state.mode !== "playing" && state.mode !== "attract") ||
+        now < state.downUntil
+      ) {
+        if (!crouching) state.isCrouching = false;
+        return;
+      }
+      state.isCrouching = crouching;
+    };
+
     const shootShuriken = (now: number) => {
-      if ((state.mode !== 'playing' && state.mode !== 'attract') || now < state.downUntil) return;
-      if (now < state.shurikenCooldownUntil || state.shurikenCharges <= 0) return;
+      if (
+        (state.mode !== "playing" && state.mode !== "attract") ||
+        now < state.downUntil
+      )
+        return;
+      if (now < state.shurikenCooldownUntil || state.shurikenCharges <= 0)
+        return;
 
       state.shurikenCharges -= 1;
       state.shurikenCooldownUntil = now + SHURIKEN_COOLDOWN_MS;
 
-      const stageRect = stage.getBoundingClientRect();
-      const ninjaRect = jumper.getBoundingClientRect();
-      const rawX = ninjaRect.right - stageRect.left - 2;
-      const startX = Number.isFinite(rawX) && rawX > 0 ? rawX : Math.round((stage.clientWidth || 640) * 0.24);
-      const startY = 14 + state.altitude;
+      const stageW = stage.clientWidth || 640;
+      const startX = Math.round(getNinjaLocalX(stageW) + 12);
+      const startY =
+        14 +
+        state.altitude +
+        (state.isCrouching && state.altitude <= 0 ? 4 : 8);
 
-      const el = document.createElement('span');
-      el.className = 'shuriken';
-      el.innerHTML = getShurikenSvg();
+      const el = document.createElement("span");
+      el.className = "shuriken";
+      el.innerHTML = svgShuriken();
       el.style.left = `${startX.toFixed(1)}px`;
       el.style.bottom = `${startY.toFixed(1)}px`;
       shurikenLane.appendChild(el);
@@ -1975,22 +2363,25 @@ const {
     };
 
     const syncHud = (now: number) => {
-      const isDowned = now < state.downUntil || state.mode === 'dying' || state.mode === 'demo-downed';
-      const isShielded = state.shieldHits > 0 && now < state.shieldUntil && !isDowned;
+      const isDowned =
+        now < state.downUntil ||
+        state.mode === "dying" ||
+        state.mode === "demo-downed";
+      const isAirborne = state.altitude > 0;
+      const isCrouching = state.isCrouching && !isAirborne && !isDowned;
+      const isShielded =
+        state.shieldHits > 0 && now < state.shieldUntil && !isDowned;
       if (!isShielded && state.shieldHits > 0) {
         state.shieldHits = 0;
         state.shieldUntil = 0;
       }
 
-      const resets: number = Math.max(0, state.resetCharges);
-      if (resetBadgeEl) {
-        resetBadgeEl.classList.toggle('is-empty', resets === 0);
-      }
-      if (resetCountEl) {
-        resetCountEl.textContent = String(resets);
-      }
+      const resets = Math.max(0, state.resetCharges);
+      if (resetBadgeEl) resetBadgeEl.classList.toggle("is-empty", resets === 0);
+      if (resetCountEl) resetCountEl.textContent = String(resets);
 
-      stage.dataset.airborne = String(state.altitude > 0);
+      stage.dataset.airborne = String(isAirborne);
+      stage.dataset.crouching = String(isCrouching);
       stage.dataset.downed = String(isDowned);
       stage.dataset.shielded = String(isShielded);
       stage.dataset.ghosted = String(now < state.ghostUntil && !isDowned);
@@ -1998,19 +2389,33 @@ const {
       stage.dataset.elapsed = state.elapsedSec.toFixed(1);
       stage.dataset.hp = String(Math.round(state.hp));
 
+      jumper.dataset.jumpState = isAirborne
+        ? "air"
+        : isCrouching
+          ? "crouch"
+          : "ground";
+
       if (shuPipsEl) {
-        const maxCharges: number = Math.max(1, state.maxShurikenCharges);
-        const charges: number = Math.max(0, Math.min(maxCharges, state.shurikenCharges));
-        const regenRatio: number =
-          charges < maxCharges ? Math.max(0, Math.min(1, state.shurikenRegenSec / SHURIKEN_REGEN_SEC)) : 0;
+        const maxCharges = Math.max(1, state.maxShurikenCharges);
+        const charges = Math.max(
+          0,
+          Math.min(maxCharges, state.shurikenCharges),
+        );
+        const regenRatio =
+          charges < maxCharges
+            ? Math.max(
+                0,
+                Math.min(1, state.shurikenRegenSec / SHURIKEN_REGEN_SEC),
+              )
+            : 0;
         const regenPct = `${(regenRatio * 100).toFixed(1)}%`;
 
         if (shuPipsEl.childElementCount !== maxCharges) {
-          shuPipsEl.textContent = '';
+          shuPipsEl.textContent = "";
           for (let k = 0; k < maxCharges; k++) {
-            const star = document.createElement('i');
-            star.className = 'shu-star';
-            star.textContent = '★';
+            const star = document.createElement("i");
+            star.className = "shu-star";
+            star.textContent = "★";
             shuPipsEl.appendChild(star);
           }
         }
@@ -2019,96 +2424,99 @@ const {
           const starEl = shuPipsEl.children[idx] as HTMLElement;
           const isReady = idx < charges;
           const isCharging = idx === charges && charges < maxCharges;
-
-          starEl.classList.toggle('is-ready', isReady);
-          starEl.classList.toggle('is-charging', isCharging);
-          if (isCharging) {
-            starEl.style.setProperty('--regen-pct', regenPct);
-          } else {
-            starEl.style.removeProperty('--regen-pct');
-          }
+          starEl.classList.toggle("is-ready", isReady);
+          starEl.classList.toggle("is-charging", isCharging);
+          if (isCharging) starEl.style.setProperty("--regen-pct", regenPct);
+          else starEl.style.removeProperty("--regen-pct");
         }
       }
       if (hpFill) hpFill.style.width = `${Math.round(state.hp)}%`;
-      if (coinsEl) coinsEl.textContent = String(getLiveScore()).padStart(4, '0');
+      if (coinsEl)
+        coinsEl.textContent = String(getLiveScore()).padStart(4, "0");
       if (pauseBtn) {
-        pauseBtn.textContent = state.mode === 'paused' ? '▶' : 'II';
-        pauseBtn.setAttribute('aria-label', state.mode === 'paused' ? 'Resume game' : 'Pause game');
+        pauseBtn.textContent = state.mode === "paused" ? "▶" : "II";
+        pauseBtn.setAttribute(
+          "aria-label",
+          state.mode === "paused" ? "Resume game" : "Pause game",
+        );
       }
     };
 
     const loop = (now: number) => {
+      if (!stage.isConnected) return;
+
       const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTick) / 1000));
       state.lastTick = now;
 
       const isActiveSim =
-        state.mode === 'playing' ||
-        state.mode === 'attract' ||
-        state.mode === 'dying' ||
-        state.mode === 'demo-downed';
+        state.mode === "playing" ||
+        state.mode === "attract" ||
+        state.mode === "dying" ||
+        state.mode === "demo-downed";
 
-      const isFrozenPose = state.mode === 'dying' || state.mode === 'demo-downed';
+      const isFrozenPose =
+        state.mode === "dying" || state.mode === "demo-downed";
 
       if (isActiveSim) {
-        const speed: number =
-          (185 + Math.min(95, state.elapsedSec * 1.6)) * (now < state.slowUntil ? 0.56 : 1);
+        const speed =
+          (185 + Math.min(95, state.elapsedSec * 1.6)) *
+          (now < state.slowUntil ? 0.56 : 1);
 
         if (!isFrozenPose) {
           state.elapsedSec += dt;
           state.distancePx += speed * dt;
 
-          const milestones: number = Math.floor(state.elapsedSec / MILESTONE_STEP_SEC);
+          const milestones = Math.floor(state.elapsedSec / MILESTONE_STEP_SEC);
           if (milestones > state.milestoneCount) {
             state.milestoneCount = milestones;
-            healHp(MILESTONE_HP_BONUS, state.mode === 'playing');
+            healHp(MILESTONE_HP_BONUS, state.mode === "playing");
           }
         }
 
         const stageW = stage.clientWidth || 640;
 
-        if (state.mode === 'attract') {
-          const ninjaAnchorX = stageW * 0.22;
+        if (state.mode === "attract") {
+          const ninjaAnchorX = getNinjaLocalX(stageW);
           let shouldJumpNow = false;
+          let shouldCrouchNow = false;
           let shouldShootNow = false;
 
           for (const ent of state.entities) {
             const ex = ent.x;
             const ey = ent.y;
             const entSpeed = Math.max(40, ent.speed || speed);
-
             if (ex <= ninjaAnchorX - 12 || ex > ninjaAnchorX + 230) continue;
             const ttc = (ex - ninjaAnchorX) / entSpeed;
 
-            if (ent.category === 'bug') {
-              if (state.shurikenCharges >= 2 && ttc > 0.12 && ttc < 0.68 && Math.random() < 0.2) {
+            if (ent.category === "bug") {
+              if (
+                state.shurikenCharges >= 2 &&
+                ttc > 0.12 &&
+                ttc < 0.68 &&
+                Math.random() < 0.2
+              ) {
                 shouldShootNow = true;
               }
-
-              if (ey <= 24 && ttc > 0.15 && ttc < 0.34 && state.altitude <= 0) {
+              if (ey <= 22 && ttc > 0.15 && ttc < 0.34 && state.altitude <= 0) {
                 shouldJumpNow = true;
-              }
-            }
-
-            if ((ent.category === 'loot' || ent.category === 'heal') && ey >= 20 && ey <= 42) {
-              const hazardNearPickup = state.entities.some(
-                (other: RunnerEntity) =>
-                  other.category === 'bug' &&
-                  Math.abs(other.x - ex) < 52 &&
-                  other.y + other.height >= ey - 8
-              );
-              if (!hazardNearPickup && ttc > 0.15 && ttc < 0.32 && state.altitude <= 0) {
-                shouldJumpNow = true;
+              } else if (
+                ey > 22 &&
+                ey < 46 &&
+                ttc > 0.12 &&
+                ttc < 0.42 &&
+                state.altitude <= 0
+              ) {
+                shouldCrouchNow = true;
               }
             }
           }
 
           if (shouldJumpNow && state.altitude <= 0) {
             startJump(now);
+          } else {
+            setCrouch(shouldCrouchNow && state.altitude <= 0, now);
           }
-
-          if (shouldShootNow) {
-            shootShuriken(now);
-          }
+          if (shouldShootNow) shootShuriken(now);
         }
 
         if (!isFrozenPose) {
@@ -2124,9 +2532,13 @@ const {
 
           state.nextBugIn -= dt;
           if (state.nextBugIn <= 0) {
-            const bugCount = state.entities.filter((e: RunnerEntity) => e.category === 'bug').length;
+            const bugCount = state.entities.filter(
+              (e: any) => e.category === "bug",
+            ).length;
             if (bugCount < 6) spawnBug(speed);
-            state.nextBugIn = Math.max(0.35, 0.72 - state.elapsedSec * 0.012) + Math.random() * 0.55;
+            state.nextBugIn =
+              Math.max(0.35, 0.72 - state.elapsedSec * 0.012) +
+              Math.random() * 0.55;
           }
 
           state.nextLootIn -= dt;
@@ -2142,7 +2554,8 @@ const {
           }
 
           if (state.altitude > 0 || state.vy > 0) {
-            state.vy -= JUMP_GRAVITY * dt;
+            const gravityMult = state.isCrouching && state.vy < 0 ? 1.65 : 1;
+            state.vy -= JUMP_GRAVITY * gravityMult * dt;
             state.altitude += state.vy * dt;
             if (state.altitude >= MAX_JUMP_ALTITUDE) {
               state.altitude = MAX_JUMP_ALTITUDE;
@@ -2158,34 +2571,45 @@ const {
           jumper.style.transform = `translate3d(0, ${(-state.altitude).toFixed(1)}px, 0)`;
         }
 
+        // Compute bounds in unscaled local game coordinates so 1440p+ zoom stays 1:1
+        const zoomScale = getZoomScale();
         const stageRect = stage.getBoundingClientRect();
         const nRect = jumper.getBoundingClientRect();
-        const nLeft = nRect.left - stageRect.left + 8;
-        const nRight = nRect.right - stageRect.left - 8;
+        const rawCenterX =
+          ((nRect.left + nRect.right - stageRect.left * 2) * 0.5) / zoomScale;
+        const centerX =
+          Number.isFinite(rawCenterX) && rawCenterX > 0
+            ? rawCenterX
+            : getNinjaLocalX(stageW);
+        const crouchActive =
+          state.isCrouching && state.altitude <= 0 && !isFrozenPose;
+        const nLeft = centerX - 11;
+        const nRight = centerX + 11;
         const nBottom = state.altitude;
-        const nTop = state.altitude + 42;
-        const ghosted = now < state.ghostUntil || now < state.downUntil || isFrozenPose;
+        const nTop = state.altitude + (crouchActive ? 22 : 42);
+        const ghosted =
+          now < state.ghostUntil || now < state.downUntil || isFrozenPose;
         const shielded = state.shieldHits > 0 && now < state.shieldUntil;
 
         for (let i = state.entities.length - 1; i >= 0; i--) {
           const ent = state.entities[i];
-          if (!isFrozenPose) {
-            ent.x = Number(ent.x) - Number(ent.speed) * dt;
-          }
+          if (!isFrozenPose) ent.x = Number(ent.x) - Number(ent.speed) * dt;
           const ex = ent.x;
 
           let ey = Number(ent.y) || 0;
-          if (ent.category === 'bug') {
+          if (ent.category === "bug") {
             if ((ent.waveAmp || 0) > 0 && !isFrozenPose) {
               ey =
                 (ent.baseY || 0) +
-                Math.sin(now * 0.0035 * (ent.waveFreq || 1) + (ent.wavePhase || 0)) *
+                Math.sin(
+                  now * 0.0035 * (ent.waveFreq || 1) + (ent.wavePhase || 0),
+                ) *
                   (ent.waveAmp || 0);
             } else if (!isFrozenPose) {
               ey = ent.baseY || 0;
             }
             ent.y = ey;
-          } else if (ent.category === 'loot' && !isFrozenPose) {
+          } else if (ent.category === "loot" && !isFrozenPose) {
             ey = Number(ent.y) + Math.sin(now * 0.005 + ent.bobPhase) * 2;
           }
 
@@ -2208,13 +2632,14 @@ const {
           const orb = state.resetOrbs[i];
           orb.x = Math.min(orb.targetX, orb.x + 560 * dt);
           const span = Math.max(1, orb.targetX - orb.startX);
-          const progress = Math.max(0, Math.min(1, (orb.x - orb.startX) / span));
+          const progress = Math.max(
+            0,
+            Math.min(1, (orb.x - orb.startX) / span),
+          );
           const arcHeight = Math.sin(progress * Math.PI) * 34;
           orb.y = orb.startY * (1 - progress) + 6 + arcHeight;
-
           orb.el.style.left = `${orb.x.toFixed(1)}px`;
           orb.el.style.bottom = `${orb.y.toFixed(1)}px`;
-
           if (orb.x >= orb.targetX) {
             detonateMasterReset(now, orb.centerX, orb.centerY);
             orb.el.remove();
@@ -2226,8 +2651,7 @@ const {
           const ring = state.empRings[i];
           ring.age += dt;
           const t = Math.min(1, ring.age / ring.duration);
-          const scale = 0.35 + t * 14;
-          ring.el.style.transform = `scale(${scale.toFixed(2)})`;
+          ring.el.style.transform = `scale(${(0.35 + t * 14).toFixed(2)})`;
           ring.el.style.opacity = String(Math.max(0, 1 - t));
           if (ring.age >= ring.duration) {
             ring.el.remove();
@@ -2246,16 +2670,24 @@ const {
           if (!hit) {
             for (let j = state.entities.length - 1; j >= 0; j--) {
               const ent = state.entities[j];
-              if (ent.category !== 'bug') continue;
-              if (sx + 14 >= ent.x && sx <= ent.x + ent.width && sy + 12 >= ent.y && sy <= ent.y + ent.height + 6) {
+              if (ent.category !== "bug") continue;
+              if (
+                sx + 14 >= ent.x &&
+                sx <= ent.x + ent.width &&
+                sy + 12 >= ent.y &&
+                sy <= ent.y + ent.height + 6
+              ) {
                 hit = true;
                 ent.hp -= 1;
-                ent.el.classList.add('is-damaged');
-                window.setTimeout(() => ent.el.classList.remove('is-damaged'), 90);
+                ent.el.classList.add("is-damaged");
+                window.setTimeout(
+                  () => ent.el.classList.remove("is-damaged"),
+                  90,
+                );
                 if (ent.hp <= 0) {
                   const bKind = String(ent.kind);
                   recordBugCleared(bKind);
-                  spawnBugDeathPop(ent.x, ent.y, bKind, 'shuriken');
+                  spawnBugDeathPop(ent.x, ent.y, bKind, "shuriken");
                   trimShieldOnBugZap(now);
                   startBugFlipFall(ent);
                   state.entities.splice(j, 1);
@@ -2286,26 +2718,27 @@ const {
 
           if (isFrozenPose) continue;
 
-          if (ex < nRight && ex + ew > nLeft && ey < nTop && ey + eh > nBottom) {
-            if (ent.category === 'loot') {
+          if (
+            ex < nRight &&
+            ex + ew > nLeft &&
+            ey < nTop &&
+            ey + eh > nBottom
+          ) {
+            if (ent.category === "loot") {
               if (!ghosted) {
                 const lKind = String(ent.kind);
-                const coins = lKind === 'floppy' ? 1 : lKind === 'vhs' ? 2 : 5;
+                const coins = lKind === "floppy" ? 1 : lKind === "vhs" ? 2 : 5;
                 state.coins += coins;
                 recordLootPicked(lKind);
-                if (lKind === 'walkman') {
-                  spawnPickupPop(ex, ey, '+++', 3);
-                } else if (lKind === 'vhs') {
-                  spawnPickupPop(ex, ey, '++', 2);
-                } else {
-                  spawnPickupPop(ex, ey, '+', 1);
-                }
+                if (lKind === "walkman") spawnPickupPop(ex, ey, "+++", 3);
+                else if (lKind === "vhs") spawnPickupPop(ex, ey, "++", 2);
+                else spawnPickupPop(ex, ey, "+", 1);
                 eEl.remove();
                 state.entities.splice(i, 1);
               }
               continue;
             }
-            if (ent.category === 'heal') {
+            if (ent.category === "heal") {
               applyPickup(String(ent.kind), ex, ey, now);
               eEl.remove();
               state.entities.splice(i, 1);
@@ -2318,9 +2751,12 @@ const {
               state.vy = BOUNCE_VELOCITY;
               state.isAirborne = true;
               recordBugCleared(bKind);
-              spawnBugDeathPop(ex, ey, bKind, 'stomp');
-              state.shurikenCharges = Math.min(state.maxShurikenCharges, state.shurikenCharges + 1);
-              healHp(BOUNCE_HP_BONUS, state.mode === 'playing');
+              spawnBugDeathPop(ex, ey, bKind, "stomp");
+              state.shurikenCharges = Math.min(
+                state.maxShurikenCharges,
+                state.shurikenCharges + 1,
+              );
+              healHp(BOUNCE_HP_BONUS, state.mode === "playing");
               trimShieldOnBugZap(now);
               startBugFlipFall(ent);
               state.entities.splice(i, 1);
@@ -2333,22 +2769,22 @@ const {
               state.shieldHits = 0;
               state.shieldUntil = 0;
               state.ghostUntil = now + HIT_GHOST_MS;
-              stage.dataset.shielded = 'false';
-              stage.dataset.ghosted = 'true';
+              stage.dataset.shielded = "false";
+              stage.dataset.ghosted = "true";
               triggerGhostEntryFeedback();
-              if (state.mode === 'playing') flashHpDelta('BLOCK', 'shield');
+              if (state.mode === "playing") flashHpDelta("BLOCK", "shield");
               startBugFlipFall(ent);
               state.entities.splice(i, 1);
               continue;
             }
 
-            if (ent.kind === 'heapdump') {
+            if (ent.kind === "heapdump") {
               state.slowUntil = now + 1200;
               applyDamage(30, now);
-            } else if (ent.kind === 'oom') {
+            } else if (ent.kind === "oom") {
               state.slowUntil = now + 1500;
               applyDamage(12, now);
-            } else if (ent.kind === 'stackoverflow') {
+            } else if (ent.kind === "stackoverflow") {
               applyDamage(35, now);
             } else {
               applyDamage(20, now);
@@ -2364,27 +2800,34 @@ const {
     };
 
     const togglePause = () => {
-      if (state.mode === 'playing') {
-        stage.dispatchEvent(new CustomEvent('runner:request-pause', { bubbles: true }));
-      } else if (state.mode === 'paused') {
-        stage.dispatchEvent(new CustomEvent('runner:request-resume', { bubbles: true }));
+      if (state.mode === "playing") {
+        stage.dispatchEvent(
+          new CustomEvent("runner:request-pause", { bubbles: true }),
+        );
+      } else if (state.mode === "paused") {
+        stage.dispatchEvent(
+          new CustomEvent("runner:request-resume", { bubbles: true }),
+        );
       }
     };
 
-    pauseBtn?.addEventListener('pointerdown', (e) => e.stopPropagation());
-    pauseBtn?.addEventListener('click', (e) => {
+    pauseBtn?.addEventListener("pointerdown", (e) => e.stopPropagation());
+    pauseBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       togglePause();
     });
 
     const handlePointerDown = (e: Event) => {
+      if (!stage.isConnected) return;
       const ptr = e as PointerEvent;
-      if (state.mode !== 'playing') return;
+      if (state.mode !== "playing") return;
       const targetEl = ptr.target as HTMLElement | null;
-      if (targetEl && targetEl.closest('button, [data-attract-overlay]')) return;
+      if (targetEl && targetEl.closest("button, [data-attract-overlay]"))
+        return;
+      if (root && !root.contains(targetEl)) return;
 
-      const isTouch = ptr.pointerType === 'touch' || ptr.pointerType === 'pen';
-      const isMobileView = window.matchMedia('(max-width: 768px)').matches;
+      const isTouch = ptr.pointerType === "touch" || ptr.pointerType === "pen";
+      const isMobileView = window.matchMedia("(max-width: 768px)").matches;
       const now = performance.now();
 
       if (isTouch || isMobileView) {
@@ -2396,15 +2839,17 @@ const {
           shootShuriken(now);
           clearMobileResetHold();
           state.mobileResetTimer = window.setTimeout(() => {
-            if (state.mode === 'playing') {
-              state.mobileResetTriggered = triggerMasterReset(performance.now());
+            if (state.mode === "playing") {
+              state.mobileResetTriggered = triggerMasterReset(
+                performance.now(),
+              );
             }
           }, MOBILE_RESET_HOLD_MS);
         }
         return;
       }
 
-      if (ptr.pointerType === 'mouse' && ptr.button === 0) {
+      if (ptr.pointerType === "mouse" && ptr.button === 0) {
         shootShuriken(now);
       }
     };
@@ -2413,80 +2858,128 @@ const {
       clearMobileResetHold();
     };
 
-    window.addEventListener('pointerdown', handlePointerDown, { passive: false });
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', clearMobileResetHold);
+    const isCrouchKey = (kb: KeyboardEvent) =>
+      kb.code === "ArrowDown" ||
+      kb.key === "ArrowDown" ||
+      kb.code === "KeyS" ||
+      kb.key.toLowerCase() === "s";
 
-    stage.addEventListener('contextmenu', (e: Event) => {
-      if (state.mode === 'playing') {
-        e.preventDefault();
-        e.stopPropagation();
+    const handleKeyDown = (e: Event) => {
+      if (!stage.isConnected) return;
+      const kb = e as KeyboardEvent;
+      const target = kb.target as HTMLElement | null;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const inInput = Boolean(
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable),
+      );
+      const inTerminal = Boolean(
+        target?.closest("[data-terminal-root], #terminal") ||
+        activeEl?.closest("[data-terminal-root], #terminal"),
+      );
+      if (inInput || inTerminal) return;
+
+      if (
+        kb.code === "Space" ||
+        kb.key === " " ||
+        kb.code === "KeyW" ||
+        kb.key.toLowerCase() === "w"
+      ) {
+        kb.preventDefault();
+        if (state.mode === "playing" && !kb.repeat) {
+          startJump(performance.now());
+        }
+      } else if (isCrouchKey(kb)) {
+        kb.preventDefault();
+        if (state.mode === "playing") {
+          setCrouch(true, performance.now());
+        }
+      }
+    };
+
+    const handleKeyUp = (e: Event) => {
+      const kb = e as KeyboardEvent;
+      if (isCrouchKey(kb)) {
+        setCrouch(false, performance.now());
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown, {
+      passive: false,
+    });
+    document.addEventListener("pointerup", handlePointerUp);
+    document.addEventListener("pointercancel", clearMobileResetHold);
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keyup", handleKeyUp);
+    window.addEventListener("blur", () => {
+      clearMobileResetHold();
+      setCrouch(false, performance.now());
+    });
+
+    stage.addEventListener("contextmenu", (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (state.mode === "playing") {
         triggerMasterReset(performance.now());
-      } else if (state.mode === 'paused') {
-        e.preventDefault();
-        e.stopPropagation();
+      } else if (state.mode === "paused") {
         togglePause();
       }
     });
 
-    window.addEventListener('keydown', (e: Event) => {
-      const kb = e as KeyboardEvent;
-      const target = kb.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
-      if (state.mode !== 'playing') return;
-      if (kb.code === 'Space' || kb.key === ' ') {
-        kb.preventDefault();
-        if (!kb.repeat) startJump(performance.now());
-      }
-    });
-
-    window.addEventListener('blur', clearMobileResetHold);
-
-    root?.addEventListener('attract:start', () => {
+    const startPlayingFromOverlay = () => {
       clearPendingTimers();
-      if (
-        state.mode === 'attract' ||
-        state.mode === 'demo-downed' ||
-        state.mode === 'demo-resetting' ||
-        state.mode === 'gameover' ||
-        state.mode === 'loading' ||
-        state.mode === 'off'
-      ) {
-        resetRun('playing');
-      } else if (state.mode === 'paused') {
-        state.mode = 'playing';
-        stage.classList.remove('is-paused');
-      }
+      resetRun("playing");
+      state.mode = "playing";
       state.lastTick = performance.now();
       const active = document.activeElement as HTMLElement | null;
       if (active && active.blur) active.blur();
       stage.focus({ preventScroll: true });
+      syncHud(state.lastTick);
+    };
+
+    root?.addEventListener("attract:start", () => {
+      if (state.mode === "paused") {
+        state.mode = "playing";
+        state.lastTick = performance.now();
+        stage.classList.remove("is-paused");
+        stage.focus({ preventScroll: true });
+        syncHud(state.lastTick);
+        return;
+      }
+      startPlayingFromOverlay();
     });
 
-    root?.addEventListener('attract:pause', () => {
-      if (state.mode === 'playing') {
-        state.mode = 'paused';
+    root?.addEventListener("attract:pause", () => {
+      if (state.mode === "playing") {
+        state.mode = "paused";
+        state.isCrouching = false;
+        stage.dataset.crouching = "false";
         clearMobileResetHold();
-        stage.classList.add('is-paused');
+        stage.classList.add("is-paused");
+        syncHud(performance.now());
       }
     });
 
-    root?.addEventListener('attract:restart', () => {
-      clearPendingTimers();
-      resetRun('playing');
-      state.lastTick = performance.now();
-      const active = document.activeElement as HTMLElement | null;
-      if (active && active.blur) active.blur();
-      stage.focus({ preventScroll: true });
+    root?.addEventListener("attract:restart", () => {
+      startPlayingFromOverlay();
     });
 
-    root?.addEventListener('attract:demo', () => {
+    root?.addEventListener("attract:demo", () => {
       runDemoDownedThenReset(performance.now());
     });
 
-    emitCycleMode('off');
+    emitCycleMode("off");
     startTvPowerCycle();
     syncHud(performance.now());
     window.requestAnimationFrame(loop);
-  }
+  };
+
+  const mountAllStages = () => {
+    document.querySelectorAll<HTMLElement>(".arcade-stage").forEach(mountStage);
+  };
+
+  mountAllStages();
+  document.addEventListener("astro:page-load", mountAllStages);
 </script>

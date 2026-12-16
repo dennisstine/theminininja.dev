@@ -1,0 +1,40 @@
+# ==============================================================================
+# Workflow: Dev Branch Push Checks (`dev-branch-push-checks.yml`)
+#
+# Purpose:
+#   Runs full web (`apps/web`) and Rust Worker (`workers/theminininja-api`)
+#   verification on pushes to `-dev.*` branches (for example `1.0.0-dev.0` or
+#   `feature/foo-dev.1`), giving fast feedback on lint/formatting, type checks,
+#   tests, coverage, and builds without touching `main` or publishing releases.
+#
+# Behavior:
+#   - Delegates all verification jobs (`web` and `worker`) to
+#     `./.github/workflows/shared-verify.yml` so checks stay in sync with
+#     `ci-release.yml`.
+#   - Enables Codecov uploads (`upload_coverage: true`) with separate `web`
+#     and `worker` flags, and uploads raw `lcov.info` workflow artifacts
+#     (`upload_lcov_artifacts: true`) for inspecting run-level coverage.
+#
+# Required Secrets:
+#   - `CODECOV_TOKEN`: Repository secret used by `codecov/codecov-action` to
+#     publish `web` and `worker` coverage reports.
+# ==============================================================================
+name: "Dev Branch Push Checks"
+
+on:
+  push:
+    branches:
+      - "*-dev.*"
+      - "**/*-dev.*"
+
+jobs:
+  # Invokes the shared verification workflow in parallel for `web` and `worker`.
+  # If either side fails, the `verify` job fails.
+  verify:
+    uses: "./.github/workflows/verify-monorepo.yml"
+    with:
+      upload_coverage: true
+      upload_lcov_artifacts: true
+      artifact_retention_days: 5
+    secrets:
+      CODECOV_TOKEN: "${{ secrets.CODECOV_TOKEN }}"
