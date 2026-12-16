@@ -4,13 +4,12 @@
 	"editor.tabSize": 2,
 	"editor.detectIndentation": false,
 	"editor.defaultFormatter": "biomejs.biome",
-	"biome.lsp.bin": "apps/web/node_modules/.bin/biome",
 	"[rust]": {
 		"editor.formatOnSave": false,
 		"editor.defaultFormatter": "rust-lang.rust-analyzer"
 	},
 	"[astro]": {
-		"editor.defaultFormatter": "biomejs.biome"
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	},
 	"[json]": {
 		"editor.formatOnSave": true,
