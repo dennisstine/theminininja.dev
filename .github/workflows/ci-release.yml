@@ -215,9 +215,10 @@ jobs:
           VER: "${{ steps.pub_ver.outputs.version }}"
         run: |
           mkdir -p release-assets
-          (cd apps/web/dist && zip -qr "../../release-assets/theminininja-web-v${VER}.zip" .)
-          (cd workers/theminininja-api/build && zip -qr "../../../release-assets/theminininja-api-worker-v${VER}.zip" .)
-          (cd release-assets && sha256sum *.zip > "SHA256SUMS-v${VER}.txt")
+          ASSETS_DIR="$(pwd)/release-assets"
+          (cd apps/web/dist && zip -qr "$ASSETS_DIR/theminininja-web-v${VER}.zip" .)
+          (cd workers/theminininja-api/build && zip -qr "$ASSETS_DIR/theminininja-api-worker-v${VER}.zip" .)
+          (cd "$ASSETS_DIR" && sha256sum *.zip > "SHA256SUMS-v${VER}.txt")
 
       # Commit version/lockfile updates, push annotated tag `v${VER}` on `main`,
       # and publish the GitHub Release (`--prerelease` for milestones).
