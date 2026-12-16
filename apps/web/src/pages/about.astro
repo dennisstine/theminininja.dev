@@ -3,1185 +3,1153 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 interface CategoryItem {
-	group: string;
-	items: string;
-	note?: string;
+  group: string;
+  items: string;
+  note?: string;
 }
 
 interface GroupRef {
-	targetId: string;
-	prefix: string;
-	linkLabel: string;
-	suffix: string;
+  targetId: string;
+  prefix: string;
+  linkLabel: string;
+  suffix: string;
 }
 
 interface StackGroup {
-	id: string;
-	name: string;
-	summaryHint: string;
-	items: string;
-	note?: string;
-	groupRef?: GroupRef;
-	categories?: CategoryItem[];
+  id: string;
+  name: string;
+  summaryHint: string;
+  items: string;
+  note?: string;
+  groupRef?: GroupRef;
+  categories?: CategoryItem[];
 }
 
 interface FreeTimeItem {
-	label: string;
-	copy: string;
-	link?: {
-		href: string;
-		text: string;
-		afterText?: string;
-	};
-	note?: string;
-	noteLink?: {
-		href: string;
-		text: string;
-		afterText?: string;
-	};
+  label: string;
+  copy: string;
+  link?: {
+    href: string;
+    text: string;
+    afterText?: string;
+  };
+  note?: string;
+  noteLink?: {
+    href: string;
+    text: string;
+    afterText?: string;
+  };
 }
 
 const loadoutSpecs = [
-	{ label: "ARC", value: "Dev -> DevOps", accent: "" },
-	{ label: "EXPERIENCE", value: "15+ Years", accent: "" },
-	{ label: "WORK MODE", value: "100% Remote", accent: "lime" },
-	{ label: "TRAVEL", value: "As Needed", accent: "" },
-	{ label: "OPS", value: "24/7/365", accent: "" },
+  { label: "ARC", value: "Dev -> DevOps", accent: "" },
+  { label: "EXPERIENCE", value: "15+ Years", accent: "" },
+  { label: "WORK MODE", value: "100% Remote", accent: "lime" },
+  { label: "TRAVEL", value: "As Needed", accent: "" },
+  { label: "OPS", value: "24/7/365", accent: "" },
 ];
 
 const languageCategories: CategoryItem[] = [
-	{
-		group: "Backend & Core",
-		items:
-			"Java (with Maven & Gradle), Spring Framework / Boot ideally containerized (Docker/Kubernetes)",
-	},
-	{
-		group: "Scripting & Tooling",
-		items: "Python, Bash",
-	},
-	{
-		group: "Frontend & UI",
-		items: "TypeScript, Node.js, React",
-	},
+  {
+    group: "Backend & Core",
+    items:
+      "Java (with Maven & Gradle), Spring Framework / Boot ideally containerized (Docker/Kubernetes)",
+  },
+  {
+    group: "Scripting & Tooling",
+    items: "Python, Bash",
+  },
+  {
+    group: "Frontend & UI",
+    items: "TypeScript, Node.js, React",
+  },
 ];
 
 const awsCategories: CategoryItem[] = [
-	{
-		group: "Compute",
-		items: "EC2, Lambda, Elastic Beanstalk",
-	},
-	{
-		group: "Containers",
-		items: "ECS, EKS, Fargate, ECR",
-	},
-	{
-		group: "Storage",
-		items: "S3, EBS, S3 Glacier, AWS Backup",
-	},
-	{
-		group: "Databases",
-		items: "RDS, DynamoDB",
-	},
-	{
-		group: "Networking & Content Delivery",
-		items:
-			"VPC, Route 53, CloudFront, API Gateway, Application & Elastic Load Balancing",
-	},
-	{
-		group: "Security, Identity & Compliance",
-		items: "IAM, WAF, GuardDuty",
-	},
-	{
-		group: "Application Integration",
-		items: "SQS, SNS",
-	},
-	{
-		group: "Management, Monitoring & Governance",
-		items: "CloudWatch, CloudTrail, CloudFormation, Secrets Manager",
-	},
+  {
+    group: "Compute",
+    items: "EC2, Lambda, Elastic Beanstalk",
+  },
+  {
+    group: "Containers",
+    items: "ECS, EKS, Fargate, ECR",
+  },
+  {
+    group: "Storage",
+    items: "S3, EBS, S3 Glacier, AWS Backup",
+  },
+  {
+    group: "Databases",
+    items: "RDS, DynamoDB",
+  },
+  {
+    group: "Networking & Content Delivery",
+    items:
+      "VPC, Route 53, CloudFront, API Gateway, Application & Elastic Load Balancing",
+  },
+  {
+    group: "Security, Identity & Compliance",
+    items: "IAM, WAF, GuardDuty",
+  },
+  {
+    group: "Application Integration",
+    items: "SQS, SNS",
+  },
+  {
+    group: "Management, Monitoring & Governance",
+    items: "CloudWatch, CloudTrail, CloudFormation, Secrets Manager",
+  },
 ];
 
 const cicdCategories: CategoryItem[] = [
-	{
-		group: "Source & Pipelines",
-		items: "GitHub, GitHub Actions, GitLab, Jenkins",
-	},
-	{
-		group: "Artifacts, Registry & Auth",
-		items: "Artifactory / Nexus",
-	},
-	{
-		group: "Code Quality & Security Scanning",
-		items: "SonarQube, Trivy, Dependabot",
-	},
+  {
+    group: "Source & Pipelines",
+    items: "GitHub, GitHub Actions, GitLab, Jenkins",
+  },
+  {
+    group: "Artifacts, Registry & Auth",
+    items: "Artifactory / Nexus",
+  },
+  {
+    group: "Code Quality & Security Scanning",
+    items: "SonarQube, Trivy, Dependabot",
+  },
 ];
 
 const reliabilityCategories: CategoryItem[] = [
-	{
-		group: "24/7/365 On-call Support",
-		items:
-			"Currently using PagerDuty for Nagios system & Sumo Logic log alerts",
-	},
-	{
-		group: "Patching & Vulnerability Upkeep",
-		items:
-			"Platform/system patching, emergency updates & vulnerability remediation",
-	},
+  {
+    group: "24/7/365 On-call Support",
+    items:
+      "Currently using PagerDuty for Nagios system & Sumo Logic log alerts",
+  },
+  {
+    group: "Patching & Vulnerability Upkeep",
+    items:
+      "Platform/system patching, emergency updates & vulnerability remediation",
+  },
 ];
 
 const databaseCategories: CategoryItem[] = [
-	{
-		group: "Relational",
-		items: "PostgreSQL, MySQL, Oracle / SQL Server",
-	},
-	{
-		group: "Caching & NoSQL",
-		items: "Redis, Document / NoSQL stores",
-	},
+  {
+    group: "Relational",
+    items: "PostgreSQL, MySQL, Oracle / SQL Server",
+  },
+  {
+    group: "Caching & NoSQL",
+    items: "Redis, Document / NoSQL stores",
+  },
 ];
 
 const exploringCategories: CategoryItem[] = [
-	{
-		group: "Languages & Runtimes",
-		items: "Go, Rust, Astro, Spring Boot with GraalVM",
-	},
-	{
-		group: "Cloud & Edge (Cloudflare)",
-		items: "Cloudflare Pages, Workers, KV, D1, Email Routing",
-		note: "on the todo list",
-	},
-	{
-		group: "Local Containers & OS",
-		items: "Podman, Arch Linux (local Docker runtime)",
-	},
+  {
+    group: "Languages & Runtimes",
+    items: "Go, Rust, Astro, Spring Boot with GraalVM",
+  },
+  {
+    group: "Cloud & Edge (Cloudflare)",
+    items: "Cloudflare Pages, Workers, KV, D1, Email Routing",
+    note: "on the todo list",
+  },
+  {
+    group: "Local Containers & OS",
+    items: "Podman, Arch Linux (local Docker runtime)",
+  },
 ];
 
 const stackGroups: StackGroup[] = [
-	{
-		id: "languages",
-		name: "LANGUAGES & FRAMEWORKS",
-		summaryHint: "DETAILS",
-		items:
-			"Java, Spring Framework / Boot, Python, Bash, TypeScript, Node.js, React",
-		groupRef: {
-			targetId: "exploring",
-			prefix:
-				"Heavily prefer backend development. For things I'm actively trying out or experimenting with, see ",
-			linkLabel: "EXPLORING",
-			suffix: ".",
-		},
-		categories: languageCategories,
-	},
-	{
-		id: "aws",
-		name: "AMAZON WEB SERVICES",
-		summaryHint: "DETAILS",
-		items:
-			"Categorized AWS services across compute, containers, storage, databases, networking, security, integration, and ops.",
-		categories: awsCategories,
-	},
-	{
-		id: "cicd",
-		name: "CI/CD & QUALITY",
-		summaryHint: "DETAILS",
-		items:
-			"GitHub, GitHub Actions, GitLab, Jenkins, Artifactory / Nexus, SonarQube, Trivy, Dependabot",
-		note: "With pipeline secrets used for private Java, npm & Docker registry credentials",
-		categories: cicdCategories,
-	},
-	{
-		id: "reliability",
-		name: "RELIABILITY & SECURITY",
-		summaryHint: "DETAILS",
-		items:
-			"24/7/365 on-call support, PagerDuty, Nagios, Sumo Logic, platform/system patching, vulnerability upkeep",
-		categories: reliabilityCategories,
-	},
-	{
-		id: "databases",
-		name: "DATABASES & STORAGE",
-		summaryHint: "DETAILS",
-		items:
-			"PostgreSQL, MySQL, Oracle / SQL Server, Redis, Document / NoSQL stores",
-		groupRef: {
-			targetId: "aws",
-			prefix:
-				"Currently in AWS as either AWS-native or EC2-based (like our SQL Server) — see ",
-			linkLabel: "AWS",
-			suffix: ".",
-		},
-		categories: databaseCategories,
-	},
-	{
-		id: "exploring",
-		name: "EXPLORING",
-		summaryHint: "DETAILS",
-		items:
-			"Go, Rust, Astro, Spring Boot with GraalVM, Cloudflare Pages/Workers/KV/D1/Email Routing, Podman, Arch Linux",
-		note: "Side-project tinkering and experimentation—not core day-to-day production stack.",
-		categories: exploringCategories,
-	},
+  {
+    id: "languages",
+    name: "LANGUAGES & FRAMEWORKS",
+    summaryHint: "DETAILS",
+    items:
+      "Java, Spring Framework / Boot, Python, Bash, TypeScript, Node.js, React",
+    groupRef: {
+      targetId: "exploring",
+      prefix:
+        "Heavily prefer backend development. For things I'm actively trying out or experimenting with, see ",
+      linkLabel: "EXPLORING",
+      suffix: ".",
+    },
+    categories: languageCategories,
+  },
+  {
+    id: "aws",
+    name: "AMAZON WEB SERVICES",
+    summaryHint: "DETAILS",
+    items:
+      "Categorized AWS services across compute, containers, storage, databases, networking, security, integration, and ops.",
+    categories: awsCategories,
+  },
+  {
+    id: "cicd",
+    name: "CI/CD & QUALITY",
+    summaryHint: "DETAILS",
+    items:
+      "GitHub, GitHub Actions, GitLab, Jenkins, Artifactory / Nexus, SonarQube, Trivy, Dependabot",
+    note: "With pipeline secrets used for private Java, npm & Docker registry credentials",
+    categories: cicdCategories,
+  },
+  {
+    id: "reliability",
+    name: "RELIABILITY & SECURITY",
+    summaryHint: "DETAILS",
+    items:
+      "24/7/365 on-call support, PagerDuty, Nagios, Sumo Logic, platform/system patching, vulnerability upkeep",
+    categories: reliabilityCategories,
+  },
+  {
+    id: "databases",
+    name: "DATABASES & STORAGE",
+    summaryHint: "DETAILS",
+    items:
+      "PostgreSQL, MySQL, Oracle / SQL Server, Redis, Document / NoSQL stores",
+    groupRef: {
+      targetId: "aws",
+      prefix:
+        "Currently in AWS as either AWS-native or EC2-based (like our SQL Server) — see ",
+      linkLabel: "AWS",
+      suffix: ".",
+    },
+    categories: databaseCategories,
+  },
+  {
+    id: "exploring",
+    name: "EXPLORING",
+    summaryHint: "DETAILS",
+    items:
+      "Go, Rust, Astro, Spring Boot with GraalVM, Cloudflare Pages/Workers/KV/D1/Email Routing, Podman, Arch Linux",
+    note: "Side-project tinkering and experimentation—not core day-to-day production stack.",
+    categories: exploringCategories,
+  },
 ];
 
 const freeTimeItems: FreeTimeItem[] = [
-	{
-		label: "PC GAMING",
-		copy: "Planet Coaster 1 & 2, Cities: Skylines I & II, Star Wars series, Final Fantasy I-X/X-2, Monkey Island series, RCT series, Sim City series, Grim Fandango, the list goes on...",
-	},
-	{
-		label: "CONTROLLERS",
-		copy: "I bought ",
-		link: {
-			href: "https://www.microsoft.com/en-us/d/forza-horizon-6-limited-edition-accessories-collection/8mzbmmcjzpb0",
-			text: "this",
-			afterText:
-				" Xbox controller mainly because it reminds me of my N64 controllers when I was a kid.",
-		},
-		note: "I wish I knew that ",
-		noteLink: {
-			href: "https://www.microsoft.com/en-us/d/xbox-wireless-controller-x25-special-edition/8wg5vqp0x4h2",
-			text: "this",
-			afterText: " was coming at the time...",
-		},
-	},
-	{
-		label: "LEGO & TRAVEL",
-		copy: "I collect the Architecture sets from places visited. And F1 cars. And Star Wars sets... ",
-		link: {
-			href: "https://www.lego.com/en-us/product/gingerbread-at-at-walker-40806",
-			text: "this",
-			afterText: " one particularly.",
-		},
-	},
-	{
-		label: "THEME PARKS",
-		copy: "Universal Studios Florida (Disney World was okay, I guess) and frequent visitor to my local Six Flags (now Enchanted Park).",
-	},
-	{
-		label: "GUITAR",
-		copy: "25+ years.",
-	},
-	{
-		label: "VINTAGE RELIC",
-		copy: "Sealed original Star Wars trilogy VHS box set—$10 flea market find.",
-	},
+  {
+    label: "PC GAMING",
+    copy: "Planet Coaster 1 & 2, Cities: Skylines I & II, Star Wars series, Final Fantasy I-X/X-2, Monkey Island series, RCT series, Sim City series, Grim Fandango, the list goes on...",
+  },
+  {
+    label: "CONTROLLERS",
+    copy: "I bought ",
+    link: {
+      href: "https://www.microsoft.com/en-us/d/forza-horizon-6-limited-edition-accessories-collection/8mzbmmcjzpb0",
+      text: "this",
+      afterText:
+        " Xbox controller mainly because it reminds me of my N64 controllers when I was a kid.",
+    },
+    note: "I wish I knew that ",
+    noteLink: {
+      href: "https://www.microsoft.com/en-us/d/xbox-wireless-controller-x25-special-edition/8wg5vqp0x4h2",
+      text: "this",
+      afterText: " was coming at the time...",
+    },
+  },
+  {
+    label: "LEGO & TRAVEL",
+    copy: "I collect the Architecture sets from places visited. And F1 cars. And Star Wars sets... ",
+    link: {
+      href: "https://www.lego.com/en-us/product/gingerbread-at-at-walker-40806",
+      text: "this",
+      afterText: " one particularly.",
+    },
+  },
+  {
+    label: "THEME PARKS",
+    copy: "Universal Studios Florida (Disney World was okay, I guess) and frequent visitor to my local Six Flags (now Enchanted Park).",
+  },
+  {
+    label: "GUITAR",
+    copy: "25+ years.",
+  },
+  {
+    label: "VINTAGE RELIC",
+    copy: "Sealed original Star Wars trilogy VHS box set—$10 flea market find.",
+  },
 ];
 ---
 
 <BaseLayout
-    title="theminininja.dev // Origin & Loadout"
-    description="Background, Dev -> DevOps arc, and stack notes on theminininja.dev."
-    enableScanlines={true}
+  title="theminininja.dev // Origin & Loadout"
+  description="Background, Dev -> DevOps arc, and stack notes on theminininja.dev."
+  enableScanlines={true}
 >
-    <div class="about-layout">
-        <section class="retro-panel main-panel">
-            <p class="panel-label">{">"} ORIGIN & LOADOUT // /about</p>
-            <h1 class="pixel-title glitch-text">ABOUT</h1>
-            <p class="lead-copy">
-                Seasoned developer-turned-DevOps engineer focused on fast
-                execution, modernizing systems, and reliable delivery.
-            </p>
+  <div class="about-layout">
+    <section class="retro-panel main-panel">
+      <p class="panel-label">{">"} ORIGIN & LOADOUT // /about</p>
+      <h1 class="pixel-title glitch-text">ABOUT</h1>
+      <p class="lead-copy">
+        Seasoned developer-turned-DevOps engineer focused on fast execution,
+        modernizing systems, and reliable delivery.
+      </p>
 
-            <div class="section-block section-box">
-                <h2 class="sub-heading">{">"}_ THE ARC</h2>
-                <p>
-                    With 15+ years across software engineering and
-                    infrastructure, I came up through Programmer I, II, and
-                    Senior roles before stepping into DevOps full-time.
-                </p>
-                <p>
-                    Today, I own everything from the moment code leaves a
-                    developer's workstation through production via CI/CD
-                    pipelines into isolated AWS environments. After moving
-                    workloads from on-prem to AWS, I've been driving
-                    modernization from EC2 and Elastic Beanstalk to EKS, backed
-                    by 24/7/365 support and continuous patching.
-                </p>
+      <div class="section-block section-box">
+        <h2 class="sub-heading">{">"}_ THE ARC</h2>
+        <p>
+          With 15+ years across software engineering and infrastructure, I came
+          up through Programmer I, II, and Senior roles before stepping into
+          DevOps full-time.
+        </p>
+        <p>
+          Today, I own everything from the moment code leaves a developer's
+          workstation through production via CI/CD pipelines into isolated AWS
+          environments. After moving workloads from on-prem to AWS, I've been
+          driving modernization from EC2 and Elastic Beanstalk to EKS, backed by
+          24/7/365 support and continuous patching.
+        </p>
+      </div>
+    </section>
+
+    <aside class="retro-panel retro-panel--purple side-panel">
+      <p class="panel-label">{">"} FIELD SPECS</p>
+      <div class="section-box">
+        <dl class="spec-list">
+          {loadoutSpecs.map((spec) => (
+            <div class="spec-row">
+              <dt>{spec.label}</dt>
+              <dd class={spec.accent === "lime" ? "is-lime" : ""}>
+                {spec.value}
+              </dd>
             </div>
-        </section>
+          ))}
+        </dl>
+      </div>
 
-        <aside class="retro-panel retro-panel--purple side-panel">
-            <p class="panel-label">{">"} FIELD SPECS</p>
-            <div class="section-box">
-                <dl class="spec-list">
-                    {loadoutSpecs.map((spec) => (
-                        <div class="spec-row">
-                            <dt>{spec.label}</dt>
-                            <dd class={spec.accent === "lime" ? "is-lime" : ""}>
-                                {spec.value}
-                            </dd>
-                        </div>
-                    ))}
-                </dl>
-            </div>
+      <div class="terminal-tip">
+        <span class="tip-label">{">"}_ NAV TIP</span>
+        <p>Jump routes anytime from the top bar, or run (in the terminal):</p>
+        <code class="tip-cmd">
+          cd /{"<"}page{">"}
+        </code>
+      </div>
+    </aside>
 
-            <div class="terminal-tip">
-                <span class="tip-label">{">"}_ NAV TIP</span>
-                <p>
-                    Jump routes anytime from the top bar, or run (in the
-                    terminal):
-                </p>
-                <code class="tip-cmd">
-                    cd /{"<"}page{">"}
-                </code>
-            </div>
-        </aside>
+    <section class="retro-panel stack-panel" data-stack-panel>
+      <div class="panel-header-row">
+        <h2 class="sub-heading">{">"}_ STACK & TOOLING</h2>
+        <span class="panel-meta">// CLICK ANY MODULE</span>
+      </div>
 
-        <section class="retro-panel stack-panel" data-stack-panel>
-            <div class="panel-header-row">
-                <h2 class="sub-heading">{">"}_ STACK & TOOLING</h2>
-                <span class="panel-meta">// CLICK ANY MODULE</span>
-            </div>
+      <div class="stack-grid">
+        {stackGroups.map((group) => (
+          <button
+            type="button"
+            class="stack-tile"
+            data-stack-open={group.id}
+            aria-haspopup="dialog"
+            aria-controls="stack-detail-modal"
+          >
+            <span class="stack-tile-title">{group.name}</span>
+            <span class="stack-tile-tag">{group.summaryHint} [+]</span>
+          </button>
+        ))}
+      </div>
+    </section>
 
-            <div class="stack-grid">
-                {stackGroups.map((group) => (
-                    <button
-                        type="button"
-                        class="stack-tile"
-                        data-stack-open={group.id}
-                        aria-haspopup="dialog"
-                        aria-controls="stack-detail-modal"
-                    >
-                        <span class="stack-tile-title">{group.name}</span>
-                        <span class="stack-tile-tag">
-                            {group.summaryHint} [+]
-                        </span>
-                    </button>
-                ))}
-            </div>
-        </section>
-
-        <section
-            class="retro-panel retro-panel--purple freetime-panel"
-            data-freetime-panel
-        >
-            <button
-                type="button"
-                class="freetime-toggle"
-                data-freetime-toggle
-                aria-expanded="false"
-                aria-controls="freetime-body"
-            >
-                <span class="freetime-heading-group">
-                    <span class="sub-heading">{">"}_ FREE TIME</span>
-                    <span class="freetime-tag">// WHEN IT ACTUALLY EXISTS</span>
-                </span>
-                <span class="freetime-state" data-freetime-state>
-                    [EXPAND +]
-                </span>
-            </button>
-
-            <div
-                id="freetime-body"
-                class="freetime-body"
-                data-freetime-body
-                hidden
-            >
-                <dl class="freetime-grid">
-                    {freeTimeItems.map((item) => (
-                        <div class="freetime-card">
-                            <dt>{item.label}</dt>
-                            <dd>
-                                {item.copy}
-                                {item.link && (
-                                    <>
-                                        <a
-                                            href={item.link.href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="freetime-ext-link"
-                                        >
-                                            {item.link.text}
-                                        </a>
-                                        {item.link.afterText}
-                                    </>
-                                )}
-                            </dd>
-                            {(item.note || item.noteLink) && (
-                                <dd class="freetime-note">
-                                    {item.note}
-                                    {item.noteLink && (
-                                        <>
-                                            <a
-                                                href={item.noteLink.href}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                class="freetime-note-link"
-                                            >
-                                                {item.noteLink.text}
-                                            </a>
-                                            {item.noteLink.afterText}
-                                        </>
-                                    )}
-                                </dd>
-                            )}
-                        </div>
-                    ))}
-                </dl>
-            </div>
-        </section>
-    </div>
-
-    <div
-        id="stack-detail-modal"
-        class="stack-modal-backdrop"
-        data-stack-modal
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="stack-modal-title"
-        hidden
+    <section
+      class="retro-panel retro-panel--purple freetime-panel"
+      data-freetime-panel
     >
-        <div class="stack-modal" role="document">
-            <div class="stack-modal-header">
-                <span
-                    id="stack-modal-title"
-                    class="stack-modal-title"
-                    data-modal-title
-                >
-                    {">"}_ DETAILS
-                </span>
-                <button
-                    type="button"
-                    class="stack-modal-close"
-                    data-modal-close
-                    aria-label="Close details modal"
-                >
-                    [ESC / CLOSE]
-                </button>
-            </div>
+      <button
+        type="button"
+        class="freetime-toggle"
+        data-freetime-toggle
+        aria-expanded="false"
+        aria-controls="freetime-body"
+      >
+        <span class="freetime-heading-group">
+          <span class="sub-heading">{">"}_ FREE TIME</span>
+          <span class="freetime-tag">// WHEN IT ACTUALLY EXISTS</span>
+        </span>
+        <span class="freetime-state" data-freetime-state>
+          [EXPAND +]
+        </span>
+      </button>
 
-            <div class="stack-modal-body" data-modal-body></div>
-        </div>
+      <div id="freetime-body" class="freetime-body" data-freetime-body hidden>
+        <dl class="freetime-grid">
+          {freeTimeItems.map((item) => (
+            <div class="freetime-card">
+              <dt>{item.label}</dt>
+              <dd>
+                {item.copy}
+                {item.link && (
+                  <>
+                    <a
+                      href={item.link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="freetime-ext-link"
+                    >
+                      {item.link.text}
+                    </a>
+                    {item.link.afterText}
+                  </>
+                )}
+              </dd>
+              {(item.note || item.noteLink) && (
+                <dd class="freetime-note">
+                  {item.note}
+                  {item.noteLink && (
+                    <>
+                      <a
+                        href={item.noteLink.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="freetime-note-link"
+                      >
+                        {item.noteLink.text}
+                      </a>
+                      {item.noteLink.afterText}
+                    </>
+                  )}
+                </dd>
+              )}
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div
+    id="stack-detail-modal"
+    class="stack-modal-backdrop"
+    data-stack-modal
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="stack-modal-title"
+    hidden
+  >
+    <div class="stack-modal" role="document">
+      <div class="stack-modal-header">
+        <span id="stack-modal-title" class="stack-modal-title" data-modal-title>
+          {">"}_ DETAILS
+        </span>
+        <button
+          type="button"
+          class="stack-modal-close"
+          data-modal-close
+          aria-label="Close details modal"
+        >
+          [ESC / CLOSE]
+        </button>
+      </div>
+
+      <div class="stack-modal-body" data-modal-body></div>
     </div>
+  </div>
 </BaseLayout>
 
 <script define:vars={{ stackGroups }}>
-    const FT_OPEN_KEY = "ninja-freetime-open";
+  const FT_OPEN_KEY = "ninja-freetime-open";
 
-    const readFreeTimeOpen = () => {
-        try {
-            return sessionStorage.getItem(FT_OPEN_KEY) === "true";
-        } catch {
-            return false;
-        }
-    };
+  const readFreeTimeOpen = () => {
+    try {
+      return sessionStorage.getItem(FT_OPEN_KEY) === "true";
+    } catch {
+      return false;
+    }
+  };
 
-    const writeFreeTimeOpen = (expanded) => {
-        try {
-            sessionStorage.setItem(FT_OPEN_KEY, String(expanded));
-        } catch {
-            // Ignore storage errors
-        }
-    };
+  const writeFreeTimeOpen = (expanded) => {
+    try {
+      sessionStorage.setItem(FT_OPEN_KEY, String(expanded));
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
-    const escapeHtml = (str) =>
-        String(str)
-            .replaceAll("&", "&")
-            .replaceAll("<", "<")
-            .replaceAll(">", ">")
-            .replaceAll('"', "&quot;");
+  const escapeHtml = (str) =>
+    String(str)
+      .replaceAll("&", "&")
+      .replaceAll("<", "<")
+      .replaceAll(">", ">")
+      .replaceAll('"', "&quot;");
 
-    const renderGroupNoteHtml = (group) => {
-        if (group.groupRef) {
-            const { targetId, prefix, linkLabel, suffix } = group.groupRef;
-            return `
+  const renderGroupNoteHtml = (group) => {
+    if (group.groupRef) {
+      const { targetId, prefix, linkLabel, suffix } = group.groupRef;
+      return `
                 <p class="stack-modal-note stack-modal-note--sub">
                     ${escapeHtml(prefix)}<button type="button" class="modal-inline-link" data-open-group="${escapeHtml(targetId)}">${escapeHtml(linkLabel)}</button>${escapeHtml(suffix)}
                 </p>
             `;
-        }
+    }
 
-        if (group.note) {
-            return `<p class="stack-modal-note stack-modal-note--sub">${escapeHtml(group.note)}</p>`;
-        }
+    if (group.note) {
+      return `<p class="stack-modal-note stack-modal-note--sub">${escapeHtml(group.note)}</p>`;
+    }
 
-        return "";
-    };
+    return "";
+  };
 
-    const renderGroupHtml = (group) => {
-        const noteHtml = renderGroupNoteHtml(group);
+  const renderGroupHtml = (group) => {
+    const noteHtml = renderGroupNoteHtml(group);
 
-        if (group.categories && Array.isArray(group.categories)) {
-            const rows = group.categories
-                .map((cat) => {
-                    const itemNoteHtml = cat.note
-                        ? `<span class="aws-note"> — ${escapeHtml(cat.note)}</span>`
-                        : "";
-                    return `
+    if (group.categories && Array.isArray(group.categories)) {
+      const rows = group.categories
+        .map((cat) => {
+          const itemNoteHtml = cat.note
+            ? `<span class="aws-note"> — ${escapeHtml(cat.note)}</span>`
+            : "";
+          return `
                         <div class="aws-cat-row">
                             <dt>${escapeHtml(cat.group)}</dt>
                             <dd><span>${escapeHtml(cat.items)}</span>${itemNoteHtml}</dd>
                         </div>
                     `;
-                })
-                .join("");
+        })
+        .join("");
 
-            return `
+      return `
                 <div class="stack-modal-content">
                     <dl class="aws-cat-list">${rows}</dl>
                     ${noteHtml}
                 </div>
             `;
-        }
+    }
 
-        return `
+    return `
             <div class="stack-modal-content">
                 <p class="stack-modal-items">${escapeHtml(group.items)}</p>
                 ${noteHtml}
             </div>
         `;
-    };
+  };
 
-    const initAboutPage = () => {
-        const panel = document.querySelector("[data-stack-panel]");
-        const modal = document.querySelector("[data-stack-modal]");
-        const bodyEl = modal?.querySelector("[data-modal-body]");
-        const titleEl = modal?.querySelector("[data-modal-title]");
+  const initAboutPage = () => {
+    const panel = document.querySelector("[data-stack-panel]");
+    const modal = document.querySelector("[data-stack-modal]");
+    const bodyEl = modal?.querySelector("[data-modal-body]");
+    const titleEl = modal?.querySelector("[data-modal-title]");
 
-        if (panel && modal && bodyEl && panel.dataset.modalBound !== "true") {
-            panel.dataset.modalBound = "true";
+    if (panel && modal && bodyEl && panel.dataset.modalBound !== "true") {
+      panel.dataset.modalBound = "true";
 
-            const byId = new Map(stackGroups.map((g) => [g.id, g]));
-            const triggers = Array.from(
-                panel.querySelectorAll("[data-stack-open]"),
-            );
-            const closeButtons = Array.from(
-                modal.querySelectorAll("[data-modal-close]"),
-            );
+      const byId = new Map(stackGroups.map((g) => [g.id, g]));
+      const triggers = Array.from(panel.querySelectorAll("[data-stack-open]"));
+      const closeButtons = Array.from(
+        modal.querySelectorAll("[data-modal-close]"),
+      );
 
-            let lastTrigger = null;
+      let lastTrigger = null;
 
-            const openModal = (id, trigger) => {
-                const group = byId.get(id);
-                if (!group) return;
+      const openModal = (id, trigger) => {
+        const group = byId.get(id);
+        if (!group) return;
 
-                if (trigger) {
-                    lastTrigger = trigger;
-                }
-                if (titleEl) {
-                    titleEl.textContent = `>_ ${group.name}`;
-                }
-                bodyEl.innerHTML = renderGroupHtml(group);
-                bodyEl.scrollTop = 0;
-
-                modal.hidden = false;
-                closeButtons[0]?.focus({ preventScroll: true });
-            };
-
-            const closeModal = () => {
-                if (modal.hidden) return;
-                modal.hidden = true;
-                bodyEl.innerHTML = "";
-                lastTrigger?.focus({ preventScroll: true });
-                lastTrigger = null;
-            };
-
-            for (const btn of triggers) {
-                btn.addEventListener("click", () => {
-                    const id = btn.dataset.stackOpen;
-                    if (id) openModal(id, btn);
-                });
-            }
-
-            bodyEl.addEventListener("click", (event) => {
-                const target =
-                    event.target instanceof Element
-                        ? event.target.closest("[data-open-group]")
-                        : null;
-                if (!target) return;
-                const targetId = target.getAttribute("data-open-group");
-                if (!targetId) return;
-                const targetTile =
-                    panel.querySelector(`[data-stack-open="${targetId}"]`) ??
-                    lastTrigger;
-                openModal(targetId, targetTile);
-            });
-
-            for (const closeBtn of closeButtons) {
-                closeBtn.addEventListener("click", closeModal);
-            }
-
-            modal.addEventListener("click", (event) => {
-                if (event.target === modal) {
-                    closeModal();
-                }
-            });
-
-            document.addEventListener("keydown", (event) => {
-                if (event.key === "Escape" && !modal.hidden) {
-                    event.preventDefault();
-                    closeModal();
-                }
-            });
+        if (trigger) {
+          lastTrigger = trigger;
         }
-
-        const ftPanel = document.querySelector("[data-freetime-panel]");
-        const ftToggle = ftPanel?.querySelector("[data-freetime-toggle]");
-        const ftBody = ftPanel?.querySelector("[data-freetime-body]");
-        const ftState = ftPanel?.querySelector("[data-freetime-state]");
-
-        if (ftPanel && ftToggle && ftBody) {
-            const setExpanded = (expanded, persist = true) => {
-                ftToggle.setAttribute("aria-expanded", String(expanded));
-                ftBody.hidden = !expanded;
-                if (ftState) {
-                    ftState.textContent = expanded
-                        ? "[COLLAPSE -]"
-                        : "[EXPAND +]";
-                }
-                if (persist) {
-                    writeFreeTimeOpen(expanded);
-                }
-            };
-
-            setExpanded(readFreeTimeOpen(), false);
-
-            if (ftPanel.dataset.ftBound !== "true") {
-                ftPanel.dataset.ftBound = "true";
-                ftToggle.addEventListener("click", () => {
-                    const nextExpanded =
-                        ftToggle.getAttribute("aria-expanded") !== "true";
-                    setExpanded(nextExpanded, true);
-                });
-            }
+        if (titleEl) {
+          titleEl.textContent = `>_ ${group.name}`;
         }
-    };
+        bodyEl.innerHTML = renderGroupHtml(group);
+        bodyEl.scrollTop = 0;
 
-    initAboutPage();
-    document.addEventListener("astro:page-load", initAboutPage);
+        modal.hidden = false;
+        closeButtons[0]?.focus({ preventScroll: true });
+      };
+
+      const closeModal = () => {
+        if (modal.hidden) return;
+        modal.hidden = true;
+        bodyEl.innerHTML = "";
+        lastTrigger?.focus({ preventScroll: true });
+        lastTrigger = null;
+      };
+
+      for (const btn of triggers) {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.stackOpen;
+          if (id) openModal(id, btn);
+        });
+      }
+
+      bodyEl.addEventListener("click", (event) => {
+        const target =
+          event.target instanceof Element
+            ? event.target.closest("[data-open-group]")
+            : null;
+        if (!target) return;
+        const targetId = target.getAttribute("data-open-group");
+        if (!targetId) return;
+        const targetTile =
+          panel.querySelector(`[data-stack-open="${targetId}"]`) ?? lastTrigger;
+        openModal(targetId, targetTile);
+      });
+
+      for (const closeBtn of closeButtons) {
+        closeBtn.addEventListener("click", closeModal);
+      }
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) {
+          event.preventDefault();
+          closeModal();
+        }
+      });
+    }
+
+    const ftPanel = document.querySelector("[data-freetime-panel]");
+    const ftToggle = ftPanel?.querySelector("[data-freetime-toggle]");
+    const ftBody = ftPanel?.querySelector("[data-freetime-body]");
+    const ftState = ftPanel?.querySelector("[data-freetime-state]");
+
+    if (ftPanel && ftToggle && ftBody) {
+      const setExpanded = (expanded, persist = true) => {
+        ftToggle.setAttribute("aria-expanded", String(expanded));
+        ftBody.hidden = !expanded;
+        if (ftState) {
+          ftState.textContent = expanded ? "[COLLAPSE -]" : "[EXPAND +]";
+        }
+        if (persist) {
+          writeFreeTimeOpen(expanded);
+        }
+      };
+
+      setExpanded(readFreeTimeOpen(), false);
+
+      if (ftPanel.dataset.ftBound !== "true") {
+        ftPanel.dataset.ftBound = "true";
+        ftToggle.addEventListener("click", () => {
+          const nextExpanded =
+            ftToggle.getAttribute("aria-expanded") !== "true";
+          setExpanded(nextExpanded, true);
+        });
+      }
+    }
+  };
+
+  initAboutPage();
+  document.addEventListener("astro:page-load", initAboutPage);
 </script>
 
 <style>
-    .about-layout {
-        display: grid;
-        grid-template-columns: 1.55fr 1fr;
-        gap: 1.25rem;
-        align-items: stretch;
-    }
+  .about-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
 
-    .pixel-title {
-        font-family: var(--font-pixel);
-        font-size: clamp(1.25rem, 2.8vw, 1.85rem);
-        color: var(--retro-cyan);
-        margin: 0.25rem 0 0.65rem 0;
-        text-shadow: 3px 3px 0 var(--retro-purple);
+  .pixel-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(1.25rem, 2.8vw, 1.85rem);
+    color: var(--retro-cyan);
+    margin: 0.25rem 0 0.65rem 0;
+    text-shadow: 3px 3px 0 var(--retro-purple);
+  }
+
+  .lead-copy {
+    color: var(--text-main);
+    font-size: 0.94rem;
+    margin: 0 0 1.15rem 0;
+  }
+
+  .section-block {
+    margin-top: 0.75rem;
+  }
+
+  .section-box {
+    padding: 0.85rem 0.95rem;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-dim);
+  }
+
+  .panel-header-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+  }
+
+  .panel-header-row .sub-heading {
+    margin-bottom: 0;
+  }
+
+  .panel-meta {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    opacity: 0.78;
+  }
+
+  .sub-heading {
+    font-family: var(--font-pixel);
+    font-size: 0.72rem;
+    color: var(--retro-yellow);
+    margin: 0 0 0.7rem 0;
+    letter-spacing: 0.03em;
+  }
+
+  .section-block p {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .section-block p:last-child {
+    margin-bottom: 0;
+  }
+
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 1rem;
+  }
+
+  .side-panel .panel-label {
+    margin-bottom: 0;
+  }
+
+  .spec-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px dashed var(--border-dim);
+    font-size: 0.82rem;
+  }
+
+  .spec-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .spec-row dt {
+    color: var(--retro-purple);
+    font-weight: 700;
+  }
+
+  .spec-row dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .is-lime {
+    color: var(--retro-lime);
+  }
+
+  .terminal-tip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.75rem 0.85rem;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-dim);
+    border-left: 2px solid
+      color-mix(in srgb, var(--retro-cyan) 55%, var(--border-dim));
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
+  .tip-label {
+    font-weight: 700;
+    color: var(--retro-yellow);
+  }
+
+  .terminal-tip p {
+    margin: 0;
+  }
+
+  .tip-cmd {
+    align-self: flex-start;
+    padding: 0.18rem 0.5rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    color: var(--retro-lime);
+    font-size: 0.78rem;
+  }
+
+  .stack-panel,
+  .freetime-panel {
+    grid-column: 1 / -1;
+  }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .stack-tile {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.72rem 0.85rem;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-dim);
+    color: var(--text-main);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.14s ease,
+      background-color 0.14s ease;
+  }
+
+  .stack-tile:hover,
+  .stack-tile:focus-visible {
+    border-color: color-mix(in srgb, var(--retro-cyan) 55%, var(--border-dim));
+    background: color-mix(in srgb, var(--bg-panel-alt) 85%, var(--bg-panel));
+    outline: none;
+  }
+
+  .stack-tile-title {
+    color: var(--retro-cyan);
+    font-weight: 700;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .stack-tile-tag {
+    color: var(--retro-yellow);
+    font-size: 0.66rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .freetime-toggle {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-dim);
+    color: var(--text-main);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.14s ease,
+      background-color 0.14s ease;
+  }
+
+  .freetime-toggle:hover,
+  .freetime-toggle:focus-visible {
+    border-color: color-mix(
+      in srgb,
+      var(--retro-purple) 60%,
+      var(--border-dim)
+    );
+    background: color-mix(in srgb, var(--bg-panel-alt) 85%, var(--bg-panel));
+    outline: none;
+  }
+
+  .freetime-heading-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .freetime-heading-group .sub-heading {
+    margin-bottom: 0;
+  }
+
+  .freetime-tag {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    opacity: 0.78;
+  }
+
+  .freetime-state {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: color-mix(in srgb, var(--retro-cyan) 80%, var(--text-muted));
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .freetime-body[hidden] {
+    display: none;
+  }
+
+  .freetime-body {
+    margin-top: 0.8rem;
+  }
+
+  .freetime-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1.15rem;
+  }
+
+  .freetime-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.68rem 0.8rem;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-dim);
+  }
+
+  .freetime-card dt {
+    color: color-mix(in srgb, var(--retro-lime) 72%, var(--text-muted));
+    font-weight: 700;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+  }
+
+  .freetime-card dd {
+    margin: 0;
+    color: color-mix(in srgb, var(--text-muted) 80%, transparent);
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
+
+  .freetime-card dd.freetime-note {
+    margin-top: 0.1rem;
+    font-size: 0.66rem;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--text-muted) 52%, transparent);
+  }
+
+  .freetime-note-link {
+    color: color-mix(in srgb, var(--retro-cyan) 58%, var(--text-muted));
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .freetime-note-link:hover,
+  .freetime-note-link:focus-visible {
+    color: color-mix(in srgb, var(--retro-yellow) 75%, var(--text-muted));
+    outline: none;
+  }
+
+  .freetime-ext-link {
+    color: var(--retro-cyan);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .freetime-ext-link:hover,
+  .freetime-ext-link:focus-visible {
+    color: var(--retro-yellow);
+    outline: none;
+  }
+
+  .freetime-card dd.freetime-note {
+    margin-top: 0.1rem;
+    font-size: 0.66rem;
+    line-height: 1.35;
+    color: color-mix(in srgb, var(--text-muted) 52%, transparent);
+  }
+
+  .stack-modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .stack-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(6, 7, 12, 0.78);
+    backdrop-filter: blur(2px);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .stack-modal {
+    width: min(100%, 720px);
+    max-height: min(85vh, 680px);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-void, #0b0c12);
+    border: 2px solid var(--retro-cyan, #00f5d4);
+    box-shadow: 4px 4px 0 var(--retro-purple, #a855f7);
+    color: var(--text-main, #e5e7eb);
+    overflow: hidden;
+  }
+
+  .stack-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--bg-panel, #111320);
+    border-bottom: 1px solid var(--border-dim, #272b40);
+  }
+
+  .stack-modal-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.72rem;
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .stack-modal-close {
+    appearance: none;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 1px solid var(--border-dim, #272b40);
+    color: var(--retro-cyan, #00f5d4);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.72rem;
+    padding: 0.22rem 0.55rem;
+    cursor: pointer;
+  }
+
+  .stack-modal-close:hover,
+  .stack-modal-close:focus-visible {
+    border-color: var(--retro-cyan, #00f5d4);
+    outline: none;
+  }
+
+  .stack-modal-body {
+    padding: 0.9rem 1rem;
+    overflow-y: auto;
+  }
+
+  :global(.stack-modal-content) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  :global(.stack-modal-items) {
+    margin: 0;
+    color: var(--text-main, #e5e7eb);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  :global(.stack-modal-note) {
+    margin: 0;
+    color: var(--text-muted, #94a3b8);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  :global(.stack-modal-note--sub) {
+    font-size: 0.74rem;
+    color: var(--text-muted, #94a3b8);
+    opacity: 0.88;
+  }
+
+  :global(.modal-inline-link) {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    color: var(--text-muted, #94a3b8);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  :global(.modal-inline-link:hover),
+  :global(.modal-inline-link:focus-visible) {
+    color: var(--retro-cyan, #00f5d4);
+    outline: none;
+  }
+
+  :global(.aws-cat-list) {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1.25rem;
+  }
+
+  :global(.aws-cat-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--border-dim, #272b40);
+    font-size: 0.8rem;
+  }
+
+  :global(.aws-cat-row dt) {
+    color: var(--retro-cyan, #00f5d4);
+    font-weight: 700;
+  }
+
+  :global(.aws-cat-row dd) {
+    margin: 0;
+    color: var(--text-muted, #94a3b8);
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+
+  :global(.aws-note) {
+    color: var(--retro-yellow, #fde047);
+    font-style: italic;
+  }
+
+  @media (min-width: 1440px) {
+    .about-layout {
+      gap: 1.5rem;
     }
 
     .lead-copy {
-        color: var(--text-main);
-        font-size: 0.94rem;
-        margin: 0 0 1.15rem 0;
-    }
-
-    .section-block {
-        margin-top: 0.75rem;
-    }
-
-    .section-box {
-        padding: 0.85rem 0.95rem;
-        background: var(--bg-panel-alt);
-        border: 1px solid var(--border-dim);
-    }
-
-    .panel-header-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-        margin-bottom: 0.8rem;
-    }
-
-    .panel-header-row .sub-heading {
-        margin-bottom: 0;
-    }
-
-    .panel-meta {
-        font-size: 0.68rem;
-        color: var(--text-muted);
-        opacity: 0.78;
-    }
-
-    .sub-heading {
-        font-family: var(--font-pixel);
-        font-size: 0.72rem;
-        color: var(--retro-yellow);
-        margin: 0 0 0.7rem 0;
-        letter-spacing: 0.03em;
+      font-size: 0.98rem;
     }
 
     .section-block p {
-        margin: 0 0 0.75rem 0;
-        font-size: 0.86rem;
-        line-height: 1.6;
-        color: var(--text-muted);
-    }
-
-    .section-block p:last-child {
-        margin-bottom: 0;
-    }
-
-    .side-panel {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        gap: 1rem;
-    }
-
-    .side-panel .panel-label {
-        margin-bottom: 0;
-    }
-
-    .spec-list {
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
+      font-size: 0.9rem;
     }
 
     .spec-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding-bottom: 0.45rem;
-        border-bottom: 1px dashed var(--border-dim);
-        font-size: 0.82rem;
-    }
-
-    .spec-row:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-
-    .spec-row dt {
-        color: var(--retro-purple);
-        font-weight: 700;
-    }
-
-    .spec-row dd {
-        margin: 0;
-        text-align: right;
-    }
-
-    .is-lime {
-        color: var(--retro-lime);
-    }
-
-    .terminal-tip {
-        display: flex;
-        flex-direction: column;
-        gap: 0.45rem;
-        padding: 0.75rem 0.85rem;
-        background: var(--bg-panel-alt);
-        border: 1px solid var(--border-dim);
-        border-left: 2px solid
-            color-mix(in srgb, var(--retro-cyan) 55%, var(--border-dim));
-        font-size: 0.8rem;
-        line-height: 1.45;
-        color: var(--text-muted);
-    }
-
-    .tip-label {
-        font-weight: 700;
-        color: var(--retro-yellow);
-    }
-
-    .terminal-tip p {
-        margin: 0;
-    }
-
-    .tip-cmd {
-        align-self: flex-start;
-        padding: 0.18rem 0.5rem;
-        background: var(--bg-panel);
-        border: 1px solid var(--border-dim);
-        color: var(--retro-lime);
-        font-size: 0.78rem;
-    }
-
-    .stack-panel,
-    .freetime-panel {
-        grid-column: 1 / -1;
+      font-size: 0.86rem;
     }
 
     .stack-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.75rem;
-    }
-
-    .stack-tile {
-        appearance: none;
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.65rem;
-        padding: 0.72rem 0.85rem;
-        background: var(--bg-panel-alt);
-        border: 1px solid var(--border-dim);
-        color: var(--text-main);
-        font-family: inherit;
-        text-align: left;
-        cursor: pointer;
-        transition:
-            border-color 0.14s ease,
-            background-color 0.14s ease;
-    }
-
-    .stack-tile:hover,
-    .stack-tile:focus-visible {
-        border-color: color-mix(
-            in srgb,
-            var(--retro-cyan) 55%,
-            var(--border-dim)
-        );
-        background: color-mix(
-            in srgb,
-            var(--bg-panel-alt) 85%,
-            var(--bg-panel)
-        );
-        outline: none;
-    }
-
-    .stack-tile-title {
-        color: var(--retro-cyan);
-        font-weight: 700;
-        font-size: 0.74rem;
-        line-height: 1.35;
-    }
-
-    .stack-tile-tag {
-        color: var(--retro-yellow);
-        font-size: 0.66rem;
-        font-weight: 700;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    .freetime-toggle {
-        appearance: none;
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.65rem 0.85rem;
-        background: var(--bg-panel-alt);
-        border: 1px solid var(--border-dim);
-        color: var(--text-main);
-        font-family: inherit;
-        text-align: left;
-        cursor: pointer;
-        transition:
-            border-color 0.14s ease,
-            background-color 0.14s ease;
-    }
-
-    .freetime-toggle:hover,
-    .freetime-toggle:focus-visible {
-        border-color: color-mix(
-            in srgb,
-            var(--retro-purple) 60%,
-            var(--border-dim)
-        );
-        background: color-mix(
-            in srgb,
-            var(--bg-panel-alt) 85%,
-            var(--bg-panel)
-        );
-        outline: none;
-    }
-
-    .freetime-heading-group {
-        display: flex;
-        align-items: baseline;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-    }
-
-    .freetime-heading-group .sub-heading {
-        margin-bottom: 0;
-    }
-
-    .freetime-tag {
-        font-size: 0.7rem;
-        color: var(--text-muted);
-        opacity: 0.78;
-    }
-
-    .freetime-state {
-        font-size: 0.68rem;
-        font-weight: 700;
-        color: color-mix(in srgb, var(--retro-cyan) 80%, var(--text-muted));
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
-    .freetime-body[hidden] {
-        display: none;
-    }
-
-    .freetime-body {
-        margin-top: 0.8rem;
+      gap: 0.9rem;
     }
 
     .freetime-grid {
-        margin: 0;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.7rem 1.15rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem 1.15rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .stack-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 780px) {
+    .about-layout {
+      grid-template-columns: 1fr;
     }
 
-    .freetime-card {
-        display: flex;
-        flex-direction: column;
-        gap: 0.22rem;
-        padding: 0.68rem 0.8rem;
-        background: var(--bg-panel-alt);
-        border: 1px solid var(--border-dim);
-    }
-
-    .freetime-card dt {
-        color: color-mix(in srgb, var(--retro-lime) 72%, var(--text-muted));
-        font-weight: 700;
-        font-size: 0.68rem;
-        letter-spacing: 0.03em;
-    }
-
-    .freetime-card dd {
-        margin: 0;
-        color: color-mix(in srgb, var(--text-muted) 80%, transparent);
-        font-size: 0.74rem;
-        line-height: 1.45;
-    }
-
-    .freetime-card dd.freetime-note {
-        margin-top: 0.1rem;
-        font-size: 0.66rem;
-        line-height: 1.35;
-        color: color-mix(in srgb, var(--text-muted) 52%, transparent);
-    }
-
-    .freetime-note-link {
-        color: color-mix(in srgb, var(--retro-cyan) 58%, var(--text-muted));
-        text-decoration: underline;
-        text-underline-offset: 2px;
-    }
-
-    .freetime-note-link:hover,
-    .freetime-note-link:focus-visible {
-        color: color-mix(in srgb, var(--retro-yellow) 75%, var(--text-muted));
-        outline: none;
-    }
-
-    .freetime-ext-link {
-        color: var(--retro-cyan);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-    }
-
-    .freetime-ext-link:hover,
-    .freetime-ext-link:focus-visible {
-        color: var(--retro-yellow);
-        outline: none;
-    }
-
-    .freetime-card dd.freetime-note {
-        margin-top: 0.1rem;
-        font-size: 0.66rem;
-        line-height: 1.35;
-        color: color-mix(in srgb, var(--text-muted) 52%, transparent);
-    }
-
-    .stack-modal-backdrop[hidden] {
-        display: none;
-    }
-
-    .stack-modal-backdrop {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem;
-        background: rgba(6, 7, 12, 0.78);
-        backdrop-filter: blur(2px);
-        font-family: var(--font-mono, monospace);
-    }
-
-    .stack-modal {
-        width: min(100%, 720px);
-        max-height: min(85vh, 680px);
-        display: flex;
-        flex-direction: column;
-        background: var(--bg-void, #0b0c12);
-        border: 2px solid var(--retro-cyan, #00f5d4);
-        box-shadow: 4px 4px 0 var(--retro-purple, #a855f7);
-        color: var(--text-main, #e5e7eb);
-        overflow: hidden;
-    }
-
-    .stack-modal-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.6rem 0.85rem;
-        background: var(--bg-panel, #111320);
-        border-bottom: 1px solid var(--border-dim, #272b40);
-    }
-
-    .stack-modal-title {
-        font-family: var(--font-pixel, monospace);
-        font-size: 0.72rem;
-        color: var(--retro-yellow, #fde047);
-    }
-
-    .stack-modal-close {
-        appearance: none;
-        background: var(--bg-panel-alt, #171a2b);
-        border: 1px solid var(--border-dim, #272b40);
-        color: var(--retro-cyan, #00f5d4);
-        font-family: var(--font-mono, monospace);
-        font-size: 0.72rem;
-        padding: 0.22rem 0.55rem;
-        cursor: pointer;
-    }
-
-    .stack-modal-close:hover,
-    .stack-modal-close:focus-visible {
-        border-color: var(--retro-cyan, #00f5d4);
-        outline: none;
-    }
-
-    .stack-modal-body {
-        padding: 0.9rem 1rem;
-        overflow-y: auto;
-    }
-
-    :global(.stack-modal-content) {
-        display: flex;
-        flex-direction: column;
-        gap: 0.65rem;
-    }
-
-    :global(.stack-modal-items) {
-        margin: 0;
-        color: var(--text-main, #e5e7eb);
-        font-size: 0.86rem;
-        line-height: 1.55;
-    }
-
-    :global(.stack-modal-note) {
-        margin: 0;
-        color: var(--text-muted, #94a3b8);
-        font-size: 0.82rem;
-        line-height: 1.55;
-    }
-
-    :global(.stack-modal-note--sub) {
-        font-size: 0.74rem;
-        color: var(--text-muted, #94a3b8);
-        opacity: 0.88;
-    }
-
-    :global(.modal-inline-link) {
-        appearance: none;
-        background: none;
-        border: none;
-        padding: 0;
-        font-family: inherit;
-        font-size: inherit;
-        font-weight: 700;
-        color: var(--text-muted, #94a3b8);
-        text-decoration: underline;
-        text-underline-offset: 2px;
-        cursor: pointer;
-    }
-
-    :global(.modal-inline-link:hover),
-    :global(.modal-inline-link:focus-visible) {
-        color: var(--retro-cyan, #00f5d4);
-        outline: none;
-    }
-
+    .stack-grid,
+    .freetime-grid,
     :global(.aws-cat-list) {
-        margin: 0;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.65rem 1.25rem;
+      grid-template-columns: 1fr;
     }
-
-    :global(.aws-cat-row) {
-        display: flex;
-        flex-direction: column;
-        gap: 0.18rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px dashed var(--border-dim, #272b40);
-        font-size: 0.8rem;
-    }
-
-    :global(.aws-cat-row dt) {
-        color: var(--retro-cyan, #00f5d4);
-        font-weight: 700;
-    }
-
-    :global(.aws-cat-row dd) {
-        margin: 0;
-        color: var(--text-muted, #94a3b8);
-        line-height: 1.45;
-        white-space: pre-line;
-    }
-
-    :global(.aws-note) {
-        color: var(--retro-yellow, #fde047);
-        font-style: italic;
-    }
-
-    @media (min-width: 1440px) {
-        .about-layout {
-            gap: 1.5rem;
-        }
-
-        .lead-copy {
-            font-size: 0.98rem;
-        }
-
-        .section-block p {
-            font-size: 0.9rem;
-        }
-
-        .spec-row {
-            font-size: 0.86rem;
-        }
-
-        .stack-grid {
-            gap: 0.9rem;
-        }
-
-        .freetime-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 0.85rem 1.15rem;
-        }
-    }
-
-    @media (max-width: 900px) {
-        .stack-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 780px) {
-        .about-layout {
-            grid-template-columns: 1fr;
-        }
-
-        .stack-grid,
-        .freetime-grid,
-        :global(.aws-cat-list) {
-            grid-template-columns: 1fr;
-        }
-    }
+  }
 </style>
