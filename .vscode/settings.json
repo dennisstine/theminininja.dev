@@ -1,4 +1,6 @@
 {
+  "biome.lsp.bin": "./apps/web/node_modules/.bin/biome",
+  "biome.configurationPath": "./apps/web/biome.json",
 	"editor.formatOnSave": true,
 	"editor.insertSpaces": true,
 	"editor.tabSize": 2,
