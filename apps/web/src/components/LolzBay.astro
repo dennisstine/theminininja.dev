@@ -654,6 +654,9 @@ const catJokes: JokeEntry[] = [
       )
         return;
 
+      if (root.dataset.lolzBound === "true") return;
+      root.dataset.lolzBound = "true";
+
       let idx = pickRandomIndex(programmerJokes.length);
       let phase = "joke";
 
@@ -675,9 +678,6 @@ const catJokes: JokeEntry[] = [
       };
 
       showJoke();
-
-      if (root.dataset.lolzBound === "true") return;
-      root.dataset.lolzBound = "true";
 
       let browTimer = 0;
       let pokeTimer = 0;
@@ -734,6 +734,9 @@ const catJokes: JokeEntry[] = [
       )
         return;
 
+      if (root.dataset.catBound === "true") return;
+      root.dataset.catBound = "true";
+
       let jokeIdx = pickRandomIndex(catJokes.length);
       let phase = "joke";
 
@@ -755,9 +758,6 @@ const catJokes: JokeEntry[] = [
       };
 
       showCatJoke();
-
-      if (root.dataset.catBound === "true") return;
-      root.dataset.catBound = "true";
 
       let t1 = 0;
       let t2 = 0;
