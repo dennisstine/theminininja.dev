@@ -173,6 +173,7 @@ const WORKLET_URL = "/audio/spessasynth_processor.min.js";
     background: var(--bg-panel, #111320);
     border: 1px solid var(--retro-cyan, #00f5d4);
     border-bottom: none;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.45);
     font-family: var(--font-mono, monospace);
     color: var(--text-main, #e5e7eb);
     padding: 0.42rem 0.7rem 0.36rem;
@@ -1241,7 +1242,10 @@ const WORKLET_URL = "/audio/spessasynth_processor.min.js";
 
     if (root.dataset.mpodObserved !== "1") {
       root.dataset.mpodObserved = "1";
-      const ro = new ResizeObserver(() => updateDescMarquee(root));
+      const ro = new ResizeObserver(() => {
+        updateDescMarquee(root);
+        window.dispatchEvent(new Event("resize"));
+      });
       ro.observe(root);
       const box = root.querySelector<HTMLElement>("[data-desc-marquee]");
       if (box) ro.observe(box);

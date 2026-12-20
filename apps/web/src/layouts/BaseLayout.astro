@@ -2,8 +2,7 @@
 // apps/web/src/layouts/BaseLayout.astro
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
-import Mpod from "../components/mPod.astro";
-import Terminal from "../components/Terminal.astro";
+import Dock from "../components/dock/Dock.astro";
 
 interface Props {
   title: string;
@@ -235,22 +234,24 @@ const isGamesActive =
       {!isEmbedded && <div class="dock-clearance" aria-hidden="true"></div>}
     </div>
 
-    {!isEmbedded && <Mpod transition:persist="ninja-mpod" />}
-    {!isEmbedded && <Terminal />}
+    {!isEmbedded && <Dock />}
 
     <style>
       :global(html[data-embedded="true"] .hud-bar),
       :global(html[data-embedded="true"] .dock-clearance),
+      :global(html[data-embedded="true"] [data-dock-root]),
       :global(html[data-embedded="true"] [data-terminal-root]),
       :global(html[data-embedded="true"] #terminal),
       :global(html[data-embedded="true"] [data-mpod-root]),
       :global(html[data-embedded="true"] #mpod-player),
       :global(body.is-embedded .hud-bar),
       :global(body.is-embedded .dock-clearance),
+      :global(body.is-embedded [data-dock-root]),
       :global(body.is-embedded [data-terminal-root]),
       :global(body.is-embedded #terminal),
       :global(body.is-embedded [data-mpod-root]),
       :global(body.is-embedded #mpod-player),
+      :global(html[data-crt-open="true"] [data-dock-root]),
       :global(html[data-crt-open="true"] [data-terminal-root]),
       :global(html[data-crt-open="true"] #terminal),
       :global(html[data-crt-open="true"] [data-mpod-root]),
@@ -431,22 +432,9 @@ const isGamesActive =
       };
 
       const findDock = (): HTMLElement | null => {
-        const explicit = document.querySelector<HTMLElement>(
-          "[data-terminal-root], #terminal",
-        );
-        if (explicit) return explicit;
-        const fixedEls = Array.from(document.body.children).filter(
-          (el): el is HTMLElement =>
-            el instanceof HTMLElement &&
-            !el.classList.contains("site-shell") &&
-            !el.hasAttribute("data-mpod-root") &&
-            el.id !== "mpod-player" &&
-            getComputedStyle(el).position === "fixed",
-        );
         return (
-          fixedEls.find(
-            (el) =>
-              el.getBoundingClientRect().bottom >= window.innerHeight - 16,
+          document.querySelector<HTMLElement>(
+            "[data-dock-root], [data-terminal-root], #terminal",
           ) || null
         );
       };
@@ -456,7 +444,7 @@ const isGamesActive =
           if (
             new URLSearchParams(window.location.search).get("embed") === "1" ||
             window.self !== window.top ||
-            document.documentElement.dataset.crtOpen === "true"
+            document.documentElement.getAttribute("data-crt-open") === "true"
           ) {
             document.documentElement.style.setProperty(
               "--term-extra-pad",
@@ -467,26 +455,25 @@ const isGamesActive =
         } catch {
           // Ignore frame access errors
         }
+
         const dock = findDock();
         if (!dock) return;
 
-        const mpod = document.querySelector<HTMLElement>(
-          "[data-mpod-root], #mpod-player",
-        );
-        const dockRect = dock.getBoundingClientRect();
-        const mpodRect =
-          mpod && getComputedStyle(mpod).display !== "none"
-            ? mpod.getBoundingClientRect()
-            : null;
+        const rect = dock.getBoundingClientRect();
+        if (getComputedStyle(dock).display === "none" || rect.height <= 0) {
+          document.documentElement.style.setProperty("--term-extra-pad", "0px");
+          return;
+        }
 
-        const topEdge = mpodRect
-          ? Math.min(dockRect.top, mpodRect.top)
-          : dockRect.top;
         const stackHeight = Math.max(
           0,
-          Math.ceil(window.innerHeight - topEdge),
+          Math.ceil(window.innerHeight - rect.top),
         );
-        const baseClearance = dock.dataset.minimized === "true" ? 44 : 88;
+        const term = dock.querySelector<HTMLElement>("[data-terminal-root]");
+        const isMin =
+          term?.dataset.minimized === "true" ||
+          dock.dataset.dockMinimized === "true";
+        const baseClearance = isMin ? 84 : 128;
         const extraPad =
           stackHeight > baseClearance
             ? Math.max(0, stackHeight - baseClearance + 16)
@@ -502,13 +489,11 @@ const isGamesActive =
       const attachDockObservers = () => {
         if (typeof ResizeObserver === "undefined") return;
         dockObserver?.disconnect();
-        dockObserver = new ResizeObserver(syncDockClearance);
+        dockObserver = new ResizeObserver(() => {
+          window.requestAnimationFrame(syncDockClearance);
+        });
         const dock = findDock();
-        const mpod = document.querySelector<HTMLElement>(
-          "[data-mpod-root], #mpod-player",
-        );
         if (dock) dockObserver.observe(dock);
-        if (mpod) dockObserver.observe(mpod);
       };
 
       const onPageReady = () => {
@@ -518,11 +503,15 @@ const isGamesActive =
         syncStatusDotPhase();
         attachDockObservers();
         syncDockClearance();
+        window.requestAnimationFrame(syncDockClearance);
       };
 
       onPageReady();
       document.addEventListener("astro:page-load", onPageReady);
       window.addEventListener("resize", syncDockClearance);
+      window.addEventListener("ninja:dock-sync", () => {
+        window.requestAnimationFrame(syncDockClearance);
+      });
     </script>
   </body>
 </html>

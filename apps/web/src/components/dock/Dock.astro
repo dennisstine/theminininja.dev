@@ -1,0 +1,94 @@
+---
+// apps/web/src/components/dock/Dock.astro
+import Mpod from "./mPod.astro";
+import Terminal from "./Terminal.astro";
+---
+
+<div
+  class="site-dock"
+  data-dock-root
+  data-dock-minimized="true"
+  role="region"
+  aria-label="Bottom terminal and audio dock"
+>
+  <Mpod />
+  <Terminal />
+</div>
+
+<style>
+  .site-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(0.35rem, env(safe-area-inset-bottom));
+    margin-inline: auto;
+    width: min(100%, var(--shell-max, 1040px));
+    max-width: 100%;
+    box-sizing: border-box;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    background: var(--bg-void, #0b0c12);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Override child fixed positioning when docked together */
+  .site-dock :global([data-mpod-root]),
+  .site-dock :global([data-terminal-root]) {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    margin-inline: 0;
+    width: 100%;
+    box-shadow: none;
+  }
+
+  .site-dock :global([data-mpod-root]) {
+    border: 0;
+    border-bottom: 1px solid var(--border-dim, #282d47);
+  }
+
+  .site-dock :global([data-terminal-root]) {
+    border: 0;
+  }
+</style>
+
+<script>
+  const syncDockState = () => {
+    const dock = document.querySelector<HTMLElement>("[data-dock-root]");
+    const term = dock?.querySelector<HTMLElement>("[data-terminal-root]");
+    if (!dock || !term) return;
+
+    const isMin = term.dataset.minimized === "true";
+    dock.dataset.dockMinimized = String(isMin);
+
+    const h = Math.ceil(dock.getBoundingClientRect().height);
+    if (h > 0) {
+      document.documentElement.style.setProperty("--term-dock-h", `${h}px`);
+    }
+    window.dispatchEvent(new Event("ninja:dock-sync"));
+  };
+
+  const bindDock = () => {
+    const dock = document.querySelector<HTMLElement>("[data-dock-root]");
+    if (!dock) return;
+
+    syncDockState();
+
+    if (dock.dataset.dockObserved === "true") return;
+    dock.dataset.dockObserved = "true";
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        window.requestAnimationFrame(syncDockState);
+      });
+      ro.observe(dock);
+    }
+  };
+
+  bindDock();
+  document.addEventListener("astro:page-load", bindDock);
+</script>

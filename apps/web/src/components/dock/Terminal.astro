@@ -1,5 +1,5 @@
 ---
-// apps/web/src/components/Terminal.astro
+// apps/web/src/components/dock/Terminal.astro
 const currentPath = Astro.url.pathname;
 const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : currentPath}$`;
 ---
@@ -77,7 +77,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         aria-expanded="false"
         aria-controls="terminal-body"
         aria-label="Expand terminal"
-        title="Expand terminal"
+        title="Expand terminal (Alt+\)"
       >
         +
       </button>
@@ -173,9 +173,9 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
           </li>
           <li>
             Click <code class="is-cyan">+</code> /{" "}
-            <code class="is-cyan">_</code> on the right to expand or minimize
-            the terminal drawer, or drag the top edge when open to resize the
-            log.
+            <code class="is-cyan">_</code> on the right (or <kbd>Alt</kbd> +{" "}
+            <kbd>\</kbd>) to expand or minimize the terminal drawer, or drag the
+            top edge when open to resize the log.
           </li>
         </ul>
       </div>
@@ -203,8 +203,8 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("embed") === "1" || window.self !== window.top) {
-        const root = document.querySelector("[data-terminal-root], #terminal");
-        if (root) root.remove();
+        const dock = document.querySelector("[data-dock-root]");
+        if (dock) dock.remove();
         return;
       }
     } catch {
@@ -227,7 +227,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         );
         toggle.setAttribute(
           "title",
-          isMin ? "Expand terminal" : "Minimize terminal (_)",
+          isMin ? "Expand terminal (Alt+\\)" : "Minimize terminal (_ / Alt+\\)",
         );
         toggle.textContent = isMin ? "+" : "_";
       }
@@ -246,21 +246,12 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
 <style>
   .dock-terminal {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin-inline: auto;
-    transform: none;
-    width: min(100%, var(--shell-max, 1040px));
+    position: relative;
+    width: 100%;
     max-width: 100%;
     box-sizing: border-box;
     overflow: hidden;
-    z-index: 40;
     background: var(--bg-void, #0b0c12);
-    border: 1px solid var(--retro-cyan, #00f5d4);
-    border-bottom: none;
-    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.55);
     font-family: var(--font-mono, monospace);
   }
 
@@ -465,14 +456,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   }
 
   .dock-body {
-    padding: 0.45rem 0.7rem 0.55rem;
-  }
-
-  .dock-terminal[data-minimized="true"] .shell-log {
-    display: none;
-  }
-
-  .dock-terminal[data-minimized="true"] .dock-body {
     padding: 0.45rem 0.7rem 0.55rem;
   }
 
@@ -712,6 +695,22 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   const AUTOLOAD_CART_KEY = "bytestation:autoload";
   const ACTIVE_CART_KEY = "bytestation:active-cart";
 
+  const EXE_BY_CART: Record<string, string> = {
+    tetromino: "tetromino.exe",
+    "rogue vector": "roguevector.exe",
+    roguevector: "roguevector.exe",
+    "dragon dash": "dragondash.exe",
+    dragondash: "dragondash.exe",
+  };
+
+  const resolveExeName = (cartName: string, exe?: string): string => {
+    if (exe && exe.trim()) return exe.trim();
+    const key = cartName.trim().toLowerCase();
+    if (EXE_BY_CART[key]) return EXE_BY_CART[key];
+    const slug = key.replace(/[^a-z0-9]+/g, "");
+    return `${slug || "cartridge"}.exe`;
+  };
+
   const isEmbeddedContext = () => {
     try {
       return (
@@ -736,6 +735,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     document.querySelector<HTMLElement>("[data-site-guide]");
   const getGuideBtn = () =>
     document.getElementById("site-guide-btn") as HTMLButtonElement | null;
+
+  const notifyDockSync = () => {
+    window.dispatchEvent(new Event("ninja:dock-sync"));
+  };
 
   const isGamesRoute = (pathname = window.location.pathname) =>
     pathname === "/games" || pathname.startsWith("/games/");
@@ -824,6 +827,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         // Ignore storage errors
       }
     }
+    notifyDockSync();
   };
 
   const restoreLogHeight = () => {
@@ -1253,7 +1257,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     );
     toggleBtn.setAttribute(
       "title",
-      minimized ? "Expand terminal" : "Minimize terminal (_)",
+      minimized ? "Expand terminal (Alt+\\)" : "Minimize terminal (_ / Alt+\\)",
     );
     toggleBtn.textContent = minimized ? "+" : "_";
 
@@ -1269,6 +1273,9 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     } catch {
       // Ignore storage errors
     }
+
+    notifyDockSync();
+    window.requestAnimationFrame(notifyDockSync);
 
     if (focusInput && input) {
       focusShellInput();
@@ -1289,6 +1296,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         getRoot()?.classList.remove("no-anim");
+        notifyDockSync();
       });
     });
   };
@@ -1353,7 +1361,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     dev: "I put the Dev in DevOps.",
     ops: "Keep the pager quiet and the builds boring.",
     hex: "4D696E69204E696E6A61",
-    ls: `<span class="is-cyan">/home</span>  <span class="is-cyan">/about</span>  <span class="is-cyan">/games</span>  <span class="is-cyan">/contact</span>  <span style="opacity:0.45">/ninjas</span>  <span style="opacity:0.45">/etc</span>`,
+    ls: `<span class="is-cyan">/home</span>  <span class="is-cyan">/about</span>  <span class="is-cyan">/games</span>  <span class="is-cyan">/contact</span>  <span style="opacity:0.45">/ninjas</span>`,
   };
 
   const cdTargetMap: Record<string, { href: string; cdLabel: string }> = {
@@ -1481,8 +1489,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     if (!detail?.state) return;
 
     const cartName = detail.cart || getActiveCartName() || "CARTRIDGE";
-    const exeName =
-      detail.exe || `${cartName.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.exe`;
+    const exeName = resolveExeName(cartName, detail.exe);
 
     if (detail.state === "loaded") {
       const loadKey = `${window.location.pathname}::${exeName}::${Boolean(detail.fromShelf)}`;
@@ -1561,6 +1568,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", stopDragging);
       window.removeEventListener("pointercancel", stopDragging);
+      notifyDockSync();
     };
 
     handle.addEventListener("pointerdown", (e) => {
@@ -1672,7 +1680,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
   const hydrateTerminal = () => {
     if (isEmbeddedContext()) {
-      getRoot()?.remove();
+      document.querySelector("[data-dock-root]")?.remove();
       return;
     }
     historyIndex = -1;
@@ -1693,6 +1701,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     renderTermUptime();
     renderHangulEgg();
     syncOsVersion();
+    notifyDockSync();
     consumeRefocusRequest();
     releaseNoAnimNextFrame();
   };
@@ -1740,14 +1749,25 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     document.addEventListener("keydown", (event) => {
       if (isEmbeddedContext()) return;
       const guideModal = getGuideModal();
+      if (guideModal && guideModal.dataset.open === "true") {
+        if (event.key === "Escape" || event.code === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          setGuideOpen(false);
+        }
+        return;
+      }
+
       if (
-        guideModal &&
-        guideModal.dataset.open === "true" &&
-        (event.key === "Escape" || event.code === "Escape")
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (event.code === "Backslash" || event.key === "\\")
       ) {
         event.preventDefault();
         event.stopPropagation();
-        setGuideOpen(false);
+        const currentlyMin = getRoot()?.dataset.minimized === "true";
+        setMinimized(!currentlyMin, true);
       }
     });
 
@@ -1873,6 +1893,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         } catch {
           // Ignore storage errors
         }
+        notifyDockSync();
         focusShellInput();
         return;
       }
