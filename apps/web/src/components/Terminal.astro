@@ -929,6 +929,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/contact",
     "/ninjas",
     "/lolz",
+    "/etc",
     "/",
   ];
 
@@ -1352,7 +1353,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     dev: "I put the Dev in DevOps.",
     ops: "Keep the pager quiet and the builds boring.",
     hex: "4D696E69204E696E6A61",
-    ls: `<span class="is-cyan">/home</span>  <span class="is-cyan">/about</span>  <span class="is-cyan">/games</span>  <span class="is-cyan">/contact</span>  <span style="opacity:0.45">/ninjas</span>`,
+    ls: `<span class="is-cyan">/home</span>  <span class="is-cyan">/about</span>  <span class="is-cyan">/games</span>  <span class="is-cyan">/contact</span>  <span style="opacity:0.45">/ninjas</span>  <span style="opacity:0.45">/etc</span>`,
   };
 
   const cdTargetMap: Record<string, { href: string; cdLabel: string }> = {
@@ -1367,6 +1368,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/contact": { href: "/contact", cdLabel: "cd /contact" },
     "/ninjas": { href: "/ninjas", cdLabel: "cd /ninjas" },
     "/lolz": { href: "/lolz", cdLabel: "cd /lolz" },
+    "/etc": { href: "/etc", cdLabel: "cd /etc" },
   };
 
   const routeHints: Record<string, string> = {
@@ -1377,6 +1379,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     contact: "/contact",
     ninjas: "/ninjas",
     lolz: "/lolz",
+    etc: "/etc",
     "/home": "/home",
     "/about": "/about",
     "/games": "/games",
@@ -1384,6 +1387,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/contact": "/contact",
     "/ninjas": "/ninjas",
     "/lolz": "/lolz",
+    "/etc": "/etc",
   };
 
   function buildLineHtml(
