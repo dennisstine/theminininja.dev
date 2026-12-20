@@ -178,6 +178,7 @@ const stackGroups: StackGroup[] = [
     summaryHint: "DETAILS",
     items:
       "Categorized AWS services across compute, containers, storage, databases, networking, security, integration, and ops.",
+    note: "This represents the bulk of services routinely used in production workloads.",
     categories: awsCategories,
   },
   {
@@ -186,7 +187,7 @@ const stackGroups: StackGroup[] = [
     summaryHint: "DETAILS",
     items:
       "GitHub, GitHub Actions, GitLab, Jenkins, Artifactory / Nexus, SonarQube, Trivy, Dependabot",
-    note: "With pipeline secrets used for private Java, npm & Docker registry credentials",
+    note: "With pipeline secrets used for private Java, npm & Docker registry credentials.",
     categories: cicdCategories,
   },
   {
@@ -470,10 +471,10 @@ const freeTimeItems: FreeTimeItem[] = [
     if (group.groupRef) {
       const { targetId, prefix, linkLabel, suffix } = group.groupRef;
       return `
-                <p class="stack-modal-note stack-modal-note--sub">
-                    ${escapeHtml(prefix)}<button type="button" class="modal-inline-link" data-open-group="${escapeHtml(targetId)}">${escapeHtml(linkLabel)}</button>${escapeHtml(suffix)}
-                </p>
-            `;
+        <p class="stack-modal-note stack-modal-note--sub">
+          ${escapeHtml(prefix)}<button type="button" class="modal-inline-link" data-open-group="${escapeHtml(targetId)}">${escapeHtml(linkLabel)}</button>${escapeHtml(suffix)}
+        </p>
+      `;
     }
 
     if (group.note) {
@@ -493,28 +494,28 @@ const freeTimeItems: FreeTimeItem[] = [
             ? `<span class="aws-note"> — ${escapeHtml(cat.note)}</span>`
             : "";
           return `
-                        <div class="aws-cat-row">
-                            <dt>${escapeHtml(cat.group)}</dt>
-                            <dd><span>${escapeHtml(cat.items)}</span>${itemNoteHtml}</dd>
-                        </div>
-                    `;
+            <div class="aws-cat-row">
+              <dt>${escapeHtml(cat.group)}</dt>
+              <dd><span>${escapeHtml(cat.items)}</span>${itemNoteHtml}</dd>
+            </div>
+          `;
         })
         .join("");
 
       return `
-                <div class="stack-modal-content">
-                    <dl class="aws-cat-list">${rows}</dl>
-                    ${noteHtml}
-                </div>
-            `;
+        <div class="stack-modal-content">
+          <dl class="aws-cat-list">${rows}</dl>
+          ${noteHtml}
+        </div>
+      `;
     }
 
     return `
-            <div class="stack-modal-content">
-                <p class="stack-modal-items">${escapeHtml(group.items)}</p>
-                ${noteHtml}
-            </div>
-        `;
+      <div class="stack-modal-content">
+        <p class="stack-modal-items">${escapeHtml(group.items)}</p>
+        ${noteHtml}
+      </div>
+    `;
   };
 
   const initAboutPage = () => {
@@ -953,13 +954,6 @@ const freeTimeItems: FreeTimeItem[] = [
   .freetime-ext-link:focus-visible {
     color: var(--retro-yellow);
     outline: none;
-  }
-
-  .freetime-card dd.freetime-note {
-    margin-top: 0.1rem;
-    font-size: 0.66rem;
-    line-height: 1.35;
-    color: color-mix(in srgb, var(--text-muted) 52%, transparent);
   }
 
   .stack-modal-backdrop[hidden] {

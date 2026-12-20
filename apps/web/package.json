@@ -10,13 +10,17 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "sync:worklet": "node -e \"const fs=require('node:fs');fs.mkdirSync('public/audio',{recursive:true});fs.copyFileSync('node_modules/spessasynth_lib/dist/spessasynth_processor.min.js','public/audio/spessasynth_processor.min.js');\"",
+    "predev": "npm run sync:worklet",
+    "prebuild": "npm run sync:worklet",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "format:astro": "prettier --write \"src/**/*.astro\"",
     "check:astro": "prettier --check \"src/**/*.astro\""
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "spessasynth_lib": "^4.4.13"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

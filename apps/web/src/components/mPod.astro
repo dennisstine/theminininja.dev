@@ -1,0 +1,1346 @@
+---
+// apps/web/src/components/mPod.astro
+
+const MANIFEST_URL =
+  import.meta.env.PUBLIC_RADIO_MANIFEST_URL ||
+  "https://audio.theminininja.dev/midi/manifest.json";
+const WORKLET_URL = "/audio/spessasynth_processor.min.js";
+---
+
+<aside
+  id="mpod-player"
+  class="mpod-shuffle"
+  data-mpod-root
+  data-manifest-url={MANIFEST_URL}
+  data-worklet-url={WORKLET_URL}
+  aria-label="mPod Shuffle Player"
+>
+  <span class="mpod-badge" title="mPod Shuffle">
+    <span aria-hidden="true">♪</span>
+    <span>mPod</span>
+  </span>
+
+  <div class="mpod-marquee" data-desc-marquee>
+    <span class="mpod-marquee-text mpod-line" id="mpod-track-line">
+      Labyrinth Zone - Genesis / Mega Drive - Tense ruin water-level loop.
+    </span>
+  </div>
+
+  <div class="mpod-progress-group">
+    <div
+      class="mpod-progress"
+      id="mpod-progress-wrap"
+      title="Seek track"
+      role="slider"
+      aria-label="Track progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      tabindex="0"
+    >
+      <div class="mpod-progress-fill" id="mpod-progress-bar"></div>
+    </div>
+    <span class="mpod-time" id="mpod-time">
+      00:00 / 00:00
+    </span>
+  </div>
+
+  <div class="mpod-controls">
+    <button
+      type="button"
+      class="mpod-btn"
+      id="mpod-prev-btn"
+      title="Last Track"
+      aria-label="Last Track"
+    >
+      |◀
+    </button>
+    <button
+      type="button"
+      class="mpod-btn"
+      id="mpod-play-btn"
+      title="Play / Pause"
+      aria-label="Play or Pause"
+    >
+      ▶
+    </button>
+    <button
+      type="button"
+      class="mpod-btn"
+      id="mpod-next-btn"
+      title="Next Track"
+      aria-label="Next Track"
+    >
+      ▶|
+    </button>
+  </div>
+
+  <div class="mpod-vol" title="Output volume">
+    <button
+      type="button"
+      class="mpod-vol-btn"
+      id="mpod-mute-btn"
+      aria-pressed="false"
+      title="Mute / Unmute"
+    >
+      VOL
+    </button>
+    <input
+      id="mpod-volume-slider"
+      class="mpod-slider"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="20"
+      aria-label="Volume"
+    />
+    <span class="mpod-vol-val" id="mpod-volume-val">
+      20%
+    </span>
+  </div>
+</aside>
+
+<script is:inline>
+  (() => {
+    try {
+      const raw = localStorage.getItem("ninja_mpod_shuffle_v3");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const lineEl = document.getElementById("mpod-track-line");
+      const timeEl = document.getElementById("mpod-time");
+      const wrapEl = document.getElementById("mpod-progress-wrap");
+      const fillEl = document.getElementById("mpod-progress-bar");
+      const sliderEl = document.getElementById("mpod-volume-slider");
+      const valEl = document.getElementById("mpod-volume-val");
+      const muteEl = document.getElementById("mpod-mute-btn");
+
+      const fmt = (sec) => {
+        if (!Number.isFinite(sec) || sec < 0) return "00:00";
+        const s = Math.floor(sec);
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      };
+
+      if (lineEl && saved.lastDisplay) {
+        lineEl.textContent = String(saved.lastDisplay);
+      }
+      const cur =
+        typeof saved.resumeTime === "number" && saved.resumeTime > 0
+          ? saved.resumeTime
+          : 0;
+      const dur =
+        typeof saved.resumeDuration === "number" && saved.resumeDuration > 0
+          ? saved.resumeDuration
+          : 0;
+      if (timeEl && (cur > 0 || dur > 0)) {
+        timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+      }
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+      }
+      if (wrapEl) {
+        wrapEl.setAttribute("aria-valuenow", String(Math.round(pct)));
+      }
+      if (typeof saved.volume === "number") {
+        const pctVol = Math.max(
+          0,
+          Math.min(100, Math.round(saved.volume * 100)),
+        );
+        if (sliderEl) sliderEl.value = String(pctVol);
+        if (valEl) valEl.textContent = saved.muted ? "0%" : `${pctVol}%`;
+        if (muteEl) {
+          muteEl.textContent = saved.muted ? "MUTE" : "VOL";
+          muteEl.setAttribute("aria-pressed", String(Boolean(saved.muted)));
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  })();
+</script>
+
+<style>
+  .mpod-shuffle {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--term-dock-h, 74px);
+    margin-inline: auto;
+    z-index: 41;
+    width: min(100%, var(--shell-max, 1040px));
+    max-width: 100%;
+    background: var(--bg-panel, #111320);
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    border-bottom: none;
+    font-family: var(--font-mono, monospace);
+    color: var(--text-main, #e5e7eb);
+    padding: 0.42rem 0.7rem 0.36rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 36px;
+    box-sizing: border-box;
+    transition: none;
+  }
+
+  .mpod-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: var(--bg-panel-alt, #171a2b);
+    color: var(--retro-cyan, #00f5d4);
+    border: 1px solid var(--retro-cyan, #00f5d4);
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.52rem;
+    font-weight: 700;
+    padding: 0.24rem 0.42rem;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .mpod-marquee {
+    position: relative;
+    flex: 1 1 14rem;
+    min-width: 0;
+    overflow: hidden;
+    scrollbar-width: none;
+  }
+
+  .mpod-marquee::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mpod-marquee-text {
+    display: inline-block;
+    min-width: max-content;
+    white-space: nowrap;
+  }
+
+  .mpod-line {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--retro-yellow, #fde047);
+    line-height: 1.2;
+  }
+
+  .mpod-progress-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex: 0 1 15rem;
+    min-width: 118px;
+    flex-shrink: 1;
+  }
+
+  .mpod-progress {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 64px;
+    height: 18px;
+    padding: 2px;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 1px solid var(--border-dim, #282d47);
+    overflow: hidden;
+    cursor: pointer;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+  }
+
+  .mpod-progress:hover {
+    border-color: var(--retro-cyan, #00f5d4);
+  }
+
+  .mpod-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--retro-purple, #a855f7) 75%, #000),
+      var(--retro-cyan, #00f5d4)
+    );
+  }
+
+  .mpod-time {
+    font-size: 0.58rem;
+    color: var(--retro-cyan, #00f5d4);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .mpod-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    flex-shrink: 0;
+  }
+
+  .mpod-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    background: var(--bg-panel-alt, #171a2b);
+    color: var(--text-main, #e5e7eb);
+    border: 1px solid var(--border-dim, #282d47);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.66rem;
+    width: 2.05rem;
+    height: 1.55rem;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    line-height: 1;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+
+  .mpod-btn:hover {
+    border-color: var(--retro-cyan, #00f5d4);
+    color: var(--retro-cyan, #00f5d4);
+  }
+
+  .mpod-btn.is-playing {
+    background: var(--retro-lime, #4ade80);
+    border-color: var(--retro-lime, #4ade80);
+    color: var(--bg-void, #090a10);
+    font-weight: 700;
+  }
+
+  .mpod-vol {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0 0.38rem;
+    height: 18px;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 1px solid var(--border-dim, #282d47);
+    width: 118px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  .mpod-vol-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--retro-cyan, #00f5d4);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.56rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mpod-vol-btn.is-muted {
+    color: var(--retro-yellow, #fde047);
+  }
+
+  .mpod-slider {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--retro-cyan, #00f5d4);
+    cursor: pointer;
+    height: 12px;
+    margin: 0;
+  }
+
+  .mpod-vol-val {
+    font-size: 0.56rem;
+    color: var(--text-main, #e5e7eb);
+    font-variant-numeric: tabular-nums;
+    width: 2.8ch;
+    text-align: right;
+  }
+
+  @media (max-width: 820px) {
+    .mpod-shuffle {
+      flex-wrap: wrap;
+      gap: 0.35rem 0.45rem;
+      padding: 0.35rem 0.5rem;
+    }
+
+    .mpod-marquee {
+      order: 5;
+      flex-basis: 100%;
+    }
+
+    .mpod-progress-group {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+</style>
+
+<script>
+  import type { BasicSynthesizer, WorkletSynthesizer } from "spessasynth_lib";
+
+  interface MpodTrack {
+    id: string;
+    title: string;
+    file: string;
+    key: string;
+    description?: string;
+  }
+
+  interface MpodAlbum {
+    id: string;
+    platform: string;
+    platformLabel: string;
+    title: string;
+    tracks: MpodTrack[];
+  }
+
+  interface MpodManifest {
+    baseUrl: string;
+    soundfont: { url: string };
+    albums: MpodAlbum[];
+  }
+
+  interface QueueEntry {
+    albumId: string;
+    trackIndex: number;
+  }
+
+  interface SynthSeq {
+    currentTime: number;
+    duration: number;
+    loopCount: number;
+    paused?: boolean;
+    play: () => void;
+    pause: () => void;
+    stop?: () => void;
+    loadNewSongList: (
+      songs: Array<{ binary: ArrayBuffer; fileName: string }>,
+    ) => void;
+    eventHandler: {
+      addEvent: (event: string, id: string, cb: () => void) => void;
+    };
+  }
+
+  interface PersistedState {
+    current: QueueEntry;
+    lastDisplay: string;
+    resumeTime: number;
+    resumeDuration: number;
+    bag: QueueEntry[];
+    history: QueueEntry[];
+    volume: number;
+    muted: boolean;
+  }
+
+  interface SharedMpodEngine {
+    manifest: MpodManifest | null;
+    manifestPromise: Promise<MpodManifest | null> | null;
+    audioCtx: AudioContext | null;
+    gainNode: GainNode | null;
+    synth: WorkletSynthesizer | null;
+    seq: SynthSeq | null;
+    initPromise: Promise<boolean> | null;
+    isReady: boolean;
+    isPlaying: boolean;
+    playGen: number;
+    current: QueueEntry;
+    lastDisplay: string;
+    resumeTime: number;
+    resumeDuration: number;
+    bag: QueueEntry[];
+    history: QueueEntry[];
+    volume: number;
+    muted: boolean;
+    midiCache: Map<string, ArrayBuffer>;
+    rafId: number;
+    lastPersistMs: number;
+    globalsBound: boolean;
+  }
+
+  interface MarqueeAnim {
+    sig: string;
+    stop: () => void;
+  }
+
+  const STORAGE_KEY = "ninja_mpod_shuffle_v3";
+  const DEFAULT_BASE_URL = "https://audio.theminininja.dev";
+  const DEFAULT_SOUNDFONT_URL =
+    "https://soundfonts.theminininja.dev/generaluser-gs-v1.sf3";
+  const DEFAULT_VOLUME = 0.2;
+
+  const marqueeAnims = new WeakMap<HTMLElement, MarqueeAnim>();
+
+  const normalizeSfUrl = (url?: string): string => {
+    if (!url || !url.trim()) return DEFAULT_SOUNDFONT_URL;
+    return url
+      .trim()
+      .replace(
+        "://soundbanks.theminininja.dev/",
+        "://soundfonts.theminininja.dev/",
+      );
+  };
+
+  const slugToTitle = (slug: string): string =>
+    slug
+      .split("-")
+      .filter(Boolean)
+      .map((part) => {
+        if (part === "n64") return "N64";
+        if (part === "ps1") return "PS1";
+        if (part === "ps2") return "PS2";
+        if (part === "snes") return "Super NES";
+        return part.charAt(0).toUpperCase() + part.slice(1);
+      })
+      .join(" ");
+
+  const normalizeManifest = (data: unknown): MpodManifest | null => {
+    if (!data || typeof data !== "object") return null;
+    const raw = data as Record<string, unknown>;
+    const baseUrl =
+      typeof raw.baseUrl === "string" && raw.baseUrl.trim()
+        ? raw.baseUrl.trim()
+        : DEFAULT_BASE_URL;
+    const rawSf =
+      raw.soundfont && typeof raw.soundfont === "object"
+        ? (raw.soundfont as { url?: string })
+        : {};
+    const soundfont = { url: normalizeSfUrl(rawSf.url) };
+
+    if (Array.isArray(raw.albums)) {
+      const albums = (raw.albums as MpodAlbum[]).filter(
+        (a) =>
+          a &&
+          typeof a.id === "string" &&
+          Array.isArray(a.tracks) &&
+          a.tracks.length > 0,
+      );
+      if (albums.length > 0) return { baseUrl, soundfont, albums };
+    }
+
+    if (raw.albums && typeof raw.albums === "object") {
+      const platforms =
+        raw.platforms && typeof raw.platforms === "object"
+          ? (raw.platforms as Record<string, string>)
+          : {};
+      const albumMeta = raw.albums as Record<string, { title?: string }>;
+      const tracksMap =
+        raw.tracks && typeof raw.tracks === "object"
+          ? (raw.tracks as Record<
+              string,
+              { title?: string; description?: string }
+            >)
+          : {};
+      const buckets = new Map<string, MpodAlbum>();
+
+      for (const [albumId, meta] of Object.entries(albumMeta)) {
+        const platform = albumId.split("-")[0] || "misc";
+        buckets.set(albumId, {
+          id: albumId,
+          platform,
+          platformLabel: platforms[platform] || slugToTitle(platform),
+          title: meta?.title || slugToTitle(albumId),
+          tracks: [],
+        });
+      }
+
+      for (const [relPath, meta] of Object.entries(tracksMap)) {
+        const clean = relPath.replace(/^\/+/, "");
+        const parts = clean.split("/");
+        if (parts.length < 3) continue;
+        const [platform, game, file] = parts;
+        const albumId = `${platform}-${game}`;
+        let album = buckets.get(albumId);
+        if (!album) {
+          album = {
+            id: albumId,
+            platform,
+            platformLabel: platforms[platform] || slugToTitle(platform),
+            title: slugToTitle(game),
+            tracks: [],
+          };
+          buckets.set(albumId, album);
+        }
+        const trackId = file.replace(/\.mid$/i, "");
+        album.tracks.push({
+          id: trackId,
+          title: meta?.title || slugToTitle(trackId),
+          file,
+          key: clean.startsWith("midi/") ? clean : `midi/${clean}`,
+          description: meta?.description,
+        });
+      }
+
+      const albums = Array.from(buckets.values()).filter(
+        (a) => a.tracks.length > 0,
+      );
+      if (albums.length > 0) return { baseUrl, soundfont, albums };
+    }
+
+    return null;
+  };
+
+  const logMpod = (
+    message: string,
+    level: "cyan" | "lime" | "yellow" = "cyan",
+  ) => {
+    window.dispatchEvent(
+      new CustomEvent("ninja:mpod-log", { detail: { message, level } }),
+    );
+  };
+
+  const formatTime = (sec: number): string => {
+    if (!Number.isFinite(sec) || sec < 0) return "00:00";
+    const s = Math.floor(sec);
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  const formatTrackLine = (album: MpodAlbum, track: MpodTrack): string => {
+    const parts = [track.title, album.platformLabel || album.title];
+    if (track.description) parts.push(track.description);
+    return parts.join(" - ");
+  };
+
+  const readPersisted = (): Partial<PersistedState> => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Partial<PersistedState>) : {};
+    } catch {
+      return {};
+    }
+  };
+
+  const persistEngine = (engine: SharedMpodEngine, force = false) => {
+    const now = Date.now();
+    if (!force && now - engine.lastPersistMs < 1500) return;
+    engine.lastPersistMs = now;
+    const pos = engine.seq?.currentTime ?? engine.resumeTime ?? 0;
+    const dur = engine.seq?.duration ?? engine.resumeDuration ?? 0;
+    const payload: PersistedState = {
+      current: engine.current,
+      lastDisplay: engine.lastDisplay,
+      resumeTime: Number.isFinite(pos) && pos > 0 ? pos : 0,
+      resumeDuration: Number.isFinite(dur) && dur > 0 ? dur : 0,
+      bag: engine.bag.slice(0, 200),
+      history: engine.history.slice(-50),
+      volume: engine.volume,
+      muted: engine.muted,
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const getEngine = (): SharedMpodEngine => {
+    const w = window as unknown as { __ninjaMpodShuffle?: SharedMpodEngine };
+    if (!w.__ninjaMpodShuffle) {
+      const saved = readPersisted();
+      const vol =
+        typeof saved.volume === "number" && Number.isFinite(saved.volume)
+          ? Math.max(0, Math.min(1, saved.volume))
+          : DEFAULT_VOLUME;
+      const current: QueueEntry =
+        saved.current && typeof saved.current.albumId === "string"
+          ? {
+              albumId: saved.current.albumId,
+              trackIndex:
+                typeof saved.current.trackIndex === "number"
+                  ? saved.current.trackIndex
+                  : 0,
+            }
+          : { albumId: "genesis-sonic-the-hedgehog", trackIndex: 1 };
+
+      w.__ninjaMpodShuffle = {
+        manifest: null,
+        manifestPromise: null,
+        audioCtx: null,
+        gainNode: null,
+        synth: null,
+        seq: null,
+        initPromise: null,
+        isReady: false,
+        isPlaying: false,
+        playGen: 0,
+        current,
+        lastDisplay:
+          typeof saved.lastDisplay === "string" ? saved.lastDisplay : "",
+        resumeTime:
+          typeof saved.resumeTime === "number" && saved.resumeTime > 0
+            ? saved.resumeTime
+            : 0,
+        resumeDuration:
+          typeof saved.resumeDuration === "number" && saved.resumeDuration > 0
+            ? saved.resumeDuration
+            : 0,
+        bag: Array.isArray(saved.bag) ? saved.bag : [],
+        history: Array.isArray(saved.history) ? saved.history : [],
+        volume: vol,
+        muted: Boolean(saved.muted),
+        midiCache: new Map(),
+        rafId: 0,
+        lastPersistMs: 0,
+        globalsBound: false,
+      };
+    }
+    return w.__ninjaMpodShuffle;
+  };
+
+  const applyGain = (engine: SharedMpodEngine) => {
+    if (!engine.gainNode || !engine.audioCtx) return;
+    const val = engine.muted ? 0 : engine.volume;
+    engine.gainNode.gain.cancelScheduledValues(engine.audioCtx.currentTime);
+    engine.gainNode.gain.setValueAtTime(val, engine.audioCtx.currentTime);
+  };
+
+  const connectAudioGraph = (engine: SharedMpodEngine) => {
+    if (!engine.audioCtx || !engine.synth || !engine.gainNode) return;
+    try {
+      engine.synth.disconnect(engine.gainNode as unknown as AudioNode);
+    } catch {
+      // Ignore
+    }
+    try {
+      engine.gainNode.disconnect();
+    } catch {
+      // Ignore
+    }
+    engine.synth.connect(engine.gainNode);
+    engine.gainNode.connect(engine.audioCtx.destination);
+    applyGain(engine);
+  };
+
+  const resolveEntry = (
+    manifest: MpodManifest,
+    entry: QueueEntry,
+  ): { album: MpodAlbum; track: MpodTrack; trackIndex: number } | null => {
+    const album = manifest.albums.find((a) => a.id === entry.albumId);
+    if (!album || album.tracks.length === 0) return null;
+    const idx =
+      ((entry.trackIndex % album.tracks.length) + album.tracks.length) %
+      album.tracks.length;
+    return { album, track: album.tracks[idx], trackIndex: idx };
+  };
+
+  const refillBag = (
+    manifest: MpodManifest,
+    exclude?: QueueEntry,
+  ): QueueEntry[] => {
+    const pool: QueueEntry[] = [];
+    for (const album of manifest.albums) {
+      for (let i = 0; i < album.tracks.length; i += 1) {
+        if (
+          exclude &&
+          exclude.albumId === album.id &&
+          exclude.trackIndex === i
+        ) {
+          continue;
+        }
+        pool.push({ albumId: album.id, trackIndex: i });
+      }
+    }
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool;
+  };
+
+  const stopMarquee = (box: HTMLElement) => {
+    const existing = marqueeAnims.get(box);
+    if (existing) {
+      existing.stop();
+      marqueeAnims.delete(box);
+    }
+    box.scrollLeft = 0;
+  };
+
+  const updateDescMarquee = (root: HTMLElement) => {
+    const box = root.querySelector<HTMLElement>("[data-desc-marquee]");
+    const text = box?.querySelector<HTMLElement>(".mpod-marquee-text");
+    if (!box || !text) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      stopMarquee(box);
+      return;
+    }
+
+    const overflow = Math.ceil(text.scrollWidth - box.clientWidth);
+    const sig = `${text.textContent ?? ""}|${box.clientWidth}|${text.scrollWidth}`;
+
+    if (overflow <= 2) {
+      stopMarquee(box);
+      return;
+    }
+
+    const existing = marqueeAnims.get(box);
+    if (existing && existing.sig === sig) {
+      return;
+    }
+
+    stopMarquee(box);
+
+    const pxPerSec = 24;
+    const travelMs = Math.max(2200, (overflow / pxPerSec) * 1000);
+    const holdMs = 1100;
+    const cycleMs = travelMs * 2 + holdMs * 2;
+    const startMs = performance.now();
+    let cancelled = false;
+    let raf = 0;
+
+    const step = (now: number) => {
+      if (cancelled) return;
+      const t = (now - startMs) % cycleMs;
+      let pos = 0;
+
+      if (t < holdMs) {
+        pos = 0;
+      } else if (t < holdMs + travelMs) {
+        const p = (t - holdMs) / travelMs;
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        pos = overflow * ease;
+      } else if (t < holdMs * 2 + travelMs) {
+        pos = overflow;
+      } else {
+        const p = (t - holdMs * 2 - travelMs) / travelMs;
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        pos = overflow * (1 - ease);
+      }
+
+      box.scrollLeft = pos;
+      raf = window.requestAnimationFrame(step);
+    };
+
+    raf = window.requestAnimationFrame(step);
+    marqueeAnims.set(box, {
+      sig,
+      stop: () => {
+        cancelled = true;
+        window.cancelAnimationFrame(raf);
+      },
+    });
+  };
+
+  const scheduleMarquee = (root: HTMLElement) => {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => updateDescMarquee(root));
+    });
+  };
+
+  const bindOnce = (
+    el: Element | null | undefined,
+    type: string,
+    handler: EventListenerOrEventListenerObject,
+  ) => {
+    if (!el || !(el instanceof HTMLElement)) return;
+    const key = `mpodBound_${type}`;
+    if (el.dataset[key] === "1") return;
+    el.dataset[key] = "1";
+    el.addEventListener(type, handler);
+  };
+
+  const initMpod = () => {
+    const root = document.querySelector<HTMLElement>("[data-mpod-root]");
+    if (!root) return;
+
+    const manifestUrl =
+      root.dataset.manifestUrl ||
+      "https://audio.theminininja.dev/midi/manifest.json";
+    const workletUrl =
+      root.dataset.workletUrl || "/audio/spessasynth_processor.min.js";
+
+    const badgeEl = root.querySelector<HTMLElement>(".mpod-badge");
+    const lineEl = document.getElementById("mpod-track-line");
+    const timeEl = document.getElementById("mpod-time");
+    const prevBtn = document.getElementById("mpod-prev-btn");
+    const playBtn = document.getElementById("mpod-play-btn");
+    const nextBtn = document.getElementById("mpod-next-btn");
+    const progressWrap = document.getElementById("mpod-progress-wrap");
+    const progressBar = document.getElementById("mpod-progress-bar");
+    const muteBtn = document.getElementById("mpod-mute-btn");
+    const volSlider = document.getElementById(
+      "mpod-volume-slider",
+    ) as HTMLInputElement | null;
+    const volValEl = document.getElementById("mpod-volume-val");
+
+    const engine = getEngine();
+
+    const syncUI = () => {
+      const resolved = engine.manifest
+        ? resolveEntry(engine.manifest, engine.current)
+        : null;
+      const nextLine = resolved
+        ? formatTrackLine(resolved.album, resolved.track)
+        : engine.lastDisplay || lineEl?.textContent || "Labyrinth Zone";
+
+      const lineChanged = lineEl?.textContent !== nextLine;
+      engine.lastDisplay = nextLine;
+      if (lineEl && lineChanged) {
+        lineEl.textContent = nextLine;
+      }
+
+      const cur = engine.seq?.currentTime ?? engine.resumeTime ?? 0;
+      const dur = engine.seq?.duration ?? engine.resumeDuration ?? 0;
+      if (timeEl)
+        timeEl.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+      const pct = dur > 0 ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0;
+      if (progressBar) {
+        progressBar.style.width = `${pct}%`;
+      }
+      if (progressWrap) {
+        progressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+      }
+
+      if (playBtn) {
+        playBtn.textContent = engine.isPlaying ? "||" : "▶";
+        playBtn.classList.toggle("is-playing", engine.isPlaying);
+      }
+      if (badgeEl) {
+        badgeEl.style.color = engine.isPlaying
+          ? "var(--retro-lime, #4ade80)"
+          : "var(--retro-cyan, #00f5d4)";
+        badgeEl.style.borderColor = engine.isPlaying
+          ? "var(--retro-lime, #4ade80)"
+          : "var(--retro-cyan, #00f5d4)";
+      }
+
+      const pctVol = Math.round(engine.volume * 100);
+      if (volSlider) volSlider.value = String(pctVol);
+      if (volValEl) volValEl.textContent = engine.muted ? "0%" : `${pctVol}%`;
+      if (muteBtn) {
+        muteBtn.textContent = engine.muted ? "MUTE" : "VOL";
+        muteBtn.classList.toggle("is-muted", engine.muted);
+        muteBtn.setAttribute("aria-pressed", String(engine.muted));
+      }
+
+      if (lineChanged) {
+        scheduleMarquee(root);
+      }
+    };
+
+    const tick = () => {
+      if (!engine.isPlaying) return;
+      if (engine.seq?.duration && engine.seq.duration > 0) {
+        engine.resumeDuration = engine.seq.duration;
+      }
+      syncUI();
+      persistEngine(engine, false);
+      engine.rafId = requestAnimationFrame(tick);
+    };
+
+    const ensureManifest = async (): Promise<MpodManifest | null> => {
+      if (engine.manifest) return engine.manifest;
+      if (engine.manifestPromise) return engine.manifestPromise;
+
+      engine.manifestPromise = (async () => {
+        try {
+          const res = await fetch(manifestUrl, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const parsed = normalizeManifest(await res.json());
+          if (!parsed) throw new Error("invalid manifest");
+          engine.manifest = parsed;
+          const resolved = resolveEntry(parsed, engine.current);
+          if (!resolved) {
+            engine.current = { albumId: parsed.albums[0].id, trackIndex: 0 };
+            engine.resumeTime = 0;
+            engine.resumeDuration = 0;
+          } else {
+            engine.current = {
+              albumId: resolved.album.id,
+              trackIndex: resolved.trackIndex,
+            };
+            engine.lastDisplay = formatTrackLine(
+              resolved.album,
+              resolved.track,
+            );
+          }
+          persistEngine(engine, true);
+          syncUI();
+          scheduleMarquee(root);
+          return parsed;
+        } catch (err) {
+          engine.manifestPromise = null;
+          logMpod(
+            `manifest error: ${err instanceof Error ? err.message : String(err)}`,
+            "yellow",
+          );
+          return null;
+        }
+      })();
+
+      return engine.manifestPromise;
+    };
+
+    const pauseNow = async (log = true) => {
+      engine.playGen += 1;
+      cancelAnimationFrame(engine.rafId);
+      engine.rafId = 0;
+      engine.isPlaying = false;
+      if (engine.seq && typeof engine.seq.currentTime === "number") {
+        engine.resumeTime = engine.seq.currentTime;
+      }
+      if (
+        engine.seq &&
+        typeof engine.seq.duration === "number" &&
+        engine.seq.duration > 0
+      ) {
+        engine.resumeDuration = engine.seq.duration;
+      }
+
+      try {
+        engine.seq?.pause();
+      } catch {
+        // Ignore
+      }
+
+      if (engine.gainNode && engine.audioCtx) {
+        engine.gainNode.gain.cancelScheduledValues(engine.audioCtx.currentTime);
+        engine.gainNode.gain.setValueAtTime(0, engine.audioCtx.currentTime);
+        try {
+          engine.synth?.disconnect(engine.gainNode as unknown as AudioNode);
+        } catch {
+          // Ignore
+        }
+      }
+      if (engine.audioCtx && engine.audioCtx.state !== "suspended") {
+        try {
+          await engine.audioCtx.suspend();
+        } catch {
+          // Ignore
+        }
+      }
+
+      persistEngine(engine, true);
+      syncUI();
+      if (log) {
+        const ctxState = engine.audioCtx?.state ?? "none";
+        logMpod(`paused (ctx=${ctxState})`, "yellow");
+      }
+    };
+
+    const ensureEngine = async (): Promise<boolean> => {
+      const manifest = await ensureManifest();
+      if (!manifest) return false;
+      if (engine.isReady) return true;
+      if (engine.initPromise) return engine.initPromise;
+
+      engine.initPromise = (async () => {
+        try {
+          const spessa = await import("spessasynth_lib");
+          const sfUrl = normalizeSfUrl(manifest.soundfont.url);
+          const sfName = sfUrl.split("/").pop() || "soundfont.sf3";
+          logMpod("initializing audio engine...", "cyan");
+
+          const ctx = new AudioContext();
+          await ctx.audioWorklet.addModule(workletUrl);
+          const synth = new spessa.WorkletSynthesizer(ctx);
+          const gainNode = ctx.createGain();
+
+          logMpod(`downloading ${sfName}...`, "cyan");
+          const sfRes = await fetch(sfUrl);
+          if (!sfRes.ok) throw new Error(`HTTP ${sfRes.status} (${sfName})`);
+          const sfBuf = await sfRes.arrayBuffer();
+
+          logMpod(`loading ${sfName}...`, "cyan");
+          await synth.soundBankManager.addSoundBank(sfBuf, "main");
+          await synth.isReady;
+
+          const seq = new spessa.Sequencer(
+            synth as unknown as BasicSynthesizer,
+          ) as unknown as SynthSeq;
+          seq.loopCount = 0;
+          seq.eventHandler.addEvent("songEnded", "mpod-shuffle-next", () => {
+            engine.resumeTime = 0;
+            engine.resumeDuration = 0;
+            void stepNext({ recordHistory: true, userTriggered: false });
+          });
+
+          engine.audioCtx = ctx;
+          engine.gainNode = gainNode;
+          engine.synth = synth;
+          engine.seq = seq;
+          engine.isReady = true;
+          connectAudioGraph(engine);
+          logMpod(`ready (vol ${Math.round(engine.volume * 100)}%)`, "lime");
+          return true;
+        } catch (err) {
+          engine.initPromise = null;
+          logMpod(
+            `init failed: ${err instanceof Error ? err.message : String(err)}`,
+            "yellow",
+          );
+          return false;
+        }
+      })();
+
+      return engine.initPromise;
+    };
+
+    const loadAndPlay = async (
+      entry: QueueEntry,
+      opts: {
+        recordHistory: boolean;
+        userTriggered: boolean;
+        seekTo?: number;
+      },
+    ) => {
+      const gen = ++engine.playGen;
+      const manifest = await ensureManifest();
+      if (!manifest || gen !== engine.playGen) return;
+
+      const resolved = resolveEntry(manifest, entry);
+      if (!resolved) return;
+
+      engine.current = {
+        albumId: resolved.album.id,
+        trackIndex: resolved.trackIndex,
+      };
+      engine.lastDisplay = formatTrackLine(resolved.album, resolved.track);
+      engine.resumeTime = opts.seekTo ?? 0;
+      syncUI();
+
+      const ok = await ensureEngine();
+      if (!ok || !engine.seq || !engine.audioCtx || gen !== engine.playGen) {
+        return;
+      }
+
+      if (opts.recordHistory && engine.seq.duration > 0) {
+        engine.history.push({ ...engine.current });
+        if (engine.history.length > 50) engine.history.shift();
+      }
+
+      try {
+        const base = manifest.baseUrl.replace(/\/+$/, "");
+        const url = `${base}/${resolved.track.key.replace(/^\/+/, "")}`;
+        let buf = engine.midiCache.get(url);
+        if (!buf) {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          buf = await res.arrayBuffer();
+          if (gen !== engine.playGen) return;
+          engine.midiCache.set(url, buf);
+        }
+
+        if (gen !== engine.playGen) return;
+        connectAudioGraph(engine);
+        if (engine.audioCtx.state === "suspended") {
+          await engine.audioCtx.resume();
+        }
+        if (gen !== engine.playGen) return;
+
+        engine.seq.loadNewSongList([
+          { binary: buf, fileName: resolved.track.file },
+        ]);
+        if (opts.seekTo && opts.seekTo > 0) {
+          engine.seq.currentTime = opts.seekTo;
+        }
+        engine.seq.play();
+        engine.isPlaying = true;
+        engine.resumeDuration = engine.seq.duration || engine.resumeDuration;
+        persistEngine(engine, true);
+        cancelAnimationFrame(engine.rafId);
+        engine.rafId = requestAnimationFrame(tick);
+        syncUI();
+
+        if (opts.userTriggered) {
+          logMpod(
+            `playing ${resolved.track.title} (${resolved.track.key})`,
+            "lime",
+          );
+        }
+      } catch (err) {
+        await pauseNow(false);
+        logMpod(
+          `play error: ${err instanceof Error ? err.message : String(err)}`,
+          "yellow",
+        );
+      }
+    };
+
+    const stepNext = async (opts: {
+      recordHistory: boolean;
+      userTriggered: boolean;
+    }) => {
+      const manifest = await ensureManifest();
+      if (!manifest) return;
+      if (engine.bag.length === 0) {
+        engine.bag = refillBag(manifest, engine.current);
+      }
+      const next = engine.bag.shift() ?? engine.current;
+      await loadAndPlay(next, { ...opts, seekTo: 0 });
+    };
+
+    const stepLast = async () => {
+      const prev = engine.history.pop();
+      if (!prev) {
+        await stepNext({ recordHistory: false, userTriggered: true });
+        return;
+      }
+      await loadAndPlay(prev, {
+        recordHistory: false,
+        userTriggered: true,
+        seekTo: 0,
+      });
+    };
+
+    const togglePlayPause = async () => {
+      if (engine.isPlaying) {
+        await pauseNow(true);
+        return;
+      }
+
+      const gen = ++engine.playGen;
+      const ok = await ensureEngine();
+      if (!ok || !engine.seq || !engine.audioCtx || gen !== engine.playGen) {
+        return;
+      }
+
+      if (engine.seq.duration === 0) {
+        await loadAndPlay(engine.current, {
+          recordHistory: false,
+          userTriggered: true,
+          seekTo: engine.resumeTime,
+        });
+        return;
+      }
+
+      connectAudioGraph(engine);
+      if (engine.audioCtx.state === "suspended") {
+        await engine.audioCtx.resume();
+      }
+      if (gen !== engine.playGen) return;
+
+      try {
+        engine.seq.play();
+        engine.isPlaying = true;
+        engine.resumeDuration = engine.seq.duration || engine.resumeDuration;
+        persistEngine(engine, true);
+        cancelAnimationFrame(engine.rafId);
+        engine.rafId = requestAnimationFrame(tick);
+        syncUI();
+        const r = engine.manifest
+          ? resolveEntry(engine.manifest, engine.current)
+          : null;
+        logMpod(
+          `playing ${r ? `${r.track.title} (${r.track.key})` : ""}`.trim(),
+          "lime",
+        );
+      } catch (err) {
+        await pauseNow(false);
+        logMpod(
+          `play error: ${err instanceof Error ? err.message : String(err)}`,
+          "yellow",
+        );
+      }
+    };
+
+    syncUI();
+    scheduleMarquee(root);
+    void document.fonts?.ready.then(() => scheduleMarquee(root));
+    void ensureManifest();
+
+    if (root.dataset.mpodObserved !== "1") {
+      root.dataset.mpodObserved = "1";
+      const ro = new ResizeObserver(() => updateDescMarquee(root));
+      ro.observe(root);
+      const box = root.querySelector<HTMLElement>("[data-desc-marquee]");
+      if (box) ro.observe(box);
+    }
+
+    bindOnce(playBtn, "click", () => void togglePlayPause());
+    bindOnce(
+      nextBtn,
+      "click",
+      () => void stepNext({ recordHistory: true, userTriggered: true }),
+    );
+    bindOnce(prevBtn, "click", () => void stepLast());
+
+    bindOnce(volSlider, "input", () => {
+      if (!volSlider) return;
+      const pct = Math.max(0, Math.min(100, Number(volSlider.value) || 0));
+      engine.volume = pct / 100;
+      if (pct > 0) engine.muted = false;
+      applyGain(engine);
+      persistEngine(engine, true);
+      syncUI();
+    });
+
+    bindOnce(muteBtn, "click", () => {
+      engine.muted = !engine.muted;
+      applyGain(engine);
+      persistEngine(engine, true);
+      syncUI();
+    });
+
+    bindOnce(progressWrap, "click", (e: Event) => {
+      if (!progressWrap || !engine.seq || !engine.seq.duration) return;
+      const me = e as MouseEvent;
+      const rect = progressWrap.getBoundingClientRect();
+      const ratio = Math.max(
+        0,
+        Math.min(1, (me.clientX - rect.left) / Math.max(1, rect.width)),
+      );
+      const nextTime = ratio * engine.seq.duration;
+      engine.seq.currentTime = nextTime;
+      engine.resumeTime = nextTime;
+      engine.resumeDuration = engine.seq.duration;
+      persistEngine(engine, true);
+      syncUI();
+    });
+
+    if (!engine.globalsBound) {
+      engine.globalsBound = true;
+      window.addEventListener("resize", () => {
+        const curRoot = document.querySelector<HTMLElement>("[data-mpod-root]");
+        if (curRoot) scheduleMarquee(curRoot);
+      });
+      window.addEventListener("pagehide", () => persistEngine(engine, true));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          persistEngine(engine, true);
+        }
+      });
+
+      window.addEventListener("mpod:cmd", (e: Event) => {
+        const detail = (e as CustomEvent<{ action?: string; target?: string }>)
+          .detail;
+        if (!detail?.action) return;
+        switch (detail.action) {
+          case "play":
+            if (!engine.isPlaying) void togglePlayPause();
+            break;
+          case "pause":
+          case "stop":
+            void pauseNow(true);
+            break;
+          case "next":
+          case "skip":
+            void stepNext({ recordHistory: true, userTriggered: true });
+            break;
+          case "prev":
+          case "back":
+            void stepLast();
+            break;
+          case "status": {
+            const r = engine.manifest
+              ? resolveEntry(engine.manifest, engine.current)
+              : null;
+            logMpod(
+              `${engine.isPlaying ? "playing" : "paused"} | ${r?.track.title ?? "none"} (${r?.album.title ?? ""}) | vol=${engine.muted ? "0%" : `${Math.round(engine.volume * 100)}%`}`,
+              "cyan",
+            );
+            break;
+          }
+        }
+      });
+    }
+
+    if (engine.isPlaying) {
+      cancelAnimationFrame(engine.rafId);
+      engine.rafId = requestAnimationFrame(tick);
+    }
+  };
+
+  initMpod();
+  document.addEventListener("astro:page-load", initMpod);
+</script>

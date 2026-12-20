@@ -444,15 +444,14 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
     border-top-color: #d5dce7;
   }
 
-  /* 4:3 CRT Modal Overlay — dynamically bounded above the actual terminal height */
+  /* 4:3 CRT Modal Overlay — full dock clearance while docks are hidden */
   .crt-modal {
-    --real-term-h: 82px;
     position: fixed;
     top: 0.6rem;
     left: 0;
     right: 0;
-    bottom: calc(var(--real-term-h) + 10px);
-    z-index: 40;
+    bottom: 0.6rem;
+    z-index: 60;
     display: grid;
     place-items: center;
     padding: 0.4rem 1rem;
@@ -465,7 +464,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
   .crt-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(4, 6, 14, 0.72);
+    background: rgba(4, 6, 14, 0.78);
     z-index: 0;
   }
 
@@ -662,6 +661,21 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
 </style>
 
 <script>
+  const withEmbedParam = (route: string): string => {
+    const sep = route.includes("?") ? "&" : "?";
+    return `${route}${sep}embed=1`;
+  };
+
+  const setCrtOpenState = (open: boolean) => {
+    if (open) {
+      document.documentElement.dataset.crtOpen = "true";
+      document.documentElement.style.setProperty("--term-extra-pad", "0px");
+    } else {
+      delete document.documentElement.dataset.crtOpen;
+      window.dispatchEvent(new Event("resize"));
+    }
+  };
+
   const initGamesShelf = () => {
     const modal = document.getElementById("bs64-crt-modal");
     const backdrop = document.getElementById("bs64-crt-backdrop");
@@ -680,35 +694,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
 
     if (!modal || !bezel || !frameEl) return;
 
-    const syncTerminalClearance = () => {
-      const termEl = document.querySelector<HTMLElement>(
-        "[data-terminal-root], #terminal",
-      );
-      if (!termEl) {
-        modal.style.setProperty("--real-term-h", "0px");
-        return;
-      }
-      const rect = termEl.getBoundingClientRect();
-      const zoom = Number(getComputedStyle(document.documentElement).zoom) || 1;
-      const unzoomedH = Math.max(0, Math.round(rect.height / zoom));
-      modal.style.setProperty("--real-term-h", `${unzoomedH}px`);
-    };
-
-    syncTerminalClearance();
-
-    const termEl = document.querySelector<HTMLElement>(
-      "[data-terminal-root], #terminal",
-    );
-    if (
-      termEl &&
-      typeof ResizeObserver !== "undefined" &&
-      modal.dataset.obsBound !== "true"
-    ) {
-      modal.dataset.obsBound = "true";
-      const ro = new ResizeObserver(() => syncTerminalClearance());
-      ro.observe(termEl);
-      window.addEventListener("resize", syncTerminalClearance);
-    }
+    setCrtOpenState(!modal.hidden);
 
     interface CartEntry {
       id: string;
@@ -777,7 +763,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
 
       isLoadingCart = true;
       activeCart = cart;
-      syncTerminalClearance();
+      setCrtOpenState(true);
       modal.hidden = false;
 
       if (activeTitleEl) {
@@ -786,7 +772,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
 
       bezel.dataset.power = "booting";
       showBootMessage(`BYTESTATION 64 // LOADING ${cart.title}...`, 360);
-      frameEl.src = cart.route;
+      frameEl.src = withEmbedParam(cart.route);
 
       window.setTimeout(() => {
         isLoadingCart = false;
@@ -801,14 +787,13 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
         cart.exeName,
         Boolean(options?.fromShelf),
       );
-      window.requestAnimationFrame(syncTerminalClearance);
     };
 
     const rebootSystem = () => {
       if (!activeCart || modal.hidden) return;
       bezel.dataset.power = "booting";
       showBootMessage(`REBOOTING ${activeCart.exeName.toUpperCase()}...`, 340);
-      const currentRoute = activeCart.route;
+      const currentRoute = withEmbedParam(activeCart.route);
       frameEl.src = "about:blank";
       window.setTimeout(() => {
         if (activeCart) {
@@ -830,6 +815,7 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
         activeCart = null;
         frameEl.src = "about:blank";
         modal.hidden = true;
+        setCrtOpenState(false);
         if (activeTitleEl) activeTitleEl.textContent = "[ NO CART ]";
         emitConsoleState("unloaded", prev?.title, prev?.exeName);
       }, 280);
@@ -871,6 +857,10 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
         } else if (detail.action === "shutdown") {
           shutdownAndReturnToShelf();
         }
+      });
+
+      document.addEventListener("astro:before-swap", () => {
+        setCrtOpenState(false);
       });
     }
   };

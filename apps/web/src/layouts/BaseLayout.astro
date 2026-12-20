@@ -2,6 +2,7 @@
 // apps/web/src/layouts/BaseLayout.astro
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
+import Mpod from "../components/mPod.astro";
 import Terminal from "../components/Terminal.astro";
 
 interface Props {
@@ -234,26 +235,36 @@ const isGamesActive =
       {!isEmbedded && <div class="dock-clearance" aria-hidden="true"></div>}
     </div>
 
+    {!isEmbedded && <Mpod transition:persist="ninja-mpod" />}
     {!isEmbedded && <Terminal />}
 
     <style>
-      :global(html[data-embedded="true"]) .hud-bar,
-      :global(html[data-embedded="true"]) .dock-clearance,
-      :global(html[data-embedded="true"]) [data-terminal-root],
-      :global(html[data-embedded="true"]) #terminal,
-      body.is-embedded .hud-bar,
-      body.is-embedded .dock-clearance,
-      body.is-embedded [data-terminal-root],
-      body.is-embedded #terminal {
+      :global(html[data-embedded="true"] .hud-bar),
+      :global(html[data-embedded="true"] .dock-clearance),
+      :global(html[data-embedded="true"] [data-terminal-root]),
+      :global(html[data-embedded="true"] #terminal),
+      :global(html[data-embedded="true"] [data-mpod-root]),
+      :global(html[data-embedded="true"] #mpod-player),
+      :global(body.is-embedded .hud-bar),
+      :global(body.is-embedded .dock-clearance),
+      :global(body.is-embedded [data-terminal-root]),
+      :global(body.is-embedded #terminal),
+      :global(body.is-embedded [data-mpod-root]),
+      :global(body.is-embedded #mpod-player),
+      :global(html[data-crt-open="true"] [data-terminal-root]),
+      :global(html[data-crt-open="true"] #terminal),
+      :global(html[data-crt-open="true"] [data-mpod-root]),
+      :global(html[data-crt-open="true"] #mpod-player),
+      :global(html[data-crt-open="true"] .dock-clearance) {
         display: none !important;
       }
 
-      body.is-embedded .site-shell {
+      :global(body.is-embedded .site-shell) {
         min-height: 100%;
         padding: 0;
       }
 
-      body.is-embedded main {
+      :global(body.is-embedded main) {
         padding: 0;
       }
 
@@ -428,6 +439,8 @@ const isGamesActive =
           (el): el is HTMLElement =>
             el instanceof HTMLElement &&
             !el.classList.contains("site-shell") &&
+            !el.hasAttribute("data-mpod-root") &&
+            el.id !== "mpod-player" &&
             getComputedStyle(el).position === "fixed",
         );
         return (
@@ -442,7 +455,8 @@ const isGamesActive =
         try {
           if (
             new URLSearchParams(window.location.search).get("embed") === "1" ||
-            window.self !== window.top
+            window.self !== window.top ||
+            document.documentElement.dataset.crtOpen === "true"
           ) {
             document.documentElement.style.setProperty(
               "--term-extra-pad",
@@ -455,16 +469,46 @@ const isGamesActive =
         }
         const dock = findDock();
         if (!dock) return;
-        if (dock.dataset.minimized === "true") {
-          document.documentElement.style.setProperty("--term-extra-pad", "0px");
-          return;
-        }
-        const height = Math.ceil(dock.getBoundingClientRect().height);
-        const extraPad = height > 120 ? Math.max(0, height - 88) : 0;
+
+        const mpod = document.querySelector<HTMLElement>(
+          "[data-mpod-root], #mpod-player",
+        );
+        const dockRect = dock.getBoundingClientRect();
+        const mpodRect =
+          mpod && getComputedStyle(mpod).display !== "none"
+            ? mpod.getBoundingClientRect()
+            : null;
+
+        const topEdge = mpodRect
+          ? Math.min(dockRect.top, mpodRect.top)
+          : dockRect.top;
+        const stackHeight = Math.max(
+          0,
+          Math.ceil(window.innerHeight - topEdge),
+        );
+        const baseClearance = dock.dataset.minimized === "true" ? 44 : 88;
+        const extraPad =
+          stackHeight > baseClearance
+            ? Math.max(0, stackHeight - baseClearance + 16)
+            : 0;
+
         document.documentElement.style.setProperty(
           "--term-extra-pad",
           `${extraPad}px`,
         );
+      };
+
+      let dockObserver: ResizeObserver | null = null;
+      const attachDockObservers = () => {
+        if (typeof ResizeObserver === "undefined") return;
+        dockObserver?.disconnect();
+        dockObserver = new ResizeObserver(syncDockClearance);
+        const dock = findDock();
+        const mpod = document.querySelector<HTMLElement>(
+          "[data-mpod-root], #mpod-player",
+        );
+        if (dock) dockObserver.observe(dock);
+        if (mpod) dockObserver.observe(mpod);
       };
 
       const onPageReady = () => {
@@ -472,6 +516,7 @@ const isGamesActive =
         syncThemeButtons();
         syncNavCurrent();
         syncStatusDotPhase();
+        attachDockObservers();
         syncDockClearance();
       };
 
