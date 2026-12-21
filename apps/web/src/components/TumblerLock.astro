@@ -1,0 +1,513 @@
+---
+// apps/web/src/components/TumblerLock.astro
+interface Props {
+  targetPath?: string;
+  storageKey?: string;
+  imageBase?: string;
+}
+
+const {
+  targetPath = "/mnt",
+  storageKey = "ninja-mnt-unlocked",
+  imageBase = "/images/spaceballs",
+} = Astro.props;
+
+const headingId = `tumbler-heading-${targetPath.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+const helmetSrc = `${imageBase}/dark-helmet-open.svg`;
+const skroobSrc = `${imageBase}/president-skroob.svg`;
+---
+
+<div
+  class="lock-backdrop"
+  data-tumbler-overlay
+  data-storage-key={storageKey}
+  data-target-path={targetPath}
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby={headingId}
+>
+  <script is:inline>
+    (() => {
+      try {
+        const el = document.currentScript?.parentElement;
+        const key = el?.dataset.storageKey || "ninja-mnt-unlocked";
+        if (el && sessionStorage.getItem(key) === "1") {
+          el.hidden = true;
+          el.dataset.unlocked = "true";
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    })();
+  </script>
+
+  <div class="lock-modal">
+    <p class="panel-label">> TUMBLER // AUTH-5</p>
+    <h2 id={headingId} class="lock-title">
+      VERIFY {targetPath.toUpperCase()} ACCESS
+    </h2>
+
+    <div class="tumbler-row" role="group" aria-label="5-digit combination lock">
+      {[0, 1, 2, 3, 4].map((idx) => (
+        <div class="tumbler-wheel" data-wheel-idx={idx}>
+          <button
+            type="button"
+            class="wheel-step"
+            data-wheel-step={idx}
+            data-delta="1"
+            aria-label={`Dial ${idx + 1} up`}
+          >
+            ▲
+          </button>
+          <div
+            class="wheel-readout"
+            data-wheel-readout={idx}
+            aria-live="polite"
+          >
+            0
+          </div>
+          <button
+            type="button"
+            class="wheel-step"
+            data-wheel-step={idx}
+            data-delta="-1"
+            aria-label={`Dial ${idx + 1} down`}
+          >
+            ▼
+          </button>
+        </div>
+      ))}
+    </div>
+
+    <div class="comic-strip" data-tumbler-hint-row>
+      <div class="comic-frame comic-frame--helmet">
+        <span class="lock-helmet" aria-hidden="true">
+          <img
+            src={helmetSrc}
+            alt=""
+            width="56"
+            height="56"
+            decoding="async"
+            onerror="this.style.display='none'"
+          />
+        </span>
+        <p class="lock-hint" data-tumbler-status aria-live="polite">
+          That's the kind of thing an idiot would have on his luggage.
+        </p>
+      </div>
+
+      <div class="comic-frame comic-frame--skroob" data-skroob-frame hidden>
+        <p
+          class="lock-hint lock-hint--skroob"
+          data-skroob-status
+          aria-live="polite"
+        >
+          1-2-3-4-5? That's amazing! I've got the same combination on my
+          luggage!
+        </p>
+        <span class="lock-helmet" aria-hidden="true">
+          <img
+            src={skroobSrc}
+            alt=""
+            width="56"
+            height="56"
+            decoding="async"
+            onerror="this.style.display='none'"
+          />
+        </span>
+      </div>
+    </div>
+
+    <div class="lock-actions">
+      <button type="button" class="unlock-btn" data-tumbler-submit>
+        UNLOCK
+      </button>
+      <button type="button" class="abort-btn" data-tumbler-abort>
+        ABORT
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lock-backdrop[hidden],
+  .lock-backdrop[data-unlocked="true"] {
+    display: none;
+    pointer-events: none;
+  }
+
+  .lock-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(6, 7, 12, 0.86);
+    backdrop-filter: blur(3px);
+    font-family: var(--font-mono, monospace);
+  }
+
+  .lock-modal {
+    position: relative;
+    width: min(100%, 460px);
+    background: var(--bg-void, #090a10);
+    border: 2px solid var(--retro-yellow, #fde047);
+    box-shadow: 4px 4px 0 var(--retro-purple, #a855f7);
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .lock-title {
+    font-family: var(--font-pixel, monospace);
+    font-size: 0.95rem;
+    color: var(--retro-cyan, #00f5d4);
+    margin: 0.3rem 0 0.9rem;
+  }
+
+  .tumbler-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .tumbler-wheel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--bg-panel, #111320);
+    border: 2px solid var(--border-dim, #282d47);
+    padding: 0.25rem;
+    transition:
+      border-color 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+
+  .tumbler-wheel.is-rejected {
+    border-color: var(--retro-lime, #4ade80);
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35);
+  }
+
+  .wheel-step {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    color: var(--text-muted, #94a3b8);
+    font-size: 0.72rem;
+    cursor: pointer;
+    padding: 0.2rem 0;
+  }
+
+  .wheel-step:hover,
+  .wheel-step:focus-visible {
+    color: var(--retro-cyan, #00f5d4);
+    outline: none;
+  }
+
+  .wheel-readout {
+    width: 100%;
+    padding: 0.45rem 0;
+    font-family: var(--font-pixel, monospace);
+    font-size: 1rem;
+    color: var(--retro-yellow, #fde047);
+    background: var(--bg-panel-alt, #171a2b);
+    border-top: 1px solid var(--border-dim, #282d47);
+    border-bottom: 1px solid var(--border-dim, #282d47);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .comic-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .comic-frame {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem 0.6rem;
+    background: var(--bg-panel-alt, #171a2b);
+    border: 1.5px solid var(--retro-cyan, #00f5d4);
+    border-radius: 6px;
+    box-shadow: 2px 2px 0 rgba(9, 10, 16, 0.9);
+    text-align: left;
+  }
+
+  .comic-frame[hidden] {
+    display: none;
+  }
+
+  .comic-frame--helmet {
+    margin-right: 1.25rem;
+    border-bottom-left-radius: 2px;
+  }
+
+  .comic-frame--skroob {
+    border-color: var(--retro-yellow, #fde047);
+    margin-left: 1.25rem;
+    border-bottom-right-radius: 2px;
+    text-align: right;
+  }
+
+  .comic-frame--skroob.is-msg-in {
+    animation: chat-reply-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .lock-helmet {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lock-helmet img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+
+  .lock-hint {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .lock-hint--skroob {
+    color: var(--text-main, #e5e7eb);
+  }
+
+  .lock-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .unlock-btn {
+    background: var(--retro-cyan, #00f5d4);
+    color: #090a10;
+    border: 0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 0.95rem;
+    cursor: pointer;
+  }
+
+  .unlock-btn:hover,
+  .unlock-btn:focus-visible {
+    background: var(--retro-lime, #4ade80);
+    outline: none;
+  }
+
+  .abort-btn {
+    background: var(--bg-panel-alt, #171a2b);
+    color: var(--text-muted, #94a3b8);
+    border: 1px solid var(--border-dim, #282d47);
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 0.95rem;
+    cursor: pointer;
+  }
+
+  .abort-btn:hover,
+  .abort-btn:focus-visible {
+    border-color: #f87171;
+    color: #f87171;
+    outline: none;
+  }
+
+  @keyframes chat-reply-in {
+    from {
+      opacity: 0;
+      transform: translate3d(38px, 6px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (max-width: 460px) {
+    .comic-frame--helmet,
+    .comic-frame--skroob {
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .comic-frame--skroob.is-msg-in {
+      animation: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const COMBO = [1, 2, 3, 4, 5];
+
+    const emitLog = (message, level) => {
+      window.dispatchEvent(
+        new CustomEvent("ninja:term-log", { detail: { message, level } }),
+      );
+    };
+
+    const syncRelockVisibility = (storageKey, unlocked) => {
+      document.querySelectorAll("[data-tumbler-lock]").forEach((btn) => {
+        const btnKey = btn.getAttribute("data-storage-key") || storageKey;
+        if (btnKey === storageKey) btn.hidden = !unlocked;
+      });
+    };
+
+    const initOverlays = () => {
+      document.querySelectorAll("[data-tumbler-overlay]").forEach((overlay) => {
+        if (!(overlay instanceof HTMLElement)) return;
+        if (overlay.parentElement !== document.body) {
+          document.body.appendChild(overlay);
+        }
+
+        const storageKey =
+          overlay.getAttribute("data-storage-key") || "ninja-mnt-unlocked";
+        const targetPath = overlay.getAttribute("data-target-path") || "/mnt";
+
+        let isUnlocked = false;
+        try {
+          isUnlocked = sessionStorage.getItem(storageKey) === "1";
+        } catch {}
+        overlay.hidden = isUnlocked;
+        overlay.setAttribute("data-unlocked", String(isUnlocked));
+        syncRelockVisibility(storageKey, isUnlocked);
+
+        if (overlay.dataset.tumblerBound === "1") return;
+        overlay.dataset.tumblerBound = "1";
+
+        const submitBtn = overlay.querySelector("[data-tumbler-submit]");
+        const abortBtn = overlay.querySelector("[data-tumbler-abort]");
+        const skroobFrame = overlay.querySelector("[data-skroob-frame]");
+        const wheels = Array.from(overlay.querySelectorAll("[data-wheel-idx]"));
+        const readouts = Array.from(
+          overlay.querySelectorAll("[data-wheel-readout]"),
+        );
+
+        const resetLock = () => {
+          readouts.forEach((r) => {
+            r.textContent = "0";
+          });
+          wheels.forEach((w) => w.classList.remove("is-rejected"));
+          if (skroobFrame instanceof HTMLElement) {
+            skroobFrame.hidden = true;
+            skroobFrame.style.display = "none";
+            skroobFrame.classList.remove("is-msg-in");
+          }
+        };
+
+        overlay.querySelectorAll("[data-wheel-step]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            const idx = Number(btn.getAttribute("data-wheel-step"));
+            const delta = Number(btn.getAttribute("data-delta"));
+            const readout = readouts[idx];
+            if (!readout || !Number.isInteger(idx)) return;
+            readout.textContent = String(
+              (Number(readout.textContent || "0") + delta + 10) % 10,
+            );
+            wheels[idx]?.classList.remove("is-rejected");
+          });
+        });
+
+        submitBtn?.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const digits = readouts.map((r) => Number(r.textContent || "0"));
+          const matched =
+            digits.length === 5 && digits.every((d, i) => d === COMBO[i]);
+
+          if (matched) {
+            try {
+              sessionStorage.setItem(storageKey, "1");
+            } catch {}
+            overlay.hidden = true;
+            overlay.setAttribute("data-unlocked", "true");
+            syncRelockVisibility(storageKey, true);
+            emitLog(`[ACCESS] granted to ${targetPath}`, "lime");
+            window.dispatchEvent(
+              new CustomEvent("ninja:mnt-lock-change", {
+                detail: { unlocked: true, storageKey },
+              }),
+            );
+            return;
+          }
+
+          emitLog(
+            `[AUTH]: failed lock attempt at ${new Date().toISOString()}`,
+            "warn",
+          );
+
+          COMBO.forEach((digit, i) => {
+            if (readouts[i]) readouts[i].textContent = String(digit);
+            wheels[i]?.classList.remove("is-rejected");
+          });
+
+          if (skroobFrame instanceof HTMLElement) {
+            skroobFrame.hidden = false;
+            skroobFrame.style.display = "flex";
+            skroobFrame.classList.remove("is-msg-in");
+            void skroobFrame.offsetWidth;
+            skroobFrame.classList.add("is-msg-in");
+          }
+        });
+
+        abortBtn?.addEventListener("click", (e) => {
+          e.preventDefault();
+          emitLog("[ACCESS] denied - rerouting", "warn");
+          window.setTimeout(() => window.location.assign("/"), 120);
+        });
+
+        window.addEventListener("ninja:mnt-relock", (ev) => {
+          const detail = ev instanceof CustomEvent ? ev.detail : undefined;
+          if (detail?.storageKey && detail.storageKey !== storageKey) return;
+          try {
+            sessionStorage.removeItem(storageKey);
+          } catch {}
+          resetLock();
+          overlay.hidden = false;
+          overlay.setAttribute("data-unlocked", "false");
+          syncRelockVisibility(storageKey, false);
+          window.dispatchEvent(
+            new CustomEvent("ninja:mnt-lock-change", {
+              detail: { unlocked: false, storageKey },
+            }),
+          );
+        });
+      });
+    };
+
+    const w = window;
+    if (!w.__tumblerLifecycleBound) {
+      w.__tumblerLifecycleBound = true;
+      document.addEventListener("astro:page-load", initOverlays);
+      document.addEventListener("astro:before-swap", () => {
+        document.querySelectorAll("[data-tumbler-overlay]").forEach((el) => {
+          if (el.parentElement === document.body) el.remove();
+        });
+      });
+    }
+
+    initOverlays();
+  })();
+</script>

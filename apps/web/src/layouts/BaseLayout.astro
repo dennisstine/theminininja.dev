@@ -98,6 +98,9 @@ const isGamesActive =
           if (e && e.newDocument) {
             applySavedTheme(e.newDocument);
             applyEmbedState(e.newDocument);
+            if (!e.newDocument.querySelector("[data-404-page]")) {
+              e.newDocument.documentElement.removeAttribute("data-404-crash");
+            }
           }
         });
 
@@ -256,7 +259,13 @@ const isGamesActive =
       :global(html[data-crt-open="true"] #terminal),
       :global(html[data-crt-open="true"] [data-mpod-root]),
       :global(html[data-crt-open="true"] #mpod-player),
-      :global(html[data-crt-open="true"] .dock-clearance) {
+      :global(html[data-crt-open="true"] .dock-clearance),
+      :global(html[data-404-crash="true"] [data-dock-root]),
+      :global(html[data-404-crash="true"] [data-terminal-root]),
+      :global(html[data-404-crash="true"] #terminal),
+      :global(html[data-404-crash="true"] [data-mpod-root]),
+      :global(html[data-404-crash="true"] #mpod-player),
+      :global(html[data-404-crash="true"] .dock-clearance) {
         display: none !important;
       }
 
@@ -358,6 +367,20 @@ const isGamesActive =
         );
       };
 
+      const setHudStatus = (disconnected: boolean, label?: string) => {
+        const indicator = document.querySelector<HTMLElement>(
+          ".hud-bar .status-indicator",
+        );
+        const labelEl =
+          indicator?.querySelector<HTMLElement>("span:last-child");
+        if (!indicator || !labelEl) return;
+
+        indicator.classList.toggle("is-disconnected", disconnected);
+        labelEl.textContent = disconnected
+          ? label || "REMOTE // DISCONNECTED"
+          : "REMOTE // READY";
+      };
+
       document.addEventListener("click", (e) => {
         const target =
           e.target instanceof Element
@@ -386,14 +409,34 @@ const isGamesActive =
         );
       });
 
+      window.addEventListener("ninja:hud-status", (e: Event) => {
+        const detail = (
+          e as CustomEvent<{ disconnected?: boolean; label?: string }>
+        ).detail;
+        setHudStatus(Boolean(detail?.disconnected), detail?.label);
+      });
+
       document.addEventListener("astro:before-preparation", (e) => {
         const prepEvent = e as Event & { to?: URL };
         const pathname = prepEvent.to?.pathname;
         if (!pathname) return;
 
+        const wasCrashed =
+          document.documentElement.getAttribute("data-404-crash") === "true";
         const normalizedDest = pathname === "/home" ? "/" : pathname;
         const current =
           window.location.pathname === "/home" ? "/" : window.location.pathname;
+
+        if (wasCrashed) {
+          try {
+            sessionStorage.setItem("ninja-term-reconnect", normalizedDest);
+          } catch {
+            // Ignore storage errors
+          }
+          document.documentElement.removeAttribute("data-404-crash");
+          setHudStatus(false);
+        }
+
         if (normalizedDest === current) return;
 
         const cdCommand = pathname === "/" ? "cd /home" : `cd ${pathname}`;
@@ -402,6 +445,16 @@ const isGamesActive =
             detail: { href: pathname, cdCommand },
           }),
         );
+      });
+
+      document.addEventListener("astro:before-swap", (e) => {
+        const swapEvent = e as Event & { newDocument?: Document };
+        if (
+          swapEvent.newDocument &&
+          !swapEvent.newDocument.querySelector("[data-404-page]")
+        ) {
+          setHudStatus(false);
+        }
       });
 
       const syncNavCurrent = () => {
@@ -424,11 +477,23 @@ const isGamesActive =
       };
 
       const syncStatusDotPhase = () => {
-        const dot = document.querySelector<HTMLElement>(".hud-bar .status-dot");
-        if (!dot) return;
+        const indicator = document.querySelector<HTMLElement>(
+          ".hud-bar .status-indicator",
+        );
+        const dot = indicator?.querySelector<HTMLElement>(".status-dot");
+        if (!dot || indicator?.classList.contains("is-disconnected")) return;
         const periodMs = 1800;
         const offsetSec = ((Date.now() % periodMs) / 1000).toFixed(3);
         dot.style.animationDelay = `-${offsetSec}s`;
+      };
+
+      const syncCrashHudState = () => {
+        const is404 = Boolean(document.querySelector("[data-404-page]"));
+        if (!is404) {
+          document.documentElement.removeAttribute("data-404-crash");
+          setHudStatus(false);
+          syncStatusDotPhase();
+        }
       };
 
       const findDock = (): HTMLElement | null => {
@@ -440,16 +505,23 @@ const isGamesActive =
       };
 
       const syncDockClearance = () => {
+        const rootStyle = document.documentElement.style;
+        const setPad = (px: number) => {
+          const next = `${Math.max(0, Math.round(px))}px`;
+          if (rootStyle.getPropertyValue("--term-extra-pad") !== next) {
+            rootStyle.setProperty("--term-extra-pad", next);
+          }
+        };
+
         try {
+          const params = new URLSearchParams(window.location.search);
           if (
-            new URLSearchParams(window.location.search).get("embed") === "1" ||
+            params.get("embed") === "1" ||
             window.self !== window.top ||
-            document.documentElement.getAttribute("data-crt-open") === "true"
+            document.documentElement.getAttribute("data-crt-open") === "true" ||
+            document.documentElement.getAttribute("data-404-crash") === "true"
           ) {
-            document.documentElement.style.setProperty(
-              "--term-extra-pad",
-              "0px",
-            );
+            setPad(0);
             return;
           }
         } catch {
@@ -461,46 +533,62 @@ const isGamesActive =
 
         const rect = dock.getBoundingClientRect();
         if (getComputedStyle(dock).display === "none" || rect.height <= 0) {
-          document.documentElement.style.setProperty("--term-extra-pad", "0px");
+          setPad(0);
           return;
         }
 
-        const stackHeight = Math.max(
+        const bottomGap = Math.max(
           0,
-          Math.ceil(window.innerHeight - rect.top),
+          Math.ceil(window.innerHeight - rect.bottom),
         );
+        const occupiedHeight = Math.ceil(rect.height) + bottomGap;
+
         const term = dock.querySelector<HTMLElement>("[data-terminal-root]");
         const isMin =
           term?.dataset.minimized === "true" ||
           dock.dataset.dockMinimized === "true";
-        const baseClearance = isMin ? 84 : 128;
-        const extraPad =
-          stackHeight > baseClearance
-            ? Math.max(0, stackHeight - baseClearance + 16)
-            : 0;
 
-        document.documentElement.style.setProperty(
-          "--term-extra-pad",
-          `${extraPad}px`,
-        );
+        const baseline = isMin ? 80 : 108;
+        const buffer = isMin ? 12 : 36;
+        const extraPad =
+          occupiedHeight > baseline ? occupiedHeight - baseline + buffer : 0;
+
+        setPad(extraPad);
       };
 
       let dockObserver: ResizeObserver | null = null;
+      let dockAttrObserver: MutationObserver | null = null;
+
       const attachDockObservers = () => {
-        if (typeof ResizeObserver === "undefined") return;
-        dockObserver?.disconnect();
-        dockObserver = new ResizeObserver(() => {
-          window.requestAnimationFrame(syncDockClearance);
-        });
         const dock = findDock();
-        if (dock) dockObserver.observe(dock);
+        if (!dock) return;
+
+        if (typeof ResizeObserver !== "undefined") {
+          dockObserver?.disconnect();
+          dockObserver = new ResizeObserver(() => {
+            window.requestAnimationFrame(syncDockClearance);
+          });
+          dockObserver.observe(dock);
+        }
+
+        const term = dock.querySelector<HTMLElement>("[data-terminal-root]");
+        if (term && typeof MutationObserver !== "undefined") {
+          dockAttrObserver?.disconnect();
+          dockAttrObserver = new MutationObserver(() => {
+            window.requestAnimationFrame(syncDockClearance);
+          });
+          dockAttrObserver.observe(term, {
+            attributes: true,
+            attributeFilter: ["data-minimized", "style"],
+          });
+        }
       };
 
       const onPageReady = () => {
         syncEmbeddedFrame();
         syncThemeButtons();
         syncNavCurrent();
-        syncStatusDotPhase();
+        syncCrashHudState();
         attachDockObservers();
         syncDockClearance();
         window.requestAnimationFrame(syncDockClearance);
