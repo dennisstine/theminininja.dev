@@ -4,7 +4,7 @@
 const MANIFEST_URL =
   import.meta.env.PUBLIC_RADIO_MANIFEST_URL ||
   "https://audio.theminininja.dev/midi/manifest.json";
-const WORKLET_URL = "/audio/spessasynth_processor.min.js";
+const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
 ---
 
 <aside
@@ -848,7 +848,8 @@ const WORKLET_URL = "/audio/spessasynth_processor.min.js";
       root.dataset.manifestUrl ||
       "https://audio.theminininja.dev/midi/manifest.json";
     const workletUrl =
-      root.dataset.workletUrl || "/audio/spessasynth_processor.min.js";
+      root.dataset.workletUrl ||
+      "/scripts/workers/spessasynth_processor.min.js";
 
     const badgeEl = root.querySelector<HTMLElement>(".mpod-badge");
     const lineEl = document.getElementById("mpod-track-line");

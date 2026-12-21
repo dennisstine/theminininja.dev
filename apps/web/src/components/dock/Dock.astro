@@ -87,6 +87,17 @@ import Terminal from "./Terminal.astro";
       });
       ro.observe(dock);
     }
+
+    const term = dock.querySelector<HTMLElement>("[data-terminal-root]");
+    if (term && typeof MutationObserver !== "undefined") {
+      const mo = new MutationObserver(() => {
+        window.requestAnimationFrame(syncDockState);
+      });
+      mo.observe(term, {
+        attributes: true,
+        attributeFilter: ["data-minimized", "style"],
+      });
+    }
   };
 
   bindDock();
