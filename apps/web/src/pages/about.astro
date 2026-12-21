@@ -613,6 +613,7 @@ const freeTimeItems: FreeTimeItem[] = [
         if (persist) {
           writeFreeTimeOpen(expanded);
         }
+        window.dispatchEvent(new Event("ninja:dock-sync"));
       };
 
       setExpanded(readFreeTimeOpen(), false);
