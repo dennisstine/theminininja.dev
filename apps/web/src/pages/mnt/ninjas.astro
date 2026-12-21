@@ -1,11 +1,12 @@
 ---
-// apps/web/src/pages/ninjas.astro
+// apps/web/src/pages/mnt/ninjas.astro
 
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Ninja8Bit from "../components/ninjas/Ninja8Bit.astro";
-import Ninja16Bit from "../components/ninjas/Ninja16Bit.astro";
-import Ninja32Bit from "../components/ninjas/Ninja32Bit.astro";
-import NinjaVoxel from "../components/ninjas/NinjaVoxel.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TumblerLock from "../../components/TumblerLock.astro";
+import Ninja8Bit from "../../components/ninjas/Ninja8Bit.astro";
+import Ninja16Bit from "../../components/ninjas/Ninja16Bit.astro";
+import Ninja32Bit from "../../components/ninjas/Ninja32Bit.astro";
+import NinjaVoxel from "../../components/ninjas/NinjaVoxel.astro";
 
 const variants = [
   {
@@ -105,7 +106,7 @@ const paletteSwatches = [
         <ul class="notes-list">
           <li>
             <strong>Navigation:</strong> Reachable directly via{" "}
-            <code>cd /ninjas</code> or <code>Tab</code> route cycling in the
+            <code>cd /mnt/ninjas</code> or <code>Tab</code> route cycling in the
             bottom terminal.
           </li>
           <li>
@@ -117,6 +118,8 @@ const paletteSwatches = [
       </section>
     </div>
   </div>
+
+  <TumblerLock targetPath="/mnt/ninjas" />
 </BaseLayout>
 
 <style>

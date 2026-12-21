@@ -1,0 +1,203 @@
+---
+// apps/web/src/pages/mount.astro
+import BaseLayout from "../layouts/BaseLayout.astro";
+import TumblerLock from "../components/TumblerLock.astro";
+
+interface UnlistedRoute {
+  path: string;
+  label: string;
+  desc: string;
+  tag: string;
+  accent: string;
+}
+
+const unlistedRoutes: UnlistedRoute[] = [
+  {
+    path: "/mnt/ninjas",
+    label: "Sprite Dex",
+    desc: "Alternate builds of the Mini Ninja across eras.",
+    tag: "EASTER EGG",
+    accent: "var(--retro-cyan)",
+  },
+  {
+    path: "/mnt/lolz",
+    label: "Just for Lolz",
+    desc: "A collection of bad IT and cat jokes.",
+    tag: "EASTER EGG",
+    accent: "var(--retro-cyan)",
+  },
+];
+---
+
+<BaseLayout
+  title="theminininja.dev // /mnt"
+  description="Unlisted mounts and oddities on theminininja.dev"
+  enableScanlines={true}
+>
+  <section class="retro-panel retro-panel--purple mnt-panel">
+    <div class="mnt-header">
+      <div>
+        <p class="panel-label">{">"} /MNT // UNLISTED MOUNTS</p>
+        <h1 class="mnt-title">MOUNT MANIFEST</h1>
+        <p class="mnt-sub">
+          Off-nav routes. Behind a very bad combination lock.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="relock-btn"
+        data-tumbler-lock
+        data-storage-key="ninja-mnt-unlocked"
+        hidden
+      >
+        RE-LOCK TUMBLER
+      </button>
+    </div>
+
+    <div class="mnt-grid" role="list">
+      {unlistedRoutes.map((route) => (
+        <a href={route.path} class="mnt-card" role="listitem">
+          <div class="mnt-card-top">
+            <span class="mnt-path">{route.path}</span>
+            <span
+              class="mnt-tag"
+              style={`color: ${route.accent}; border-color: ${route.accent};`}
+            >
+              {route.tag}
+            </span>
+          </div>
+          <div class="mnt-label">{route.label}</div>
+          <p class="mnt-desc">{route.desc}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <TumblerLock targetPath="/mnt" storageKey="ninja-mnt-unlocked" />
+</BaseLayout>
+
+<style>
+  .mnt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .mnt-title {
+    font-family: var(--font-pixel);
+    font-size: clamp(1.1rem, 2.5vw, 1.65rem);
+    color: var(--retro-cyan);
+    text-shadow: 3px 3px 0 var(--retro-purple);
+    margin: 0.25rem 0 0.45rem 0;
+  }
+
+  .mnt-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .relock-btn {
+    background: var(--bg-panel-alt);
+    color: var(--retro-yellow);
+    border: 1px solid var(--border-dim);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.35rem 0.65rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .relock-btn:hover,
+  .relock-btn:focus-visible {
+    border-color: var(--retro-cyan);
+    color: var(--retro-cyan);
+    outline: none;
+  }
+
+  .mnt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .mnt-card {
+    display: block;
+    padding: 0.9rem 1rem;
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border-dim);
+    color: var(--text-main);
+    text-decoration: none;
+    transition:
+      border-color 0.12s ease,
+      transform 0.12s ease;
+  }
+
+  .mnt-card:hover,
+  .mnt-card:focus-visible {
+    border-color: var(--retro-cyan);
+    transform: translateY(-2px);
+    outline: none;
+  }
+
+  .mnt-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+    font-size: 0.76rem;
+  }
+
+  .mnt-path {
+    color: var(--retro-cyan);
+    font-weight: 700;
+  }
+
+  .mnt-tag {
+    font-size: 0.64rem;
+    padding: 0.05rem 0.38rem;
+    border: 1px solid;
+  }
+
+  .mnt-label {
+    font-weight: 700;
+    color: var(--retro-yellow);
+    font-size: 0.98rem;
+  }
+
+  .mnt-desc {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mnt-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const bindMountRelock = () => {
+    const relockBtn = document.querySelector<HTMLButtonElement>(
+      "[data-tumbler-lock]",
+    );
+    if (!relockBtn || relockBtn.dataset.bound === "true") return;
+    relockBtn.dataset.bound = "true";
+
+    relockBtn.addEventListener("click", () => {
+      const storageKey = relockBtn.dataset.storageKey || "ninja-mnt-unlocked";
+      window.dispatchEvent(
+        new CustomEvent("ninja:mnt-relock", { detail: { storageKey } }),
+      );
+    });
+  };
+
+  bindMountRelock();
+  document.addEventListener("astro:page-load", bindMountRelock);
+</script>
