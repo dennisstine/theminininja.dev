@@ -70,7 +70,7 @@ html {
 }
 
 /* 4K / UHD (3840x2160 and up): step up cleanly for ultra-high-DPI displays */
-@media (min-width: 3400px), (min-width: 2560px) and (min-height: 1800px) {
+@media (min-width: 3400px), (min-height: 1800px) and (min-width: 2560px) {
   :root {
     --shell-max: 1440px;
   }
@@ -198,6 +198,17 @@ a:hover {
   animation: dot-toggle 1.8s infinite;
 }
 
+.hud-bar .status-indicator.is-disconnected {
+  color: #f87171;
+}
+
+.hud-bar .status-indicator.is-disconnected .status-dot {
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: none;
+  opacity: 1;
+}
+
 @keyframes dot-toggle {
   0%,
   49.9% {
@@ -262,6 +273,11 @@ a:hover {
   margin: 0 0 0.75rem 0;
 }
 
+.is-warn {
+  color: #f87171;
+  font-weight: 700;
+}
+
 .glitch-text {
   position: relative;
   display: inline-block;
@@ -296,7 +312,7 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-bar .status-dot {
+  .hud-bar .status-indicator:not(.is-disconnected) .status-dot {
     animation: dot-toggle 1.8s infinite;
   }
 
