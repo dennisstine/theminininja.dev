@@ -9,7 +9,7 @@
     "ignoreUnknown": false,
     "includes": [
       "**",
-      "!public/audio/spessasynth_processor.min.js",
+      "!public/scripts/workers/spessasynth_processor.min.js",
       "!!**/*.astro",
       "!**/target",
       "!**/node_modules",

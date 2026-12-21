@@ -6,11 +6,11 @@
     "node": ">=26.15.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "cross-env astro dev",
+    "build": "cross-env astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "sync:worklet": "node -e \"const fs=require('node:fs');fs.mkdirSync('public/audio',{recursive:true});fs.copyFileSync('node_modules/spessasynth_lib/dist/spessasynth_processor.min.js','public/audio/spessasynth_processor.min.js');\"",
+    "sync:worklet": "node -e \"const fs=require('node:fs');fs.mkdirSync('public/audio',{recursive:true});fs.copyFileSync('node_modules/spessasynth_lib/dist/spessasynth_processor.min.js','public/scripts/workers/spessasynth_processor.min.js');\"",
     "predev": "npm run sync:worklet",
     "prebuild": "npm run sync:worklet",
     "test": "vitest run",
@@ -26,6 +26,7 @@
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "2.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "cross-env": "^10.1.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "vitest": "^5.1.2"
