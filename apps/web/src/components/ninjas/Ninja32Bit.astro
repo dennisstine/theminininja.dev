@@ -23,32 +23,35 @@ const { size = 48 } = Astro.props;
     fill="var(--retro-cyan)"
   />
 
-  <!-- Flowing Scarf / Headband Ribbon -->
-  <path d="M22 6h4v2h3v2h-4V9h-3V6z" fill="var(--retro-purple)" />
-  <path d="M23 9h4v2h2v2h-3v-2h-3V9z" fill="#6b21a8" />
+  <!-- Ninja (centered vertically at y=14) -->
+  <g transform="translate(0, 1)">
+    <!-- Flowing Scarf / Headband Ribbon -->
+    <path d="M22 6h4v2h3v2h-4V9h-3V6z" fill="var(--retro-purple)" />
+    <path d="M23 9h4v2h2v2h-3v-2h-3V9z" fill="#6b21a8" />
 
-  <!-- Hood Silhouette & Multi-Tone Shading -->
-  <rect x="11" y="4" width="10" height="1" fill="#94a3b8" />
-  <rect x="10" y="5" width="12" height="1" fill="#64748b" />
-  <rect x="9" y="6" width="14" height="13" fill="#334155" />
-  <rect x="9" y="6" width="3" height="12" fill="#475569" />
-  <rect x="20" y="7" width="3" height="11" fill="#1e293b" />
-  <rect x="10" y="19" width="12" height="3" fill="#0f172a" />
+    <!-- Hood Silhouette & Multi-Tone Shading -->
+    <rect x="11" y="4" width="10" height="1" fill="#94a3b8" />
+    <rect x="10" y="5" width="12" height="1" fill="#64748b" />
+    <rect x="9" y="6" width="14" height="13" fill="#334155" />
+    <rect x="9" y="6" width="3" height="12" fill="#475569" />
+    <rect x="20" y="7" width="3" height="11" fill="#1e293b" />
+    <rect x="10" y="19" width="12" height="3" fill="#0f172a" />
 
-  <!-- Cyber Headband + Metal Plate -->
-  <rect x="9" y="7" width="14" height="3" fill="var(--retro-purple)" />
-  <rect x="13" y="7" width="6" height="3" fill="#cbd5e1" />
-  <rect x="14" y="8" width="4" height="1" fill="var(--retro-yellow)" />
+    <!-- Cyber Headband + Metal Plate -->
+    <rect x="9" y="7" width="14" height="3" fill="var(--retro-purple)" />
+    <rect x="13" y="7" width="6" height="3" fill="#cbd5e1" />
+    <rect x="14" y="8" width="4" height="1" fill="var(--retro-yellow)" />
 
-  <!-- Recessed Eye Slit & Glowing Eyes -->
-  <rect x="10" y="10" width="12" height="4" fill="#090a10" />
-  <rect x="11" y="11" width="10" height="2" fill="#f8fafc" />
-  <rect x="12" y="11" width="2" height="2" fill="#090a10" />
-  <rect x="18" y="11" width="2" height="2" fill="#090a10" />
-  <rect x="12" y="11" width="1" height="1" fill="var(--retro-lime)" />
-  <rect x="18" y="11" width="1" height="1" fill="var(--retro-lime)" />
+    <!-- Recessed Eye Slit & Glowing Eyes -->
+    <rect x="10" y="10" width="12" height="4" fill="#090a10" />
+    <rect x="11" y="11" width="10" height="2" fill="#f8fafc" />
+    <rect x="12" y="11" width="2" height="2" fill="#090a10" />
+    <rect x="18" y="11" width="2" height="2" fill="#090a10" />
+    <rect x="12" y="11" width="1" height="1" fill="var(--retro-lime)" />
+    <rect x="18" y="11" width="1" height="1" fill="var(--retro-lime)" />
 
-  <!-- Mask Folds -->
-  <rect x="11" y="15" width="10" height="1" fill="#1e293b" />
-  <rect x="12" y="17" width="8" height="1" fill="#1e293b" />
+    <!-- Mask Folds -->
+    <rect x="11" y="15" width="10" height="1" fill="#1e293b" />
+    <rect x="12" y="17" width="8" height="1" fill="#1e293b" />
+  </g>
 </svg>
