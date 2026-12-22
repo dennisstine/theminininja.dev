@@ -26,21 +26,6 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
   aria-modal="true"
   aria-labelledby={headingId}
 >
-  <script is:inline>
-    (() => {
-      try {
-        const el = document.currentScript?.parentElement;
-        const key = el?.dataset.storageKey || "ninja-mnt-unlocked";
-        if (el && sessionStorage.getItem(key) === "1") {
-          el.hidden = true;
-          el.dataset.unlocked = "true";
-        }
-      } catch {
-        // Ignore storage errors
-      }
-    })();
-  </script>
-
   <div class="lock-modal">
     <p class="panel-label">> TUMBLER // AUTH-5</p>
     <h2 id={headingId} class="lock-title">
@@ -49,7 +34,7 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
 
     <div class="tumbler-row" role="group" aria-label="5-digit combination lock">
       {[0, 1, 2, 3, 4].map((idx) => (
-        <div class="tumbler-wheel" data-wheel-idx={idx}>
+        <div class="tumbler-wheel" data-wheel-idx={idx} data-wrong="false">
           <button
             type="button"
             class="wheel-step"
@@ -79,7 +64,7 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
       ))}
     </div>
 
-    <div class="comic-strip" data-tumbler-hint-row>
+    <div class="comic-strip" data-tumbler-hint-row data-wrong="false">
       <div class="comic-frame comic-frame--helmet">
         <span class="lock-helmet" aria-hidden="true">
           <img
@@ -141,6 +126,7 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
     inset: 0;
     z-index: 9999;
     isolation: isolate;
+    pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -152,12 +138,18 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
 
   .lock-modal {
     position: relative;
+    z-index: 1;
+    pointer-events: auto;
     width: min(100%, 460px);
     background: var(--bg-void, #090a10);
     border: 2px solid var(--retro-yellow, #fde047);
     box-shadow: 4px 4px 0 var(--retro-purple, #a855f7);
     padding: 1.25rem;
     text-align: center;
+  }
+
+  .lock-modal.is-shake {
+    animation: lock-shake 0.32s steps(2, end);
   }
 
   .lock-title {
@@ -186,9 +178,18 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
       box-shadow 0.14s ease;
   }
 
-  .tumbler-wheel.is-rejected {
+  .tumbler-wheel.is-wrong {
     border-color: #f87171;
     box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.35);
+  }
+
+  .tumbler-wheel.is-correct {
+    border-color: var(--retro-lime, #4ade80);
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.4);
+  }
+
+  .tumbler-wheel.is-correct .wheel-readout {
+    color: var(--retro-lime, #4ade80);
   }
 
   .wheel-step {
@@ -330,6 +331,25 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
     outline: none;
   }
 
+  @keyframes lock-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-8px);
+    }
+    40% {
+      transform: translateX(8px);
+    }
+    60% {
+      transform: translateX(-6px);
+    }
+    80% {
+      transform: translateX(6px);
+    }
+  }
+
   @keyframes chat-reply-in {
     from {
       opacity: 0;
@@ -350,6 +370,7 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .lock-modal.is-shake,
     .comic-frame--skroob.is-msg-in {
       animation: none;
     }
@@ -359,6 +380,8 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
 <script is:inline>
   (() => {
     const COMBO = [1, 2, 3, 4, 5];
+    const SKROOB_REVEAL =
+      "1-2-3-4-5? That's amazing! I've got the same combination on my luggage!";
     const LOG_STORAGE_KEY = "ninja-term-log-v1";
     const CLEARED_STORAGE_KEY = "ninja-term-cleared";
     const PENDING_NAV_KEY = "ninja-term-pending-nav";
@@ -367,9 +390,9 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
 
     const escapeHtml = (value) =>
       String(value)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
 
     const appendPersistedLog = (html) => {
@@ -424,20 +447,12 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
           overlay.getAttribute("data-storage-key") || "ninja-mnt-unlocked";
         const targetPath = overlay.getAttribute("data-target-path") || "/mnt";
 
-        let isUnlocked = false;
-        try {
-          isUnlocked = sessionStorage.getItem(storageKey) === "1";
-        } catch {}
-        overlay.hidden = isUnlocked;
-        overlay.setAttribute("data-unlocked", String(isUnlocked));
-        syncRelockVisibility(storageKey, isUnlocked);
-
-        if (overlay.dataset.tumblerBound === "1") return;
-        overlay.dataset.tumblerBound = "1";
-
+        const modal = overlay.querySelector(".lock-modal");
         const submitBtn = overlay.querySelector("[data-tumbler-submit]");
         const abortBtn = overlay.querySelector("[data-tumbler-abort]");
+        const hintRow = overlay.querySelector("[data-tumbler-hint-row]");
         const skroobFrame = overlay.querySelector("[data-skroob-frame]");
+        const skroobText = overlay.querySelector("[data-skroob-status]");
         const wheels = Array.from(overlay.querySelectorAll("[data-wheel-idx]"));
         const readouts = Array.from(
           overlay.querySelectorAll("[data-wheel-readout]"),
@@ -447,7 +462,11 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
           readouts.forEach((r) => {
             r.textContent = "0";
           });
-          wheels.forEach((w) => w.classList.remove("is-rejected"));
+          wheels.forEach((w) => {
+            w.classList.remove("is-wrong", "is-correct");
+            w.setAttribute("data-wrong", "false");
+          });
+          if (hintRow) hintRow.setAttribute("data-wrong", "false");
           if (skroobFrame instanceof HTMLElement) {
             skroobFrame.hidden = true;
             skroobFrame.style.display = "none";
@@ -455,17 +474,49 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
           }
         };
 
+        const syncForVisit = (isBfcacheRestore = false) => {
+          let isUnlocked = false;
+          try {
+            isUnlocked = sessionStorage.getItem(storageKey) === "1";
+          } catch {}
+
+          overlay.hidden = isUnlocked;
+          overlay.setAttribute("data-unlocked", String(isUnlocked));
+          syncRelockVisibility(storageKey, isUnlocked);
+
+          if (
+            !isUnlocked &&
+            (isBfcacheRestore || overlay.dataset.tumblerBound !== "1")
+          ) {
+            resetLock();
+          }
+        };
+
+        syncForVisit(false);
+
+        if (overlay.dataset.tumblerBound === "1") return;
+        overlay.dataset.tumblerBound = "1";
+
+        let shakeTimer = 0;
+
         overlay.querySelectorAll("[data-wheel-step]").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.preventDefault();
             const idx = Number(btn.getAttribute("data-wheel-step"));
             const delta = Number(btn.getAttribute("data-delta"));
             const readout = readouts[idx];
+            const wheel = wheels[idx];
             if (!readout || !Number.isInteger(idx)) return;
-            readout.textContent = String(
-              (Number(readout.textContent || "0") + delta + 10) % 10,
-            );
-            wheels[idx]?.classList.remove("is-rejected");
+
+            const next = (Number(readout.textContent || "0") + delta + 10) % 10;
+            readout.textContent = String(next);
+
+            if (wheel) {
+              const isMatch = next === COMBO[idx];
+              wheel.classList.toggle("is-correct", isMatch);
+              wheel.classList.remove("is-wrong");
+              wheel.setAttribute("data-wrong", "false");
+            }
           });
         });
 
@@ -478,6 +529,11 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
             digits.length === 5 && digits.every((d, i) => d === COMBO[i]);
 
           if (matched) {
+            wheels.forEach((w) => {
+              w.classList.remove("is-wrong");
+              w.classList.add("is-correct");
+              w.setAttribute("data-wrong", "false");
+            });
             try {
               sessionStorage.setItem(storageKey, "1");
             } catch {}
@@ -498,13 +554,16 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
             "warn",
           );
 
-          digits.forEach((d, i) => {
-            if (d !== COMBO[i]) {
-              wheels[i]?.classList.add("is-rejected");
-            } else {
-              wheels[i]?.classList.remove("is-rejected");
-            }
+          // Reveal 1-2-3-4-5 and highlight the corrected boxes in --retro-lime
+          COMBO.forEach((digit, i) => {
+            if (readouts[i]) readouts[i].textContent = String(digit);
+            wheels[i]?.classList.remove("is-wrong");
+            wheels[i]?.classList.add("is-correct");
+            wheels[i]?.setAttribute("data-wrong", "false");
           });
+
+          if (hintRow) hintRow.setAttribute("data-wrong", "true");
+          if (skroobText) skroobText.textContent = SKROOB_REVEAL;
 
           if (skroobFrame instanceof HTMLElement) {
             skroobFrame.hidden = false;
@@ -513,11 +572,20 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
             void skroobFrame.offsetWidth;
             skroobFrame.classList.add("is-msg-in");
           }
+
+          if (modal instanceof HTMLElement) {
+            window.clearTimeout(shakeTimer);
+            modal.classList.remove("is-shake");
+            void modal.offsetWidth;
+            modal.classList.add("is-shake");
+            shakeTimer = window.setTimeout(() => {
+              modal.classList.remove("is-shake");
+            }, 340);
+          }
         });
 
         abortBtn?.addEventListener("click", (e) => {
           e.preventDefault();
-          // 1. Persist denied line first, 2. queue cd /home for arrival, 3. navigate
           emitLog("[ACCESS] denied - rerouting", "warn");
           queueHomeRerouteNav();
           window.setTimeout(() => {
@@ -535,6 +603,7 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
           overlay.hidden = false;
           overlay.setAttribute("data-unlocked", "false");
           syncRelockVisibility(storageKey, false);
+          emitLog(`[ACCESS] locked ${targetPath}`, "warn");
           window.dispatchEvent(
             new CustomEvent("ninja:mnt-lock-change", {
               detail: { unlocked: false, storageKey },
@@ -544,10 +613,46 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
       });
     };
 
+    const resetLockedOverlays = () => {
+      document.querySelectorAll("[data-tumbler-overlay]").forEach((overlay) => {
+        if (!(overlay instanceof HTMLElement)) return;
+        const storageKey =
+          overlay.getAttribute("data-storage-key") || "ninja-mnt-unlocked";
+        let isUnlocked = false;
+        try {
+          isUnlocked = sessionStorage.getItem(storageKey) === "1";
+        } catch {}
+        overlay.hidden = isUnlocked;
+        overlay.setAttribute("data-unlocked", String(isUnlocked));
+        syncRelockVisibility(storageKey, isUnlocked);
+        if (!isUnlocked) {
+          overlay.querySelectorAll("[data-wheel-readout]").forEach((r) => {
+            r.textContent = "0";
+          });
+          overlay.querySelectorAll("[data-wheel-idx]").forEach((w) => {
+            w.classList.remove("is-wrong", "is-correct");
+            w.setAttribute("data-wrong", "false");
+          });
+          const hintRow = overlay.querySelector("[data-tumbler-hint-row]");
+          if (hintRow) hintRow.setAttribute("data-wrong", "false");
+          const skroobFrame = overlay.querySelector("[data-skroob-frame]");
+          if (skroobFrame instanceof HTMLElement) {
+            skroobFrame.hidden = true;
+            skroobFrame.style.display = "none";
+            skroobFrame.classList.remove("is-msg-in");
+          }
+        }
+      });
+    };
+
     const w = window;
     if (!w.__tumblerLifecycleBound) {
       w.__tumblerLifecycleBound = true;
       document.addEventListener("astro:page-load", initOverlays);
+      window.addEventListener("pageshow", (e) => {
+        initOverlays();
+        if (e.persisted) resetLockedOverlays();
+      });
       document.addEventListener("astro:before-swap", () => {
         document.querySelectorAll("[data-tumbler-overlay]").forEach((el) => {
           if (el.parentElement === document.body) el.remove();

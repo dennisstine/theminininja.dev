@@ -1761,6 +1761,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   if (!win.__ninjaTerminalBound) {
     win.__ninjaTerminalBound = true;
 
+    const termWin = window as unknown as {
+      __ninjaLastTermLog?: { key: string; at: number };
+    };
+
     document.addEventListener("astro:page-load", () => {
       resetTabCycle();
       hydrateTerminal();
@@ -1776,11 +1780,19 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       ).detail;
       if (!detail?.message) return;
 
+      const now = Date.now();
+      const dedupeKey = `${detail.level || "lime"}::${detail.message}`;
+      const prev = termWin.__ninjaLastTermLog;
+      if (prev && prev.key === dedupeKey && now - prev.at < 400) {
+        return;
+      }
+      termWin.__ninjaLastTermLog = { key: dedupeKey, at: now };
+
       const routeMatch = detail.message.match(
         /^\[404\]\s*no such route:\s*(.+)$/i,
       );
       if (routeMatch) {
-        logRouteNotFound(routeMatch[1] || "/mounts", false);
+        logRouteNotFound(routeMatch[1] || "/mnt", false);
         return;
       }
 
