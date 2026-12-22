@@ -1,319 +1,289 @@
 {
-  "defaults": {
-    "album": "genesis-sonic-the-hedgehog",
-    "track": "labyrinth-zone"
+  "version": 2,
+  "updatedAt": "2026-12-21",
+  "baseUrl": "https://audio.theminininja.dev",
+  "midiDir": "midi",
+  "soundfont": {
+    "id": "generaluser-gs-v1",
+    "name": "GeneralUser GS (SF3)",
+    "url": "https://soundfonts.theminininja.dev/generaluser-gs-v1.sf3",
+    "format": "sf3"
   },
-  "platforms": {
-    "gameboy": "Game Boy",
-    "gamecube": "GameCube",
-    "genesis": "Genesis / Mega Drive",
-    "n64": "Nintendo 64",
-    "pc": "PC",
-    "ps1": "PlayStation",
-    "ps2": "PlayStation 2",
-    "snes": "Super NES"
-  },
-  "albums": {
-    "gameboy-pokemon": {
-      "title": "Pokémon Red / Blue",
+  "songs": [
+    {
+      "id": "crash-banicoot-world-map",
+      "file": "crash-banicoot-world-map.mid",
+      "key": "midi/crash-banicoot-world-map.mid",
+      "title": "World Map",
+      "composer": "Josh Mancell",
+      "platform": "PlayStation",
       "year": 1996,
-      "description": "Kanto towns, routes, and battle themes."
+      "description": "Wumpa Islands map hub theme.",
+      "details": { "game": "Crash Bandicoot" }
     },
-    "gameboy-tetris": {
-      "title": "Tetris",
-      "year": 1989,
-      "description": "Handheld stack-clearing loops."
-    },
-    "gamecube-animal-crossing": {
-      "title": "Animal Crossing",
-      "year": 2001,
-      "description": "Shop and village cues."
-    },
-    "gamecube-system": {
-      "title": "System",
-      "description": "Console boot and system cues."
-    },
-    "genesis-sonic-the-hedgehog": {
-      "title": "Sonic the Hedgehog",
-      "year": 1991,
-      "description": "FM-era zone loops."
-    },
-    "n64-donkey-kong-64": {
-      "title": "Donkey Kong 64",
-      "year": 1999,
-      "description": "Menu and hub themes."
-    },
-    "n64-goldeneye": {
-      "title": "GoldenEye 007",
-      "year": 1997,
-      "description": "Briefing and mission cues."
-    },
-    "n64-mario-kart-64": {
-      "title": "Mario Kart 64",
-      "year": 1996,
-      "description": "Course, battle, and podium themes."
-    },
-    "n64-ocarina-of-time": {
-      "title": "Ocarina of Time",
-      "year": 1998,
-      "description": "Hyrule overworld, towns, and interiors."
-    },
-    "n64-perfect-dark": {
-      "title": "Perfect Dark",
-      "year": 2000,
-      "description": "Carrington Institute and menu cues."
-    },
-    "n64-yoshis-story": {
-      "title": "Yoshi's Story",
-      "year": 1997,
-      "description": "Playful storybook arrangements."
-    },
-    "pc-the-sims": {
-      "title": "The Sims",
-      "year": 2000,
-      "description": "Build and buy mode background tracks."
-    },
-    "pc-x-wing": {
-      "title": "X-Wing",
-      "year": 1993,
-      "description": "Hangar and credits fanfares."
-    },
-    "ps1-final-fantasy-ix": {
-      "title": "Final Fantasy IX",
-      "year": 2000,
-      "description": "Acoustic and chocobo arrangements."
-    },
-    "ps1-system": {
-      "title": "System",
-      "description": "Console boot and system cues."
-    },
-    "ps2-final-fantasy-x": {
-      "title": "Final Fantasy X",
-      "year": 2001,
-      "description": "Spira themes, battles, and fanfares."
-    },
-    "snes-super-mario-world": {
-      "title": "Super Mario World",
-      "year": 1990,
-      "description": "Dinosaur Land overworld and stage loops."
-    }
-  },
-  "tracks": {
-    "gameboy/pokemon/celadon-city.mid": {
-      "title": "Celadon City",
-      "description": "Department store and game corner hub."
-    },
-    "gameboy/pokemon/cerulean-city.mid": {
-      "title": "Cerulean City",
-      "description": "Breezy northern Kanto town theme."
-    },
-    "gameboy/pokemon/gym-leader-battle.mid": {
-      "title": "Gym Leader Battle",
-      "description": "High-tempo badge showdown."
-    },
-    "gameboy/pokemon/mt-moon.mid": {
-      "title": "Mt. Moon",
-      "description": "Underground cavern loop."
-    },
-    "gameboy/pokemon/oaks-lab.mid": {
-      "title": "Prof. Oak's Lab",
-      "description": "Starter selection and Pokédex theme."
-    },
-    "gameboy/pokemon/pallet-town.mid": {
-      "title": "Pallet Town",
-      "description": "Where the Kanto run begins."
-    },
-    "gameboy/pokemon/pokemon-center.mid": {
-      "title": "Pokémon Center",
-      "description": "Healing counter and save-point calm."
-    },
-    "gameboy/pokemon/rival-theme.mid": {
-      "title": "Rival Theme",
-      "description": "Smug rival encounter sting."
-    },
-    "gameboy/pokemon/route-1.mid": {
-      "title": "Route 1",
-      "description": "First tall grass outside Pallet."
-    },
-    "gameboy/pokemon/route-12.mid": {
-      "title": "Route 12",
-      "description": "Silence Bridge coastal stroll."
-    },
-    "gameboy/pokemon/route-24.mid": {
-      "title": "Route 24",
-      "description": "Nugget Bridge march."
-    },
-    "gameboy/pokemon/trainer-battle.mid": {
-      "title": "Trainer Battle",
-      "description": "Standard route duel loop."
-    },
-    "gameboy/pokemon/trainer-defeated.mid": {
-      "title": "Trainer Defeated",
-      "description": "Post-match victory cue."
-    },
-    "gameboy/pokemon/vermilion-city.mid": {
-      "title": "Vermilion City",
-      "description": "Harbor town and S.S. Anne dock."
-    },
-    "gameboy/pokemon/viridian-city.mid": {
-      "title": "Viridian City",
-      "description": "Quiet stop before the forest."
-    },
-    "gameboy/pokemon/viridian-forest.mid": {
-      "title": "Viridian Forest",
-      "description": "Canopy maze and Bug Catcher patrol."
-    },
-    "gameboy/pokemon/wild-pokemon-battle.mid": {
-      "title": "Wild Pokémon Battle",
-      "description": "Sudden grass encounter."
-    },
-    "gameboy/tetris/music-a.mid": {
-      "title": "Music A",
-      "description": "Classic Korobeiniki stack-clearing loop."
-    },
-    "gameboy/tetris/music-b.mid": {
-      "title": "Music B",
-      "description": "Alternate handheld Tetris groove."
-    },
-    "gamecube/animal-crossing/nookingtons.mid": {
-      "title": "Nookingtons",
-      "description": "Upgraded shop interior theme."
-    },
-    "gamecube/system/startup.mid": {
-      "title": "Startup",
-      "description": "Cube boot chime."
-    },
-    "genesis/sonic-the-hedgehog/green-hill-zone.mid": {
-      "title": "Green Hill Zone",
-      "description": "Act 1 coastal sprint."
-    },
-    "genesis/sonic-the-hedgehog/labyrinth-zone.mid": {
-      "title": "Labyrinth Zone",
-      "description": "Default radio cue — tense ruin water-level loop."
-    },
-    "genesis/sonic-the-hedgehog/marble-zone.mid": {
-      "title": "Marble Zone",
-      "description": "Lava-and-columns temple march."
-    },
-    "genesis/sonic-the-hedgehog/spring-yard-zone.mid": {
-      "title": "Spring Yard Zone",
-      "description": "Bumper-and-pinball groove."
-    },
-    "genesis/sonic-the-hedgehog/starlight-zone.mid": {
-      "title": "Starlight Zone",
-      "description": "Late-night highway cruise."
-    },
-    "n64/donkey-kong-64/menu-screen.mid": {
-      "title": "Menu Screen",
-      "description": "DK Rap era title menu."
-    },
-    "n64/goldeneye/arkangelsk-dam.mid": {
-      "title": "Arkangelsk Dam",
-      "description": "Bungee-jump mission opener."
-    },
-    "n64/goldeneye/title-theme.mid": {
-      "title": "Title Theme",
-      "description": "Gun-barrel main menu loop."
-    },
-    "n64/mario-kart-64/battle.mid": {
-      "title": "Battle",
-      "description": "Balloon-popping arena theme."
-    },
-    "n64/mario-kart-64/koopa-troopa-beach.mid": {
-      "title": "Koopa Troopa Beach",
-      "description": "Island shortcut race loop."
-    },
-    "n64/mario-kart-64/results.mid": {
-      "title": "Results",
-      "description": "Cup standings fanfare."
-    },
-    "n64/ocarina-of-time/gerudo-valley.mid": {
-      "title": "Gerudo Valley",
-      "description": "Guitar-driven canyon theme."
-    },
-    "n64/ocarina-of-time/house.mid": {
-      "title": "House",
-      "description": "Link's quiet interior cue."
-    },
-    "n64/ocarina-of-time/hyrule-field.mid": {
-      "title": "Hyrule Field",
-      "description": "Open-world daytime fanfare."
-    },
-    "n64/ocarina-of-time/kokiri-forest.mid": {
-      "title": "Kokiri Forest",
-      "description": "Treehouse village melody."
-    },
-    "n64/ocarina-of-time/windmill-hut.mid": {
-      "title": "Windmill Hut",
-      "description": "Song of Storms loop."
-    },
-    "n64/perfect-dark/main-menu.mid": {
-      "title": "Main Menu",
-      "description": "Sci-fi spy briefing loop."
-    },
-    "n64/yoshis-story/yoshis-theme-remix.mid": {
-      "title": "Yoshi's Theme (Remix)",
-      "description": "Bouncy arranged Yoshi motif."
-    },
-    "pc/the-sims/buy-mode-1.mid": {
-      "title": "Buy Mode 1",
-      "description": "Late-night furniture shopping jazz."
-    },
-    "pc/x-wing/credits.mid": {
-      "title": "Credits",
-      "description": "Imperial starfighter roll credits."
-    },
-    "pc/x-wing/imperial-march.mid": {
-      "title": "Imperial March",
-      "description": "Synthesized brass march."
-    },
-    "ps1/final-fantasy-ix/ukulele-de-chocobo.mid": {
+    {
+      "id": "ffix-ukulele-de-chocobo",
+      "file": "ffix-ukulele-de-chocobo.mid",
+      "key": "midi/ffix-ukulele-de-chocobo.mid",
       "title": "Ukulele de Chocobo",
-      "description": "Hot-and-cold treasure hunt theme."
+      "composer": "Nobuo Uematsu",
+      "platform": "PlayStation",
+      "year": 2000,
+      "description": "Hot-and-cold treasure hunt theme.",
+      "details": { "game": "Final Fantasy IX" }
     },
-    "ps1/system/startup.mid": {
-      "title": "Startup",
-      "description": "PS1 BIOS chime."
-    },
-    "ps2/final-fantasy-x/at-zanarkand.mid": {
+    {
+      "id": "ffx-at-zanarkand",
+      "file": "ffx-at-zanarkand.mid",
+      "key": "midi/ffx-at-zanarkand.mid",
       "title": "At Zanarkand",
-      "description": "Opening piano ballad."
+      "composer": "Nobuo Uematsu",
+      "platform": "PlayStation 2",
+      "year": 2001,
+      "description": "Opening piano ballad.",
+      "details": { "game": "Final Fantasy X" }
     },
-    "ps2/final-fantasy-x/battle.mid": {
-      "title": "Battle Theme",
-      "description": "Standard Spira encounter."
-    },
-    "ps2/final-fantasy-x/the-prelude.mid": {
-      "title": "The Prelude",
-      "description": "Arpeggiated series motif."
-    },
-    "ps2/final-fantasy-x/to-zanarkand.mid": {
+    {
+      "id": "ffx-to-zanarkand",
+      "file": "ffx-to-zanarkand.mid",
+      "key": "midi/ffx-to-zanarkand.mid",
       "title": "To Zanarkand",
-      "description": "Full arrangement reprise."
+      "composer": "Nobuo Uematsu",
+      "platform": "PlayStation 2",
+      "year": 2001,
+      "description": "Full arrangement reprise.",
+      "details": { "game": "Final Fantasy X" }
     },
-    "ps2/final-fantasy-x/victory-fanfare.mid": {
-      "title": "Victory Fanfare",
-      "description": "Post-battle cadence."
-    },
-    "snes/super-mario-world/donut-plains.mid": {
-      "title": "Donut Plains",
-      "description": "Sub-map overworld theme."
-    },
-    "snes/super-mario-world/overworld-version-1.mid": {
-      "title": "Overworld (Version 1)",
-      "description": "Main Dinosaur Land map loop."
-    },
-    "snes/super-mario-world/overworld-version-2.mid": {
-      "title": "Overworld (Version 2)",
-      "description": "Alternate overworld arrangement."
-    },
-    "snes/super-mario-world/title-theme.mid": {
+    {
+      "id": "goldeneye-theme",
+      "file": "goldeneye-theme.mid",
+      "key": "midi/goldeneye-theme.mid",
       "title": "Title Theme",
-      "description": "Yoshi's Island title sequence."
+      "composer": "Graeme Norgate",
+      "platform": "Nintendo 64",
+      "year": 1997,
+      "description": "Gun-barrel main menu loop.",
+      "details": { "game": "GoldenEye 007" }
     },
-    "snes/super-mario-world/underwater.mid": {
-      "title": "Underwater",
-      "description": "Waltzing coral stage cue."
+    {
+      "id": "mortal-kombat-techo-syndrome",
+      "file": "mortal-kombat-techo-syndrome.mid",
+      "key": "midi/mortal-kombat-techo-syndrome.mid",
+      "title": "Techno Syndrome",
+      "artist": "The Immortals",
+      "platform": "Arcade / Movie",
+      "year": 1994,
+      "description": "Classic Mortal Kombat dance anthem.",
+      "details": { "game": "Mortal Kombat" }
+    },
+    {
+      "id": "ocarina-of-time-gerudo-valley",
+      "file": "ocarina-of-time-gerudo-valley.mid",
+      "key": "midi/ocarina-of-time-gerudo-valley.mid",
+      "title": "Gerudo Valley",
+      "composer": "Koji Kondo",
+      "platform": "Nintendo 64",
+      "year": 1998,
+      "description": "Guitar-driven canyon theme.",
+      "details": { "game": "The Legend of Zelda: Ocarina of Time" }
+    },
+    {
+      "id": "ocarina-of-time-kokiri-forest",
+      "file": "ocarina-of-time-kokiri-forest.mid",
+      "key": "midi/ocarina-of-time-kokiri-forest.mid",
+      "title": "Kokiri Forest",
+      "composer": "Koji Kondo",
+      "platform": "Nintendo 64",
+      "year": 1998,
+      "description": "Treehouse village melody.",
+      "details": { "game": "The Legend of Zelda: Ocarina of Time" }
+    },
+    {
+      "id": "ocarina-of-time-theme",
+      "file": "ocarina-of-time-theme.mid",
+      "key": "midi/ocarina-of-time-theme.mid",
+      "title": "Title Theme",
+      "composer": "Koji Kondo",
+      "platform": "Nintendo 64",
+      "year": 1998,
+      "description": "Ocarina and piano intro over Hyrule.",
+      "details": { "game": "The Legend of Zelda: Ocarina of Time" }
+    },
+    {
+      "id": "ocarina-of-time-windmill-hut",
+      "file": "ocarina-of-time-windmill-hut.mid",
+      "key": "midi/ocarina-of-time-windmill-hut.mid",
+      "title": "Windmill Hut",
+      "composer": "Koji Kondo",
+      "platform": "Nintendo 64",
+      "year": 1998,
+      "description": "Song of Storms loop.",
+      "details": { "game": "The Legend of Zelda: Ocarina of Time" }
+    },
+    {
+      "id": "pokemon-pallet-town",
+      "file": "pokemon-pallet-town.mid",
+      "key": "midi/pokemon-pallet-town.mid",
+      "title": "Pallet Town",
+      "composer": "Junichi Masuda",
+      "platform": "Game Boy",
+      "year": 1996,
+      "description": "Where the Kanto run begins.",
+      "details": { "game": "Pokémon Red / Blue" }
+    },
+    {
+      "id": "pokemon-route-1",
+      "file": "pokemon-route-1.mid",
+      "key": "midi/pokemon-route-1.mid",
+      "title": "Route 1",
+      "composer": "Junichi Masuda",
+      "platform": "Game Boy",
+      "year": 1996,
+      "description": "First tall grass outside Pallet.",
+      "details": { "game": "Pokémon Red / Blue" }
+    },
+    {
+      "id": "pokemon-trainer-battle",
+      "file": "pokemon-trainer-battle.mid",
+      "key": "midi/pokemon-trainer-battle.mid",
+      "title": "Trainer Battle",
+      "composer": "Junichi Masuda",
+      "platform": "Game Boy",
+      "year": 1996,
+      "description": "Standard route duel loop.",
+      "details": { "game": "Pokémon Red / Blue" }
+    },
+    {
+      "id": "secret-of-monkey-island-lechuck",
+      "file": "secret-of-monkey-island-lechuck.mid",
+      "key": "midi/secret-of-monkey-island-lechuck.mid",
+      "title": "LeChuck's Theme",
+      "composer": "Michael Land",
+      "platform": "PC",
+      "year": 1990,
+      "description": "Ghost pirate theme.",
+      "details": { "game": "The Secret of Monkey Island" }
+    },
+    {
+      "id": "secret-of-monkey-island-scumm",
+      "file": "secret-of-monkey-island-scumm.mid",
+      "key": "midi/secret-of-monkey-island-scumm.mid",
+      "title": "SCUMM Bar",
+      "composer": "Michael Land",
+      "platform": "PC",
+      "year": 1990,
+      "description": "Mêlée Island pirate tavern jig.",
+      "details": { "game": "The Secret of Monkey Island" }
+    },
+    {
+      "id": "secret-of-monkey-island-theme",
+      "file": "secret-of-monkey-island-theme.mid",
+      "key": "midi/secret-of-monkey-island-theme.mid",
+      "title": "Main Theme",
+      "composer": "Michael Land",
+      "platform": "PC",
+      "year": 1990,
+      "description": "Opening island reggae motif.",
+      "details": { "game": "The Secret of Monkey Island" }
+    },
+    {
+      "id": "sonic-1-green-hill-zone",
+      "file": "sonic-1-green-hill-zone.mid",
+      "key": "midi/sonic-1-green-hill-zone.mid",
+      "title": "Green Hill Zone",
+      "composer": "Masato Nakamura",
+      "platform": "Genesis / Mega Drive",
+      "year": 1991,
+      "description": "Act 1 coastal sprint.",
+      "details": { "game": "Sonic the Hedgehog" }
+    },
+    {
+      "id": "sonic-1-labyrinth-zone",
+      "file": "sonic-1-labyrinth-zone.mid",
+      "key": "midi/sonic-1-labyrinth-zone.mid",
+      "title": "Labyrinth Zone",
+      "composer": "Masato Nakamura",
+      "platform": "Genesis / Mega Drive",
+      "year": 1991,
+      "description": "Tense ruin water-level loop.",
+      "details": { "game": "Sonic the Hedgehog" }
+    },
+    {
+      "id": "sonic-1-marble-zone",
+      "file": "sonic-1-marble-zone.mid",
+      "key": "midi/sonic-1-marble-zone.mid",
+      "title": "Marble Zone",
+      "composer": "Masato Nakamura",
+      "platform": "Genesis / Mega Drive",
+      "year": 1991,
+      "description": "Lava-and-columns temple march.",
+      "details": { "game": "Sonic the Hedgehog" }
+    },
+    {
+      "id": "sonic-1-spring-yard-zone",
+      "file": "sonic-1-spring-yard-zone.mid",
+      "key": "midi/sonic-1-spring-yard-zone.mid",
+      "title": "Spring Yard Zone",
+      "composer": "Masato Nakamura",
+      "platform": "Genesis / Mega Drive",
+      "year": 1991,
+      "description": "Bumper-and-pinball groove.",
+      "details": { "game": "Sonic the Hedgehog" }
+    },
+    {
+      "id": "sonic-2-chemical-plant-zone",
+      "file": "sonic-2-chemical-plant-zone.mid",
+      "key": "midi/sonic-2-chemical-plant-zone.mid",
+      "title": "Chemical Plant Zone",
+      "composer": "Masato Nakamura",
+      "platform": "Genesis / Mega Drive",
+      "year": 1992,
+      "description": "High-speed neon factory synth.",
+      "details": { "game": "Sonic the Hedgehog 2" }
+    },
+    {
+      "id": "super-mario-world-donut-plains",
+      "file": "super-mario-world-donut-plains.mid",
+      "key": "midi/super-mario-world-donut-plains.mid",
+      "title": "Donut Plains",
+      "composer": "Koji Kondo",
+      "platform": "Super NES",
+      "year": 1990,
+      "description": "Sub-map overworld theme.",
+      "details": { "game": "Super Mario World" }
+    },
+    {
+      "id": "super-mario-world-overworld-version-2",
+      "file": "super-mario-world-overworld-version-2.mid",
+      "key": "midi/super-mario-world-overworld-version-2.mid",
+      "title": "Overworld (Version 2)",
+      "composer": "Koji Kondo",
+      "platform": "Super NES",
+      "year": 1990,
+      "description": "Alternate overworld arrangement.",
+      "details": { "game": "Super Mario World" }
+    },
+    {
+      "id": "x-wing-imperial-march",
+      "file": "x-wing-imperial-march.mid",
+      "key": "midi/x-wing-imperial-march.mid",
+      "title": "Imperial March",
+      "composer": "John Williams",
+      "platform": "PC",
+      "year": 1993,
+      "description": "Synthesized brass march.",
+      "details": { "game": "Star Wars: X-Wing" }
+    },
+    {
+      "id": "x-wing-theme",
+      "file": "x-wing-theme.mid",
+      "key": "midi/x-wing-theme.mid",
+      "title": "Main Theme",
+      "composer": "John Williams",
+      "platform": "PC",
+      "year": 1993,
+      "description": "Rebel starfighter fanfare.",
+      "details": { "game": "Star Wars: X-Wing" }
     }
-  }
+  ]
 }

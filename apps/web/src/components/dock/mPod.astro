@@ -20,9 +20,24 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     <span>mPod</span>
   </span>
 
-  <div class="mpod-marquee" data-desc-marquee>
-    <span class="mpod-marquee-text mpod-line" id="mpod-track-line">
-      Labyrinth Zone - Genesis / Mega Drive - Tense ruin water-level loop.
+  <div
+    class="mpod-marquee"
+    data-desc-marquee
+    data-expanded="0"
+    data-can-expand="1"
+    role="button"
+    tabindex="0"
+    aria-expanded="false"
+    aria-label="Track metadata (click to expand)"
+    title="Click for full details"
+  >
+    <span
+      class="mpod-marquee-text mpod-line"
+      id="mpod-track-line"
+      data-short-line="Star Wars: X-Wing - Main Theme"
+      data-rest-line=" - PC - 1993 - John Williams - Rebel starfighter fanfare."
+    >
+      Star Wars: X-Wing - Main Theme
     </span>
   </div>
 
@@ -104,7 +119,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
 <script is:inline>
   (() => {
     try {
-      const raw = localStorage.getItem("ninja_mpod_shuffle_v3");
+      const raw = localStorage.getItem("ninja_mpod_shuffle_v4");
       if (!raw) return;
       const saved = JSON.parse(raw);
       const lineEl = document.getElementById("mpod-track-line");
@@ -121,8 +136,13 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       };
 
-      if (lineEl && saved.lastDisplay) {
-        lineEl.textContent = String(saved.lastDisplay);
+      if (lineEl && saved.lastShortDisplay) {
+        lineEl.textContent = String(saved.lastShortDisplay);
+      } else if (lineEl && saved.lastDisplay) {
+        lineEl.textContent = String(saved.lastDisplay)
+          .split(" - ")
+          .slice(0, 2)
+          .join(" - ");
       }
       const cur =
         typeof saved.resumeTime === "number" && saved.resumeTime > 0
@@ -179,7 +199,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     padding: 0.42rem 0.7rem 0.36rem;
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     min-height: 36px;
     box-sizing: border-box;
     transition: none;
@@ -202,42 +222,64 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
 
   .mpod-marquee {
     position: relative;
-    flex: 1 1 14rem;
-    min-width: 0;
+    flex: 1 1 24rem;
+    min-width: 140px;
+    height: 1.55rem;
     overflow: hidden;
     scrollbar-width: none;
+    white-space: nowrap;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
   }
 
   .mpod-marquee::-webkit-scrollbar {
     display: none;
   }
 
+  .mpod-marquee[data-can-expand="1"] {
+    cursor: pointer;
+  }
+
+  .mpod-marquee[data-can-expand="1"]:hover {
+    outline: 1px dashed
+      color-mix(in srgb, var(--retro-cyan, #00f5d4) 45%, transparent);
+    outline-offset: -1px;
+  }
+
+  .mpod-marquee:focus-visible {
+    outline: 1px solid var(--retro-cyan, #00f5d4);
+    outline-offset: -1px;
+  }
+
   .mpod-marquee-text {
     display: inline-block;
-    min-width: max-content;
     white-space: nowrap;
+    padding-inline: 2px;
   }
 
   .mpod-line {
     font-size: 0.68rem;
     font-weight: 700;
     color: var(--retro-yellow, #fde047);
-    line-height: 1.2;
+    line-height: 1.35;
+    transform: translateY(0.5px);
   }
 
   .mpod-progress-group {
     display: inline-flex;
     align-items: center;
     gap: 0.42rem;
-    flex: 0 1 15rem;
-    min-width: 118px;
+    flex: 0 1 12.5rem;
+    min-width: 108px;
     flex-shrink: 1;
   }
 
   .mpod-progress {
     position: relative;
     flex: 1 1 auto;
-    min-width: 64px;
+    min-width: 56px;
     height: 18px;
     padding: 2px;
     background: var(--bg-panel-alt, #171a2b);
@@ -318,7 +360,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     height: 18px;
     background: var(--bg-panel-alt, #171a2b);
     border: 1px solid var(--border-dim, #282d47);
-    width: 118px;
+    width: 114px;
     flex-shrink: 0;
     box-sizing: border-box;
   }
@@ -367,6 +409,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     .mpod-marquee {
       order: 5;
       flex-basis: 100%;
+      min-width: 0;
     }
 
     .mpod-progress-group {
@@ -379,31 +422,24 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
 <script>
   import type { BasicSynthesizer, WorkletSynthesizer } from "spessasynth_lib";
 
-  interface MpodTrack {
+  interface MpodSong {
     id: string;
-    title: string;
     file: string;
     key: string;
-    description?: string;
-  }
-
-  interface MpodAlbum {
-    id: string;
-    platform: string;
-    platformLabel: string;
     title: string;
-    tracks: MpodTrack[];
+    artist?: string;
+    composer?: string;
+    description?: string;
+    year?: number | string;
+    platform?: string;
+    details?: Record<string, string | number | boolean> | string[];
   }
 
   interface MpodManifest {
     baseUrl: string;
+    midiDir: string;
     soundfont: { url: string };
-    albums: MpodAlbum[];
-  }
-
-  interface QueueEntry {
-    albumId: string;
-    trackIndex: number;
+    songs: MpodSong[];
   }
 
   interface SynthSeq {
@@ -423,12 +459,13 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
   }
 
   interface PersistedState {
-    current: QueueEntry;
+    currentFile: string;
     lastDisplay: string;
+    lastShortDisplay: string;
     resumeTime: number;
     resumeDuration: number;
-    bag: QueueEntry[];
-    history: QueueEntry[];
+    bag: string[];
+    history: string[];
     volume: number;
     muted: boolean;
   }
@@ -444,12 +481,13 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     isReady: boolean;
     isPlaying: boolean;
     playGen: number;
-    current: QueueEntry;
+    currentFile: string;
     lastDisplay: string;
+    lastShortDisplay: string;
     resumeTime: number;
     resumeDuration: number;
-    bag: QueueEntry[];
-    history: QueueEntry[];
+    bag: string[];
+    history: string[];
     volume: number;
     muted: boolean;
     midiCache: Map<string, ArrayBuffer>;
@@ -458,18 +496,22 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     globalsBound: boolean;
   }
 
-  interface MarqueeAnim {
-    sig: string;
+  interface ExpandAnim {
     stop: () => void;
   }
 
-  const STORAGE_KEY = "ninja_mpod_shuffle_v3";
+  const STORAGE_KEY = "ninja_mpod_shuffle_v4";
+  const DEFAULT_SONG_FILE = "x-wing-theme.mid";
+  const DEFAULT_SHORT_LINE = "Star Wars: X-Wing - Main Theme";
+  const DEFAULT_REST_LINE =
+    " - PC - 1993 - John Williams - Rebel starfighter fanfare.";
   const DEFAULT_BASE_URL = "https://audio.theminininja.dev";
+  const DEFAULT_MIDI_DIR = "midi";
   const DEFAULT_SOUNDFONT_URL =
     "https://soundfonts.theminininja.dev/generaluser-gs-v1.sf3";
   const DEFAULT_VOLUME = 0.2;
 
-  const marqueeAnims = new WeakMap<HTMLElement, MarqueeAnim>();
+  const expandAnims = new WeakMap<HTMLElement, ExpandAnim>();
 
   const normalizeSfUrl = (url?: string): string => {
     if (!url || !url.trim()) return DEFAULT_SOUNDFONT_URL;
@@ -483,7 +525,8 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
 
   const slugToTitle = (slug: string): string =>
     slug
-      .split("-")
+      .replace(/\.mid$/i, "")
+      .split(/[-_]+/)
       .filter(Boolean)
       .map((part) => {
         if (part === "n64") return "N64";
@@ -494,6 +537,104 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
       })
       .join(" ");
 
+  const formatDetails = (
+    details?: Record<string, string | number | boolean> | string[],
+  ): string => {
+    if (!details) return "";
+    if (Array.isArray(details)) {
+      return details
+        .map((v) => String(v).trim())
+        .filter(Boolean)
+        .join(", ");
+    }
+    if (typeof details === "object") {
+      return Object.entries(details)
+        .filter(
+          ([, v]) => v !== undefined && v !== null && String(v).trim() !== "",
+        )
+        .map(([k, v]) => `${k}: ${String(v).trim()}`)
+        .join(", ");
+    }
+    return "";
+  };
+
+  const normalizeSong = (item: unknown, midiDir: string): MpodSong | null => {
+    if (typeof item === "string") {
+      const clean = item.replace(/^\/+/, "");
+      const file = clean.split("/").pop() || "";
+      if (!file) return null;
+      const id = file.replace(/\.mid$/i, "");
+      const key = clean.includes("/") ? clean : `${midiDir}/${file}`;
+      return { id, file, key, title: slugToTitle(id) };
+    }
+
+    if (!item || typeof item !== "object") return null;
+    const raw = item as Record<string, unknown>;
+    const rawFile =
+      typeof raw.file === "string"
+        ? raw.file
+        : typeof raw.key === "string"
+          ? raw.key
+          : typeof raw.id === "string"
+            ? `${raw.id}.mid`
+            : "";
+    const clean = rawFile.replace(/^\/+/, "");
+    const file = clean.split("/").pop() || "";
+    if (!file) return null;
+
+    const id =
+      typeof raw.id === "string" && raw.id.trim()
+        ? raw.id.trim()
+        : file.replace(/\.mid$/i, "");
+    const key = clean.includes("/") ? clean : `${midiDir}/${file}`;
+    const title =
+      typeof raw.title === "string" && raw.title.trim()
+        ? raw.title.trim()
+        : slugToTitle(id);
+    const artist =
+      typeof raw.artist === "string" && raw.artist.trim()
+        ? raw.artist.trim()
+        : undefined;
+    const composer =
+      typeof raw.composer === "string" && raw.composer.trim()
+        ? raw.composer.trim()
+        : undefined;
+    const description =
+      typeof raw.description === "string" && raw.description.trim()
+        ? raw.description.trim()
+        : typeof raw.descr === "string" && raw.descr.trim()
+          ? raw.descr.trim()
+          : undefined;
+    const year =
+      typeof raw.year === "number" || typeof raw.year === "string"
+        ? raw.year
+        : undefined;
+    const platform =
+      typeof raw.platform === "string" && raw.platform.trim()
+        ? raw.platform.trim()
+        : typeof raw.system === "string" && raw.system.trim()
+          ? raw.system.trim()
+          : undefined;
+    const details =
+      Array.isArray(raw.details) ||
+      (raw.details && typeof raw.details === "object")
+        ? (raw.details as Record<string, string | number | boolean> | string[])
+        : undefined;
+
+    return {
+      id,
+      file,
+      key,
+      title,
+      artist,
+      composer,
+      description,
+      year,
+      platform,
+      details,
+    };
+  };
+
   const normalizeManifest = (data: unknown): MpodManifest | null => {
     if (!data || typeof data !== "object") return null;
     const raw = data as Record<string, unknown>;
@@ -501,83 +642,91 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
       typeof raw.baseUrl === "string" && raw.baseUrl.trim()
         ? raw.baseUrl.trim()
         : DEFAULT_BASE_URL;
+    const midiDir =
+      typeof raw.midiDir === "string" && raw.midiDir.trim()
+        ? raw.midiDir.trim().replace(/^\/+|\/+$/g, "")
+        : DEFAULT_MIDI_DIR;
     const rawSf =
       raw.soundfont && typeof raw.soundfont === "object"
         ? (raw.soundfont as { url?: string })
         : {};
     const soundfont = { url: normalizeSfUrl(rawSf.url) };
 
-    if (Array.isArray(raw.albums)) {
-      const albums = (raw.albums as MpodAlbum[]).filter(
-        (a) =>
-          a &&
-          typeof a.id === "string" &&
-          Array.isArray(a.tracks) &&
-          a.tracks.length > 0,
-      );
-      if (albums.length > 0) return { baseUrl, soundfont, albums };
+    const songs: MpodSong[] = [];
+
+    if (Array.isArray(raw.songs)) {
+      for (const item of raw.songs) {
+        const s = normalizeSong(item, midiDir);
+        if (s) songs.push(s);
+      }
+    } else if (Array.isArray(raw.tracks)) {
+      for (const item of raw.tracks) {
+        const s = normalizeSong(item, midiDir);
+        if (s) songs.push(s);
+      }
+    } else if (Array.isArray(raw.files)) {
+      for (const item of raw.files) {
+        const s = normalizeSong(item, midiDir);
+        if (s) songs.push(s);
+      }
+    } else if (raw.songs && typeof raw.songs === "object") {
+      for (const [fileOrKey, meta] of Object.entries(
+        raw.songs as Record<string, Record<string, unknown>>,
+      )) {
+        const s = normalizeSong({ ...(meta || {}), file: fileOrKey }, midiDir);
+        if (s) songs.push(s);
+      }
     }
 
-    if (raw.albums && typeof raw.albums === "object") {
-      const platforms =
-        raw.platforms && typeof raw.platforms === "object"
-          ? (raw.platforms as Record<string, string>)
-          : {};
-      const albumMeta = raw.albums as Record<string, { title?: string }>;
-      const tracksMap =
-        raw.tracks && typeof raw.tracks === "object"
-          ? (raw.tracks as Record<
-              string,
-              { title?: string; description?: string }
-            >)
-          : {};
-      const buckets = new Map<string, MpodAlbum>();
+    if (songs.length === 0) return null;
+    return { baseUrl, midiDir, soundfont, songs };
+  };
 
-      for (const [albumId, meta] of Object.entries(albumMeta)) {
-        const platform = albumId.split("-")[0] || "misc";
-        buckets.set(albumId, {
-          id: albumId,
-          platform,
-          platformLabel: platforms[platform] || slugToTitle(platform),
-          title: meta?.title || slugToTitle(albumId),
-          tracks: [],
-        });
-      }
-
-      for (const [relPath, meta] of Object.entries(tracksMap)) {
-        const clean = relPath.replace(/^\/+/, "");
-        const parts = clean.split("/");
-        if (parts.length < 3) continue;
-        const [platform, game, file] = parts;
-        const albumId = `${platform}-${game}`;
-        let album = buckets.get(albumId);
-        if (!album) {
-          album = {
-            id: albumId,
-            platform,
-            platformLabel: platforms[platform] || slugToTitle(platform),
-            title: slugToTitle(game),
-            tracks: [],
-          };
-          buckets.set(albumId, album);
-        }
-        const trackId = file.replace(/\.mid$/i, "");
-        album.tracks.push({
-          id: trackId,
-          title: meta?.title || slugToTitle(trackId),
-          file,
-          key: clean.startsWith("midi/") ? clean : `midi/${clean}`,
-          description: meta?.description,
-        });
-      }
-
-      const albums = Array.from(buckets.values()).filter(
-        (a) => a.tracks.length > 0,
-      );
-      if (albums.length > 0) return { baseUrl, soundfont, albums };
+  const buildSongUrl = (manifest: MpodManifest, song: MpodSong): string => {
+    const base = manifest.baseUrl.replace(/\/+$/, "");
+    const cleanKey = song.key.replace(/^\/+/, "");
+    if (
+      base.endsWith(`/${manifest.midiDir}`) &&
+      cleanKey.startsWith(`${manifest.midiDir}/`)
+    ) {
+      return `${base}/${cleanKey.slice(manifest.midiDir.length + 1)}`;
     }
+    return `${base}/${cleanKey}`;
+  };
 
-    return null;
+  const splitSongParts = (
+    song: MpodSong,
+  ): { shortLine: string; restLine: string; fullLine: string } => {
+    const creator = song.composer || song.artist;
+    const game =
+      song.details && !Array.isArray(song.details) && song.details.game
+        ? String(song.details.game).trim()
+        : "";
+    const detailStr = formatDetails(
+      song.details && !Array.isArray(song.details)
+        ? Object.fromEntries(
+            Object.entries(song.details).filter(([k]) => k !== "game"),
+          )
+        : song.details,
+    );
+
+    const shortLine =
+      [game, song.title].filter(Boolean).join(" - ") || song.title;
+    const tailParts: string[] = [];
+    if (song.platform) tailParts.push(song.platform);
+    if (song.year !== undefined && String(song.year).trim() !== "") {
+      tailParts.push(String(song.year).trim());
+    }
+    if (creator) tailParts.push(creator);
+    if (song.description) tailParts.push(song.description);
+    if (detailStr) tailParts.push(detailStr);
+
+    const restLine = tailParts.length > 0 ? ` - ${tailParts.join(" - ")}` : "";
+    return {
+      shortLine,
+      restLine,
+      fullLine: shortLine + restLine,
+    };
   };
 
   const logMpod = (
@@ -593,12 +742,6 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     if (!Number.isFinite(sec) || sec < 0) return "00:00";
     const s = Math.floor(sec);
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  };
-
-  const formatTrackLine = (album: MpodAlbum, track: MpodTrack): string => {
-    const parts = [track.title, album.platformLabel || album.title];
-    if (track.description) parts.push(track.description);
-    return parts.join(" - ");
   };
 
   const readPersisted = (): Partial<PersistedState> => {
@@ -617,8 +760,9 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     const pos = engine.seq?.currentTime ?? engine.resumeTime ?? 0;
     const dur = engine.seq?.duration ?? engine.resumeDuration ?? 0;
     const payload: PersistedState = {
-      current: engine.current,
+      currentFile: engine.currentFile,
       lastDisplay: engine.lastDisplay,
+      lastShortDisplay: engine.lastShortDisplay,
       resumeTime: Number.isFinite(pos) && pos > 0 ? pos : 0,
       resumeDuration: Number.isFinite(dur) && dur > 0 ? dur : 0,
       bag: engine.bag.slice(0, 200),
@@ -641,16 +785,6 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         typeof saved.volume === "number" && Number.isFinite(saved.volume)
           ? Math.max(0, Math.min(1, saved.volume))
           : DEFAULT_VOLUME;
-      const current: QueueEntry =
-        saved.current && typeof saved.current.albumId === "string"
-          ? {
-              albumId: saved.current.albumId,
-              trackIndex:
-                typeof saved.current.trackIndex === "number"
-                  ? saved.current.trackIndex
-                  : 0,
-            }
-          : { albumId: "genesis-sonic-the-hedgehog", trackIndex: 1 };
 
       w.__ninjaMpodShuffle = {
         manifest: null,
@@ -663,9 +797,18 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         isReady: false,
         isPlaying: false,
         playGen: 0,
-        current,
+        currentFile:
+          typeof saved.currentFile === "string" && saved.currentFile
+            ? saved.currentFile
+            : DEFAULT_SONG_FILE,
+        lastShortDisplay:
+          typeof saved.lastShortDisplay === "string" && saved.lastShortDisplay
+            ? saved.lastShortDisplay
+            : DEFAULT_SHORT_LINE,
         lastDisplay:
-          typeof saved.lastDisplay === "string" ? saved.lastDisplay : "",
+          typeof saved.lastDisplay === "string" && saved.lastDisplay
+            ? saved.lastDisplay
+            : DEFAULT_SHORT_LINE + DEFAULT_REST_LINE,
         resumeTime:
           typeof saved.resumeTime === "number" && saved.resumeTime > 0
             ? saved.resumeTime
@@ -711,35 +854,31 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     applyGain(engine);
   };
 
-  const resolveEntry = (
+  const resolveSong = (
     manifest: MpodManifest,
-    entry: QueueEntry,
-  ): { album: MpodAlbum; track: MpodTrack; trackIndex: number } | null => {
-    const album = manifest.albums.find((a) => a.id === entry.albumId);
-    if (!album || album.tracks.length === 0) return null;
-    const idx =
-      ((entry.trackIndex % album.tracks.length) + album.tracks.length) %
-      album.tracks.length;
-    return { album, track: album.tracks[idx], trackIndex: idx };
+    fileOrId?: string,
+  ): MpodSong | null => {
+    if (manifest.songs.length === 0) return null;
+    if (fileOrId) {
+      const q = fileOrId.toLowerCase();
+      const match = manifest.songs.find(
+        (s) => s.file.toLowerCase() === q || s.id.toLowerCase() === q,
+      );
+      if (match) return match;
+    }
+    return (
+      manifest.songs.find((s) => s.file === DEFAULT_SONG_FILE) ??
+      manifest.songs[0]
+    );
   };
 
   const refillBag = (
     manifest: MpodManifest,
-    exclude?: QueueEntry,
-  ): QueueEntry[] => {
-    const pool: QueueEntry[] = [];
-    for (const album of manifest.albums) {
-      for (let i = 0; i < album.tracks.length; i += 1) {
-        if (
-          exclude &&
-          exclude.albumId === album.id &&
-          exclude.trackIndex === i
-        ) {
-          continue;
-        }
-        pool.push({ albumId: album.id, trackIndex: i });
-      }
-    }
+    excludeFile?: string,
+  ): string[] => {
+    const pool = manifest.songs
+      .map((s) => s.file)
+      .filter((f) => !excludeFile || f !== excludeFile);
     for (let i = pool.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -747,84 +886,98 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     return pool;
   };
 
-  const stopMarquee = (box: HTMLElement) => {
-    const existing = marqueeAnims.get(box);
+  const stopExpandAnim = (box: HTMLElement) => {
+    const existing = expandAnims.get(box);
     if (existing) {
       existing.stop();
-      marqueeAnims.delete(box);
+      expandAnims.delete(box);
     }
-    box.scrollLeft = 0;
   };
 
-  const updateDescMarquee = (root: HTMLElement) => {
+  const followExpand = (box: HTMLElement, text: HTMLElement) => {
+    const pad = 8;
+    const maxScroll = Math.max(0, box.scrollWidth - box.clientWidth);
+    const target = text.scrollWidth + pad - box.clientWidth;
+    box.scrollLeft = Math.max(0, Math.min(maxScroll, target));
+  };
+
+  const syncExpandA11y = (box: HTMLElement, restLine: string) => {
+    const canExpand = restLine.length > 0;
+    const expanded = box.dataset.expanded === "1";
+    box.dataset.canExpand = canExpand ? "1" : "0";
+    box.setAttribute("aria-expanded", String(expanded));
+    if (!canExpand) {
+      box.title = "Track metadata";
+    } else {
+      box.title = expanded ? "Click to collapse" : "Click to expand";
+    }
+  };
+
+  const toggleExpandLine = (root: HTMLElement) => {
     const box = root.querySelector<HTMLElement>("[data-desc-marquee]");
     const text = box?.querySelector<HTMLElement>(".mpod-marquee-text");
     if (!box || !text) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      stopMarquee(box);
-      return;
-    }
+    const shortLine = text.dataset.shortLine || DEFAULT_SHORT_LINE;
+    const restLine = text.dataset.restLine ?? "";
+    if (!restLine) return;
 
-    const overflow = Math.ceil(text.scrollWidth - box.clientWidth);
-    const sig = `${text.textContent ?? ""}|${box.clientWidth}|${text.scrollWidth}`;
+    stopExpandAnim(box);
 
-    if (overflow <= 2) {
-      stopMarquee(box);
-      return;
-    }
+    const isExpanded = box.dataset.expanded === "1";
+    const currentText = text.textContent || shortLine;
+    const currentTailLen = currentText.startsWith(shortLine)
+      ? Math.max(
+          0,
+          Math.min(restLine.length, currentText.length - shortLine.length),
+        )
+      : 0;
 
-    const existing = marqueeAnims.get(box);
-    if (existing && existing.sig === sig) {
-      return;
-    }
-
-    stopMarquee(box);
-
-    const pxPerSec = 24;
-    const travelMs = Math.max(2200, (overflow / pxPerSec) * 1000);
-    const holdMs = 1100;
-    const cycleMs = travelMs * 2 + holdMs * 2;
-    const startMs = performance.now();
     let cancelled = false;
-    let raf = 0;
+    let timer = 0;
 
-    const step = (now: number) => {
-      if (cancelled) return;
-      const t = (now - startMs) % cycleMs;
-      let pos = 0;
+    if (!isExpanded) {
+      box.dataset.expanded = "1";
+      syncExpandA11y(box, restLine);
+      let idx = currentTailLen;
 
-      if (t < holdMs) {
-        pos = 0;
-      } else if (t < holdMs + travelMs) {
-        const p = (t - holdMs) / travelMs;
-        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        pos = overflow * ease;
-      } else if (t < holdMs * 2 + travelMs) {
-        pos = overflow;
-      } else {
-        const p = (t - holdMs * 2 - travelMs) / travelMs;
-        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        pos = overflow * (1 - ease);
-      }
+      const typeStep = () => {
+        if (cancelled) return;
+        if (idx < restLine.length) {
+          idx += 1;
+          text.textContent = shortLine + restLine.slice(0, idx);
+          followExpand(box, text);
+          timer = window.setTimeout(typeStep, 28);
+        }
+      };
 
-      box.scrollLeft = pos;
-      raf = window.requestAnimationFrame(step);
-    };
+      typeStep();
+    } else {
+      box.dataset.expanded = "0";
+      syncExpandA11y(box, restLine);
+      let idx = currentTailLen;
 
-    raf = window.requestAnimationFrame(step);
-    marqueeAnims.set(box, {
-      sig,
+      const backStep = () => {
+        if (cancelled) return;
+        if (idx > 0) {
+          idx -= 1;
+          text.textContent = shortLine + restLine.slice(0, idx);
+          followExpand(box, text);
+          timer = window.setTimeout(backStep, 16);
+        } else {
+          text.textContent = shortLine;
+          box.scrollLeft = 0;
+        }
+      };
+
+      backStep();
+    }
+
+    expandAnims.set(box, {
       stop: () => {
         cancelled = true;
-        window.cancelAnimationFrame(raf);
+        window.clearTimeout(timer);
       },
-    });
-  };
-
-  const scheduleMarquee = (root: HTMLElement) => {
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => updateDescMarquee(root));
     });
   };
 
@@ -852,6 +1005,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
       "/scripts/workers/spessasynth_processor.min.js";
 
     const badgeEl = root.querySelector<HTMLElement>(".mpod-badge");
+    const marqueeBox = root.querySelector<HTMLElement>("[data-desc-marquee]");
     const lineEl = document.getElementById("mpod-track-line");
     const timeEl = document.getElementById("mpod-time");
     const prevBtn = document.getElementById("mpod-prev-btn");
@@ -868,17 +1022,38 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     const engine = getEngine();
 
     const syncUI = () => {
-      const resolved = engine.manifest
-        ? resolveEntry(engine.manifest, engine.current)
+      const song = engine.manifest
+        ? resolveSong(engine.manifest, engine.currentFile)
         : null;
-      const nextLine = resolved
-        ? formatTrackLine(resolved.album, resolved.track)
-        : engine.lastDisplay || lineEl?.textContent || "Labyrinth Zone";
+      const parts = song
+        ? splitSongParts(song)
+        : {
+            shortLine:
+              lineEl?.dataset.shortLine ||
+              engine.lastShortDisplay ||
+              DEFAULT_SHORT_LINE,
+            restLine: lineEl?.dataset.restLine ?? DEFAULT_REST_LINE,
+            fullLine:
+              engine.lastDisplay || DEFAULT_SHORT_LINE + DEFAULT_REST_LINE,
+          };
 
-      const lineChanged = lineEl?.textContent !== nextLine;
-      engine.lastDisplay = nextLine;
-      if (lineEl && lineChanged) {
-        lineEl.textContent = nextLine;
+      const songChanged = lineEl?.dataset.shortLine !== parts.shortLine;
+      engine.lastShortDisplay = parts.shortLine;
+      engine.lastDisplay = parts.fullLine;
+
+      if (lineEl && songChanged) {
+        if (marqueeBox) {
+          stopExpandAnim(marqueeBox);
+          marqueeBox.dataset.expanded = "0";
+          marqueeBox.scrollLeft = 0;
+        }
+        lineEl.dataset.shortLine = parts.shortLine;
+        lineEl.dataset.restLine = parts.restLine;
+        lineEl.textContent = parts.shortLine;
+      }
+
+      if (marqueeBox) {
+        syncExpandA11y(marqueeBox, parts.restLine);
       }
 
       const cur = engine.seq?.currentTime ?? engine.resumeTime ?? 0;
@@ -914,10 +1089,6 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         muteBtn.classList.toggle("is-muted", engine.muted);
         muteBtn.setAttribute("aria-pressed", String(engine.muted));
       }
-
-      if (lineChanged) {
-        scheduleMarquee(root);
-      }
     };
 
     const tick = () => {
@@ -939,26 +1110,22 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
           const res = await fetch(manifestUrl, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const parsed = normalizeManifest(await res.json());
-          if (!parsed) throw new Error("invalid manifest");
+          if (!parsed) throw new Error("invalid flat manifest");
           engine.manifest = parsed;
-          const resolved = resolveEntry(parsed, engine.current);
-          if (!resolved) {
-            engine.current = { albumId: parsed.albums[0].id, trackIndex: 0 };
-            engine.resumeTime = 0;
-            engine.resumeDuration = 0;
-          } else {
-            engine.current = {
-              albumId: resolved.album.id,
-              trackIndex: resolved.trackIndex,
-            };
-            engine.lastDisplay = formatTrackLine(
-              resolved.album,
-              resolved.track,
-            );
+
+          const resolved = resolveSong(parsed, engine.currentFile);
+          if (resolved) {
+            const parts = splitSongParts(resolved);
+            engine.currentFile = resolved.file;
+            engine.lastShortDisplay = parts.shortLine;
+            engine.lastDisplay = parts.fullLine;
           }
+          const validFiles = new Set(parsed.songs.map((s) => s.file));
+          engine.bag = engine.bag.filter((f) => validFiles.has(f));
+          engine.history = engine.history.filter((f) => validFiles.has(f));
+
           persistEngine(engine, true);
           syncUI();
-          scheduleMarquee(root);
           return parsed;
         } catch (err) {
           engine.manifestPromise = null;
@@ -1079,7 +1246,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     };
 
     const loadAndPlay = async (
-      entry: QueueEntry,
+      fileOrId: string,
       opts: {
         recordHistory: boolean;
         userTriggered: boolean;
@@ -1090,14 +1257,13 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
       const manifest = await ensureManifest();
       if (!manifest || gen !== engine.playGen) return;
 
-      const resolved = resolveEntry(manifest, entry);
-      if (!resolved) return;
+      const song = resolveSong(manifest, fileOrId);
+      if (!song) return;
 
-      engine.current = {
-        albumId: resolved.album.id,
-        trackIndex: resolved.trackIndex,
-      };
-      engine.lastDisplay = formatTrackLine(resolved.album, resolved.track);
+      const parts = splitSongParts(song);
+      engine.currentFile = song.file;
+      engine.lastShortDisplay = parts.shortLine;
+      engine.lastDisplay = parts.fullLine;
       engine.resumeTime = opts.seekTo ?? 0;
       syncUI();
 
@@ -1106,14 +1272,13 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         return;
       }
 
-      if (opts.recordHistory && engine.seq.duration > 0) {
-        engine.history.push({ ...engine.current });
+      if (opts.recordHistory && engine.seq.duration > 0 && engine.currentFile) {
+        engine.history.push(engine.currentFile);
         if (engine.history.length > 50) engine.history.shift();
       }
 
       try {
-        const base = manifest.baseUrl.replace(/\/+$/, "");
-        const url = `${base}/${resolved.track.key.replace(/^\/+/, "")}`;
+        const url = buildSongUrl(manifest, song);
         let buf = engine.midiCache.get(url);
         if (!buf) {
           const res = await fetch(url);
@@ -1130,9 +1295,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         }
         if (gen !== engine.playGen) return;
 
-        engine.seq.loadNewSongList([
-          { binary: buf, fileName: resolved.track.file },
-        ]);
+        engine.seq.loadNewSongList([{ binary: buf, fileName: song.file }]);
         if (opts.seekTo && opts.seekTo > 0) {
           engine.seq.currentTime = opts.seekTo;
         }
@@ -1145,10 +1308,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         syncUI();
 
         if (opts.userTriggered) {
-          logMpod(
-            `playing ${resolved.track.title} (${resolved.track.key})`,
-            "lime",
-          );
+          logMpod(`playing ${song.title} (${song.file})`, "lime");
         }
       } catch (err) {
         await pauseNow(false);
@@ -1166,19 +1326,19 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
       const manifest = await ensureManifest();
       if (!manifest) return;
       if (engine.bag.length === 0) {
-        engine.bag = refillBag(manifest, engine.current);
+        engine.bag = refillBag(manifest, engine.currentFile);
       }
-      const next = engine.bag.shift() ?? engine.current;
-      await loadAndPlay(next, { ...opts, seekTo: 0 });
+      const nextFile = engine.bag.shift() ?? engine.currentFile;
+      await loadAndPlay(nextFile, { ...opts, seekTo: 0 });
     };
 
     const stepLast = async () => {
-      const prev = engine.history.pop();
-      if (!prev) {
+      const prevFile = engine.history.pop();
+      if (!prevFile) {
         await stepNext({ recordHistory: false, userTriggered: true });
         return;
       }
-      await loadAndPlay(prev, {
+      await loadAndPlay(prevFile, {
         recordHistory: false,
         userTriggered: true,
         seekTo: 0,
@@ -1198,7 +1358,7 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
       }
 
       if (engine.seq.duration === 0) {
-        await loadAndPlay(engine.current, {
+        await loadAndPlay(engine.currentFile, {
           recordHistory: false,
           userTriggered: true,
           seekTo: engine.resumeTime,
@@ -1220,11 +1380,11 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
         cancelAnimationFrame(engine.rafId);
         engine.rafId = requestAnimationFrame(tick);
         syncUI();
-        const r = engine.manifest
-          ? resolveEntry(engine.manifest, engine.current)
+        const song = engine.manifest
+          ? resolveSong(engine.manifest, engine.currentFile)
           : null;
         logMpod(
-          `playing ${r ? `${r.track.title} (${r.track.key})` : ""}`.trim(),
+          `playing ${song ? `${song.title} (${song.file})` : ""}`.trim(),
           "lime",
         );
       } catch (err) {
@@ -1237,20 +1397,28 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
     };
 
     syncUI();
-    scheduleMarquee(root);
-    void document.fonts?.ready.then(() => scheduleMarquee(root));
     void ensureManifest();
 
     if (root.dataset.mpodObserved !== "1") {
       root.dataset.mpodObserved = "1";
       const ro = new ResizeObserver(() => {
-        updateDescMarquee(root);
+        if (marqueeBox && marqueeBox.dataset.expanded !== "1") {
+          marqueeBox.scrollLeft = 0;
+        }
         window.dispatchEvent(new Event("resize"));
       });
       ro.observe(root);
-      const box = root.querySelector<HTMLElement>("[data-desc-marquee]");
-      if (box) ro.observe(box);
+      if (marqueeBox) ro.observe(marqueeBox);
     }
+
+    bindOnce(marqueeBox, "click", () => toggleExpandLine(root));
+    bindOnce(marqueeBox, "keydown", (e: Event) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === "Enter" || ke.key === " ") {
+        ke.preventDefault();
+        toggleExpandLine(root);
+      }
+    });
 
     bindOnce(playBtn, "click", () => void togglePlayPause());
     bindOnce(
@@ -1295,10 +1463,6 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
 
     if (!engine.globalsBound) {
       engine.globalsBound = true;
-      window.addEventListener("resize", () => {
-        const curRoot = document.querySelector<HTMLElement>("[data-mpod-root]");
-        if (curRoot) scheduleMarquee(curRoot);
-      });
       window.addEventListener("pagehide", () => persistEngine(engine, true));
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
@@ -1327,11 +1491,11 @@ const WORKLET_URL = "/scripts/workers/spessasynth_processor.min.js";
             void stepLast();
             break;
           case "status": {
-            const r = engine.manifest
-              ? resolveEntry(engine.manifest, engine.current)
+            const song = engine.manifest
+              ? resolveSong(engine.manifest, engine.currentFile)
               : null;
             logMpod(
-              `${engine.isPlaying ? "playing" : "paused"} | ${r?.track.title ?? "none"} (${r?.album.title ?? ""}) | vol=${engine.muted ? "0%" : `${Math.round(engine.volume * 100)}%`}`,
+              `${engine.isPlaying ? "playing" : "paused"} | ${song?.title ?? "none"} (${song?.file ?? ""}) | vol=${engine.muted ? "0%" : `${Math.round(engine.volume * 100)}%`}`,
               "cyan",
             );
             break;
