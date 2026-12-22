@@ -936,6 +936,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/mnt",
     "/mnt/ninjas",
     "/mnt/lolz",
+    "/mnt/screensaver",
     "/",
   ];
 
@@ -1392,8 +1393,16 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/mnt": { href: "/mnt", cdLabel: "cd /mnt" },
     "/mnt/ninjas": { href: "/mnt/ninjas", cdLabel: "cd /mnt/ninjas" },
     "/mnt/lolz": { href: "/mnt/lolz", cdLabel: "cd /mnt/lolz" },
+    "/mnt/screensaver": {
+      href: "/mnt/screensaver",
+      cdLabel: "cd /mnt/screensaver",
+    },
     "/ninjas": { href: "/mnt/ninjas", cdLabel: "cd /mnt/ninjas" },
     "/lolz": { href: "/mnt/lolz", cdLabel: "cd /mnt/lolz" },
+    "/screensaver": {
+      href: "/mnt/screensaver",
+      cdLabel: "cd /mnt/screensaver",
+    },
   };
 
   const routeHints: Record<string, string> = {
@@ -1405,6 +1414,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     mnt: "/mnt",
     ninjas: "/mnt/ninjas",
     lolz: "/mnt/lolz",
+    screensaver: "/mnt/screensaver",
     "/home": "/home",
     "/about": "/about",
     "/games": "/games",
@@ -1413,8 +1423,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/mnt": "/mnt",
     "/mnt/ninjas": "/mnt/ninjas",
     "/mnt/lolz": "/mnt/lolz",
+    "/mnt/screensaver": "/mnt/screensaver",
     "/ninjas": "/mnt/ninjas",
     "/lolz": "/mnt/lolz",
+    "/screensaver": "/mnt/screensaver",
   };
 
   function buildLineHtml(

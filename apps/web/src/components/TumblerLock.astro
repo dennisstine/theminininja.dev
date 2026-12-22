@@ -187,8 +187,8 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
   }
 
   .tumbler-wheel.is-rejected {
-    border-color: var(--retro-lime, #4ade80);
-    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35);
+    border-color: #f87171;
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.35);
   }
 
   .wheel-step {
@@ -359,11 +359,51 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
 <script is:inline>
   (() => {
     const COMBO = [1, 2, 3, 4, 5];
+    const LOG_STORAGE_KEY = "ninja-term-log-v1";
+    const CLEARED_STORAGE_KEY = "ninja-term-cleared";
+    const PENDING_NAV_KEY = "ninja-term-pending-nav";
+    const REFOCUS_STORAGE_KEY = "ninja-term-refocus";
+    const MAX_STORED_LINES = 80;
+
+    const escapeHtml = (value) =>
+      String(value)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, "&quot;");
+
+    const appendPersistedLog = (html) => {
+      try {
+        sessionStorage.removeItem(CLEARED_STORAGE_KEY);
+        const raw = sessionStorage.getItem(LOG_STORAGE_KEY);
+        const items = raw ? JSON.parse(raw) : [];
+        const next = (Array.isArray(items) ? items : [])
+          .concat(html)
+          .slice(-MAX_STORED_LINES);
+        sessionStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+    };
 
     const emitLog = (message, level) => {
+      const cls = level === "warn" ? "is-yellow" : "is-lime";
+      appendPersistedLog(`<span class="${cls}">${escapeHtml(message)}</span>`);
       window.dispatchEvent(
         new CustomEvent("ninja:term-log", { detail: { message, level } }),
       );
+    };
+
+    const queueHomeRerouteNav = () => {
+      try {
+        sessionStorage.setItem(
+          PENDING_NAV_KEY,
+          JSON.stringify({ cmd: "cd /home", destPath: "/", source: "abort" }),
+        );
+        sessionStorage.setItem(REFOCUS_STORAGE_KEY, "1");
+      } catch {
+        // Ignore storage errors
+      }
     };
 
     const syncRelockVisibility = (storageKey, unlocked) => {
@@ -458,9 +498,12 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
             "warn",
           );
 
-          COMBO.forEach((digit, i) => {
-            if (readouts[i]) readouts[i].textContent = String(digit);
-            wheels[i]?.classList.remove("is-rejected");
+          digits.forEach((d, i) => {
+            if (d !== COMBO[i]) {
+              wheels[i]?.classList.add("is-rejected");
+            } else {
+              wheels[i]?.classList.remove("is-rejected");
+            }
           });
 
           if (skroobFrame instanceof HTMLElement) {
@@ -474,8 +517,12 @@ const skroobSrc = `${imageBase}/president-skroob.svg`;
 
         abortBtn?.addEventListener("click", (e) => {
           e.preventDefault();
+          // 1. Persist denied line first, 2. queue cd /home for arrival, 3. navigate
           emitLog("[ACCESS] denied - rerouting", "warn");
-          window.setTimeout(() => window.location.assign("/"), 120);
+          queueHomeRerouteNav();
+          window.setTimeout(() => {
+            window.location.assign("/");
+          }, 140);
         });
 
         window.addEventListener("ninja:mnt-relock", (ev) => {

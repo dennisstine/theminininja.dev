@@ -381,81 +381,117 @@ const isGamesActive =
           : "REMOTE // READY";
       };
 
-      document.addEventListener("click", (e) => {
-        const target =
-          e.target instanceof Element
-            ? e.target.closest<HTMLButtonElement>("[data-theme-value]")
-            : null;
-        if (!target) return;
-        const next = target.dataset.themeValue === "light" ? "light" : "dark";
-        applyTheme(next, true);
-      });
+      const win = window as unknown as {
+        __ninjaBaseListenersBound?: boolean;
+      };
 
-      document.addEventListener("click", (e) => {
-        const link =
-          e.target instanceof Element
-            ? e.target.closest<HTMLAnchorElement>("[data-cd-command]")
-            : null;
-        if (!link) return;
+      if (!win.__ninjaBaseListenersBound) {
+        win.__ninjaBaseListenersBound = true;
 
-        const cdCommand = link.dataset.cdCommand;
-        const href = link.getAttribute("href") || "/";
-        if (!cdCommand) return;
+        document.addEventListener("click", (e) => {
+          const target =
+            e.target instanceof Element
+              ? e.target.closest<HTMLButtonElement>("[data-theme-value]")
+              : null;
+          if (!target) return;
+          const next = target.dataset.themeValue === "light" ? "light" : "dark";
+          applyTheme(next, true);
+        });
 
-        window.dispatchEvent(
-          new CustomEvent("ninja:nav-click", {
-            detail: { href, cdCommand },
-          }),
-        );
-      });
+        document.addEventListener("click", (e) => {
+          const link =
+            e.target instanceof Element
+              ? e.target.closest<HTMLAnchorElement>("[data-cd-command]")
+              : null;
+          if (!link) return;
 
-      window.addEventListener("ninja:hud-status", (e: Event) => {
-        const detail = (
-          e as CustomEvent<{ disconnected?: boolean; label?: string }>
-        ).detail;
-        setHudStatus(Boolean(detail?.disconnected), detail?.label);
-      });
+          const cdCommand = link.dataset.cdCommand;
+          const href = link.getAttribute("href") || "/";
+          if (!cdCommand) return;
 
-      document.addEventListener("astro:before-preparation", (e) => {
-        const prepEvent = e as Event & { to?: URL };
-        const pathname = prepEvent.to?.pathname;
-        if (!pathname) return;
+          window.dispatchEvent(
+            new CustomEvent("ninja:nav-click", {
+              detail: { href, cdCommand },
+            }),
+          );
+        });
 
-        const wasCrashed =
-          document.documentElement.getAttribute("data-404-crash") === "true";
-        const normalizedDest = pathname === "/home" ? "/" : pathname;
-        const current =
-          window.location.pathname === "/home" ? "/" : window.location.pathname;
+        window.addEventListener("ninja:hud-status", (e: Event) => {
+          const detail = (
+            e as CustomEvent<{ disconnected?: boolean; label?: string }>
+          ).detail;
+          setHudStatus(Boolean(detail?.disconnected), detail?.label);
+        });
 
-        if (wasCrashed) {
+        document.addEventListener("astro:before-preparation", (e) => {
+          const prepEvent = e as Event & { to?: URL };
+          const pathname = prepEvent.to?.pathname;
+          if (!pathname) return;
+
+          const wasCrashed =
+            document.documentElement.getAttribute("data-404-crash") === "true";
+          const normalizedDest = pathname === "/home" ? "/" : pathname;
+          const current =
+            window.location.pathname === "/home"
+              ? "/"
+              : window.location.pathname;
+
+          if (wasCrashed) {
+            try {
+              sessionStorage.setItem("ninja-term-reconnect", normalizedDest);
+            } catch {
+              // Ignore storage errors
+            }
+            document.documentElement.removeAttribute("data-404-crash");
+            setHudStatus(false);
+          }
+
+          if (normalizedDest === current) return;
+
+          // Keep an explicit abort reroute queue intact so it isn't dropped or duplicated
           try {
-            sessionStorage.setItem("ninja-term-reconnect", normalizedDest);
+            const existingPending = sessionStorage.getItem(
+              "ninja-term-pending-nav",
+            );
+            if (existingPending) {
+              const parsed = JSON.parse(existingPending) as {
+                destPath?: string;
+                source?: string;
+              };
+              if (
+                parsed?.destPath === normalizedDest &&
+                parsed?.source === "abort"
+              ) {
+                return;
+              }
+            }
           } catch {
             // Ignore storage errors
           }
-          document.documentElement.removeAttribute("data-404-crash");
-          setHudStatus(false);
-        }
 
-        if (normalizedDest === current) return;
+          const cdCommand = pathname === "/" ? "cd /home" : `cd ${pathname}`;
+          window.dispatchEvent(
+            new CustomEvent("ninja:nav-click", {
+              detail: { href: pathname, cdCommand },
+            }),
+          );
+        });
 
-        const cdCommand = pathname === "/" ? "cd /home" : `cd ${pathname}`;
-        window.dispatchEvent(
-          new CustomEvent("ninja:nav-click", {
-            detail: { href: pathname, cdCommand },
-          }),
-        );
-      });
+        document.addEventListener("astro:before-swap", (e) => {
+          const swapEvent = e as Event & { newDocument?: Document };
+          if (
+            swapEvent.newDocument &&
+            !swapEvent.newDocument.querySelector("[data-404-page]")
+          ) {
+            setHudStatus(false);
+          }
+        });
 
-      document.addEventListener("astro:before-swap", (e) => {
-        const swapEvent = e as Event & { newDocument?: Document };
-        if (
-          swapEvent.newDocument &&
-          !swapEvent.newDocument.querySelector("[data-404-page]")
-        ) {
-          setHudStatus(false);
-        }
-      });
+        window.addEventListener("resize", syncDockClearance);
+        window.addEventListener("ninja:dock-sync", () => {
+          window.requestAnimationFrame(syncDockClearance);
+        });
+      }
 
       const syncNavCurrent = () => {
         const rawPath = window.location.pathname;
@@ -504,7 +540,7 @@ const isGamesActive =
         );
       };
 
-      const syncDockClearance = () => {
+      function syncDockClearance() {
         const rootStyle = document.documentElement.style;
         const setPad = (px: number) => {
           const next = `${Math.max(0, Math.round(px))}px`;
@@ -554,7 +590,7 @@ const isGamesActive =
           occupiedHeight > baseline ? occupiedHeight - baseline + buffer : 0;
 
         setPad(extraPad);
-      };
+      }
 
       let dockObserver: ResizeObserver | null = null;
       let dockAttrObserver: MutationObserver | null = null;
@@ -596,10 +632,6 @@ const isGamesActive =
 
       onPageReady();
       document.addEventListener("astro:page-load", onPageReady);
-      window.addEventListener("resize", syncDockClearance);
-      window.addEventListener("ninja:dock-sync", () => {
-        window.requestAnimationFrame(syncDockClearance);
-      });
     </script>
   </body>
 </html>
