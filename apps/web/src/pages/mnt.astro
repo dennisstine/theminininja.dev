@@ -1,5 +1,5 @@
 ---
-// apps/web/src/pages/mount.astro
+// apps/web/src/pages/mnt.astro
 import BaseLayout from "../layouts/BaseLayout.astro";
 import TumblerLock from "../components/TumblerLock.astro";
 
@@ -25,6 +25,13 @@ const unlistedRoutes: UnlistedRoute[] = [
     desc: "A collection of bad IT and cat jokes.",
     tag: "EASTER EGG",
     accent: "var(--retro-cyan)",
+  },
+  {
+    path: "/mnt/screensaver",
+    label: "Idle Monitor",
+    desc: "Win 95/98/XP-framed canvas screensavers with fullscreen mode.",
+    tag: "TOY",
+    accent: "var(--retro-lime)",
   },
 ];
 ---
@@ -183,19 +190,45 @@ const unlistedRoutes: UnlistedRoute[] = [
 </style>
 
 <script>
-  const bindMountRelock = () => {
-    const relockBtn = document.querySelector<HTMLButtonElement>(
-      "[data-tumbler-lock]",
-    );
-    if (!relockBtn || relockBtn.dataset.bound === "true") return;
-    relockBtn.dataset.bound = "true";
+  const LOG_STORAGE_KEY = "ninja-term-log-v1";
+  const CLEARED_STORAGE_KEY = "ninja-term-cleared";
+  const MAX_STORED_LINES = 80;
 
-    relockBtn.addEventListener("click", () => {
-      const storageKey = relockBtn.dataset.storageKey || "ninja-mnt-unlocked";
-      window.dispatchEvent(
-        new CustomEvent("ninja:mnt-relock", { detail: { storageKey } }),
-      );
-    });
+  const appendRelockLog = (path: string) => {
+    const line = `<span class="is-yellow">[ACCESS] locked ${path}</span>`;
+    try {
+      sessionStorage.removeItem(CLEARED_STORAGE_KEY);
+      const raw = sessionStorage.getItem(LOG_STORAGE_KEY);
+      const items = raw ? JSON.parse(raw) : [];
+      const next = (Array.isArray(items) ? items : [])
+        .concat(line)
+        .slice(-MAX_STORED_LINES);
+      sessionStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const bindMountRelock = () => {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-tumbler-lock]")
+      .forEach((relockBtn) => {
+        if (relockBtn.dataset.bound === "true") return;
+        relockBtn.dataset.bound = "true";
+
+        relockBtn.addEventListener("click", () => {
+          const storageKey =
+            relockBtn.dataset.storageKey || "ninja-mnt-unlocked";
+          window.dispatchEvent(
+            new CustomEvent("ninja:mnt-relock", { detail: { storageKey } }),
+          );
+          window.dispatchEvent(
+            new CustomEvent("ninja:term-log", {
+              detail: { message: "[ACCESS] locked /mnt", level: "warn" },
+            }),
+          );
+        });
+      });
   };
 
   bindMountRelock();
