@@ -1,0 +1,25 @@
+Full-Stack Infrastructure Developer.
+I write code so I don't have to click buttons.
+Putting the "Dev" in DevOps: writing code to deploy code.
+Putting the "Ops" in DevOps so devs don't have to.
+Translating developer dreams into server nightmares.
+Making sure "it's a feature" doesn't become "it's an outage."
+Bridging the gap between "it works on my machine" and "it's down in prod."
+Bridging the gap between "it compiled" and "why is AWS billing us $10,000?"
+Fluent in both "it works on my machine" and "here’s why it didn't work in prod."
+Putting the "Dev" and the "Ops" in DevOps—because someone has to actually read the error logs.
+I put the "Dev" in DevOps so I don’t have to explain DNS to developers.
+I speak both Dev and Ops, which mostly means translating "we need this yesterday" into "no."
+DevOps: Basically adult supervision for production.
+Keeping prod alive despite everyone’s best efforts.
+Putting the "Dev" and the "Ops" in DevOps—because "just reboot it" isn't an architecture.
+Putting the "Dev" and the "Ops" in DevOps—saving production from "minor Friday afternoon tweaks."
+I put the "Ops" in DevOps by politely explaining why we aren't giving everyone root access.
+Fluent in Git, cloud infrastructure, and deciphering vague "the site feels slow" tickets.
+Making sure your code survives contact with the real world.
+I build self-healing systems because I value my weekends.
+Putting the "Dev" and the "Ops" in DevOps—because "hope" is not a deployment strategy.
+I write code, automate infrastructure, and prevent the kinds of outages that make the news (seriously, have stopped bad things).
+Equal parts software developer, cloud plumber, and professional "did you check the logs?" asker.
+I spend my days making complex cloud environments look suspiciously calm.
+I handle everything between git commit and production so the rest of the team can pretend deployment is magic.
