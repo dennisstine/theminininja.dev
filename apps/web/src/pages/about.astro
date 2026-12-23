@@ -25,20 +25,20 @@ interface StackGroup {
   categories?: CategoryItem[];
 }
 
+interface FreeTimeLink {
+  href: string;
+  text: string;
+  afterText?: string;
+  previewSrc?: string;
+  previewAlt?: string;
+}
+
 interface FreeTimeItem {
   label: string;
   copy: string;
-  link?: {
-    href: string;
-    text: string;
-    afterText?: string;
-  };
+  link?: FreeTimeLink;
   note?: string;
-  noteLink?: {
-    href: string;
-    text: string;
-    afterText?: string;
-  };
+  noteLink?: FreeTimeLink;
 }
 
 const loadoutSpecs = [
@@ -104,15 +104,16 @@ const awsCategories: CategoryItem[] = [
 const cicdCategories: CategoryItem[] = [
   {
     group: "Source & Pipelines",
-    items: "GitHub, GitHub Actions, GitLab, Jenkins",
+    items:
+      "GitHub (cloud and self-hosted) + Actions, GitHub + pipelines, Jenkins (sunsetting)",
   },
   {
     group: "Artifacts, Registry & Auth",
-    items: "Artifactory / Nexus",
+    items: "Artifactory, Nexus (OSS and Pro of both)",
   },
   {
     group: "Code Quality & Security Scanning",
-    items: "SonarQube, Trivy, Dependabot",
+    items: "SonarQube (CE and Pro), Trivy, Dependabot",
   },
 ];
 
@@ -125,7 +126,7 @@ const reliabilityCategories: CategoryItem[] = [
   {
     group: "Patching & Vulnerability Upkeep",
     items:
-      "Platform/system patching, emergency updates & vulnerability remediation",
+      "Weekly platform/system patching, emergency updates & vulnerability remediation",
   },
 ];
 
@@ -147,8 +148,9 @@ const exploringCategories: CategoryItem[] = [
   },
   {
     group: "Cloud & Edge (Cloudflare)",
-    items: "Cloudflare Pages, Workers, KV, D1, Email Routing",
-    note: "on the todo list",
+    items:
+      "Cloudflare Pages, Workers, R2 (storage), API rate limiting, DNS, Email Sending, AI monitoring",
+    note: "this site is hosted in Cloudflare using these services",
   },
   {
     group: "Local Containers & OS",
@@ -207,7 +209,7 @@ const stackGroups: StackGroup[] = [
     groupRef: {
       targetId: "aws",
       prefix:
-        "Currently in AWS as either AWS-native or EC2-based (like our SQL Server) — see ",
+        "Currently in AWS as either AWS-native or EC2-based instances (SQL Server) — see ",
       linkLabel: "AWS",
       suffix: ".",
     },
@@ -224,6 +226,7 @@ const stackGroups: StackGroup[] = [
   },
 ];
 
+// Update previewSrc paths to match files in apps/web/public/images/
 const freeTimeItems: FreeTimeItem[] = [
   {
     label: "PC GAMING",
@@ -235,14 +238,17 @@ const freeTimeItems: FreeTimeItem[] = [
     link: {
       href: "https://www.microsoft.com/en-us/d/forza-horizon-6-limited-edition-accessories-collection/8mzbmmcjzpb0",
       text: "this",
-      afterText:
-        " Xbox controller mainly because it reminds me of my N64 controllers when I was a kid.",
+      afterText: " to use on some PC games. Very 80s/90s neon retro style.",
+      previewSrc: "/images/about/xbox-forza-controller.png",
+      previewAlt: "Forza Horizon 6 limited edition Xbox controller",
     },
     note: "I wish I knew that ",
     noteLink: {
       href: "https://www.microsoft.com/en-us/d/xbox-wireless-controller-x25-special-edition/8wg5vqp0x4h2",
       text: "this",
       afterText: " was coming at the time...",
+      previewSrc: "/images/about/xbox-x25-controller.png",
+      previewAlt: "Xbox wireless special edition controller",
     },
   },
   {
@@ -252,20 +258,22 @@ const freeTimeItems: FreeTimeItem[] = [
       href: "https://www.lego.com/en-us/product/gingerbread-at-at-walker-40806",
       text: "this",
       afterText: " one particularly.",
+      previewSrc: "/images/about/lego-gingerbread-at-at.png",
+      previewAlt: "LEGO Star Wars Gingerbread AT-AT set",
     },
   },
-  {
-    label: "THEME PARKS",
-    copy: "Universal Studios Florida (Disney World was okay, I guess) and frequent visitor to my local Six Flags (now Enchanted Park).",
-  },
-  {
-    label: "GUITAR",
-    copy: "25+ years.",
-  },
-  {
-    label: "VINTAGE RELIC",
-    copy: "Sealed original Star Wars trilogy VHS box set—$10 flea market find.",
-  },
+  // {
+  //   label: "THEME PARKS",
+  //   copy: "Universal Studios Florida (Disney World was okay, I guess) and frequent visitor to my local Six Flags (now Enchanted Park).",
+  // },
+  // {
+  //   label: "GUITAR",
+  //   copy: "25+ years.",
+  // },
+  // {
+  //   label: "VINTAGE RELIC",
+  //   copy: "Sealed original Star Wars trilogy VHS box set—$10 flea market find.",
+  // },
 ];
 ---
 
@@ -279,23 +287,23 @@ const freeTimeItems: FreeTimeItem[] = [
       <p class="panel-label">{">"} ORIGIN & LOADOUT // /about</p>
       <h1 class="pixel-title glitch-text">ABOUT</h1>
       <p class="lead-copy">
-        Seasoned developer-turned-DevOps engineer focused on fast execution,
-        modernizing systems, and reliable delivery.
+        Bridging the gap between "it works on my machine" and "it's down in
+        prod."
       </p>
 
       <div class="section-block section-box">
         <h2 class="sub-heading">{">"}_ THE ARC</h2>
         <p>
-          With 15+ years across software engineering and infrastructure, I came
-          up through Programmer I, II, and Senior roles before stepping into
-          DevOps full-time.
+          I'm a developer-turned-DevOps engineer with over 15 years in software
+          engineering and infrastructure. I worked my way up through Programmer
+          I, II, and Senior roles before making the full-time jump into DevOps.
         </p>
         <p>
-          Today, I own everything from the moment code leaves a developer's
-          workstation through production via CI/CD pipelines into isolated AWS
-          environments. After moving workloads from on-prem to AWS, I've been
-          driving modernization from EC2 and Elastic Beanstalk to EKS, backed by
-          24/7/365 support and continuous patching.
+          Today, I own the entire path from a developer's workstation to
+          production, shipping code through CI/CD pipelines into isolated AWS
+          environments. After migrating our workloads off on-prem, I've been
+          driving our move from EC2 and Elastic Beanstalk to EKS—backed by
+          continuous patching and 24/7/365 support.
         </p>
       </div>
     </section>
@@ -316,11 +324,9 @@ const freeTimeItems: FreeTimeItem[] = [
       </div>
 
       <div class="terminal-tip">
-        <span class="tip-label">{">"}_ NAV TIP</span>
-        <p>Jump routes anytime from the top bar, or run (in the terminal):</p>
-        <code class="tip-cmd">
-          cd /{"<"}page{">"}
-        </code>
+        <span class="tip-label">{">"}_ TERMINAL TIP</span>
+        <p>Try using tab completion to discover hidden routes.</p>
+        <code class="tip-cmd">cd [TAB]🔁︎</code>
       </div>
     </aside>
 
@@ -375,14 +381,18 @@ const freeTimeItems: FreeTimeItem[] = [
                 {item.copy}
                 {item.link && (
                   <>
-                    <a
-                      href={item.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
                       class="freetime-ext-link"
+                      data-preview-src={item.link.previewSrc}
+                      data-preview-alt={item.link.previewAlt || item.label}
+                      data-preview-label={`${item.label} — ${item.link.text}`}
+                      data-preview-href={item.link.href}
+                      aria-haspopup="dialog"
+                      aria-controls="freetime-image-modal"
                     >
                       {item.link.text}
-                    </a>
+                    </button>
                     {item.link.afterText}
                   </>
                 )}
@@ -392,14 +402,20 @@ const freeTimeItems: FreeTimeItem[] = [
                   {item.note}
                   {item.noteLink && (
                     <>
-                      <a
-                        href={item.noteLink.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        type="button"
                         class="freetime-note-link"
+                        data-preview-src={item.noteLink.previewSrc}
+                        data-preview-alt={
+                          item.noteLink.previewAlt || item.label
+                        }
+                        data-preview-label={`${item.label} — ${item.noteLink.text}`}
+                        data-preview-href={item.noteLink.href}
+                        aria-haspopup="dialog"
+                        aria-controls="freetime-image-modal"
                       >
                         {item.noteLink.text}
-                      </a>
+                      </button>
                       {item.noteLink.afterText}
                     </>
                   )}
@@ -410,6 +426,51 @@ const freeTimeItems: FreeTimeItem[] = [
         </dl>
       </div>
     </section>
+  </div>
+
+  <div
+    class="freetime-hover-tooltip"
+    data-freetime-tooltip
+    role="tooltip"
+    hidden
+  >
+    <img src="" alt="" data-ft-tooltip-img decoding="async" />
+    <span class="freetime-tooltip-label" data-ft-tooltip-label></span>
+  </div>
+
+  <div
+    id="freetime-image-modal"
+    class="stack-modal-backdrop"
+    data-freetime-modal
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="freetime-modal-title"
+    hidden
+  >
+    <div class="stack-modal freetime-image-modal" role="document">
+      <div class="stack-modal-header">
+        <span
+          id="freetime-modal-title"
+          class="stack-modal-title"
+          data-ft-modal-title
+        >
+          {">"}_ PREVIEW
+        </span>
+        <button
+          type="button"
+          class="stack-modal-close"
+          data-ft-modal-close
+          aria-label="Close image preview"
+        >
+          [ESC / CLOSE]
+        </button>
+      </div>
+
+      <div class="stack-modal-body freetime-image-body">
+        <img src="" alt="" data-ft-modal-img decoding="async" />
+        <p class="freetime-image-caption" data-ft-modal-caption></p>
+      </div>
+    </div>
   </div>
 
   <div
@@ -462,9 +523,9 @@ const freeTimeItems: FreeTimeItem[] = [
 
   const escapeHtml = (str) =>
     String(str)
-      .replaceAll("&", "&")
-      .replaceAll("<", "<")
-      .replaceAll(">", ">")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
 
   const renderGroupNoteHtml = (group) => {
@@ -626,6 +687,137 @@ const freeTimeItems: FreeTimeItem[] = [
           setExpanded(nextExpanded, true);
         });
       }
+    }
+
+    const previewModal = document.querySelector("[data-freetime-modal]");
+    const previewImg = previewModal?.querySelector("[data-ft-modal-img]");
+    const previewTitle = previewModal?.querySelector("[data-ft-modal-title]");
+    const previewCaption = previewModal?.querySelector(
+      "[data-ft-modal-caption]",
+    );
+    const previewClose = previewModal?.querySelector("[data-ft-modal-close]");
+    const tooltip = document.querySelector("[data-freetime-tooltip]");
+    const tooltipImg = tooltip?.querySelector("[data-ft-tooltip-img]");
+    const tooltipLabel = tooltip?.querySelector("[data-ft-tooltip-label]");
+
+    if (previewModal && ftPanel && ftPanel.dataset.previewBound !== "true") {
+      ftPanel.dataset.previewBound = "true";
+      let lastPreviewTrigger = null;
+      const supportsHoverTooltip =
+        window.matchMedia &&
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      const hideTooltip = () => {
+        if (!tooltip) return;
+        tooltip.hidden = true;
+        if (tooltipImg) tooltipImg.src = "";
+      };
+
+      const positionTooltip = (clientX, clientY) => {
+        if (!tooltip || tooltip.hidden) return;
+        const offset = 14;
+        const rect = tooltip.getBoundingClientRect();
+        const x = Math.min(
+          window.innerWidth - rect.width - 12,
+          Math.max(12, clientX + offset),
+        );
+        const y = Math.min(
+          window.innerHeight - rect.height - 12,
+          Math.max(12, clientY + offset),
+        );
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+      };
+
+      const openPreview = (btn) => {
+        const src = btn.getAttribute("data-preview-src") || "";
+        const alt = btn.getAttribute("data-preview-alt") || "";
+        const label = btn.getAttribute("data-preview-label") || "PREVIEW";
+        if (!src) return;
+
+        hideTooltip();
+        lastPreviewTrigger = btn;
+
+        if (previewTitle) previewTitle.textContent = `>_ ${label}`;
+        if (previewImg) {
+          previewImg.src = src;
+          previewImg.alt = alt;
+        }
+        if (previewCaption) previewCaption.textContent = alt;
+
+        previewModal.hidden = false;
+        previewClose?.focus({ preventScroll: true });
+      };
+
+      const closePreview = () => {
+        if (previewModal.hidden) return;
+        previewModal.hidden = true;
+        if (previewImg) {
+          previewImg.src = "";
+          previewImg.alt = "";
+        }
+        if (previewCaption) previewCaption.textContent = "";
+        lastPreviewTrigger?.focus({ preventScroll: true });
+        lastPreviewTrigger = null;
+      };
+
+      ftPanel.addEventListener("click", (event) => {
+        const btn =
+          event.target instanceof Element
+            ? event.target.closest("[data-preview-src]")
+            : null;
+        if (!btn) return;
+        event.preventDefault();
+        openPreview(btn);
+      });
+
+      if (supportsHoverTooltip && tooltip && tooltipImg) {
+        ftPanel.addEventListener("pointerover", (event) => {
+          const btn =
+            event.target instanceof Element
+              ? event.target.closest("[data-preview-src]")
+              : null;
+          if (!btn) return;
+          const src = btn.getAttribute("data-preview-src") || "";
+          const alt = btn.getAttribute("data-preview-alt") || "";
+          if (!src) return;
+
+          tooltipImg.src = src;
+          tooltipImg.alt = alt;
+          if (tooltipLabel) tooltipLabel.textContent = alt;
+          tooltip.hidden = false;
+          positionTooltip(event.clientX, event.clientY);
+        });
+
+        ftPanel.addEventListener("pointermove", (event) => {
+          if (tooltip.hidden) return;
+          positionTooltip(event.clientX, event.clientY);
+        });
+
+        ftPanel.addEventListener("pointerout", (event) => {
+          const btn =
+            event.target instanceof Element
+              ? event.target.closest("[data-preview-src]")
+              : null;
+          if (!btn) return;
+          const related = event.relatedTarget;
+          if (related instanceof Element && btn.contains(related)) {
+            return;
+          }
+          hideTooltip();
+        });
+      }
+
+      previewClose?.addEventListener("click", closePreview);
+      previewModal.addEventListener("click", (event) => {
+        if (event.target === previewModal) closePreview();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !previewModal.hidden) {
+          event.preventDefault();
+          closePreview();
+        }
+      });
     }
   };
 
@@ -934,9 +1126,16 @@ const freeTimeItems: FreeTimeItem[] = [
   }
 
   .freetime-note-link {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
     color: color-mix(in srgb, var(--retro-cyan) 58%, var(--text-muted));
     text-decoration: underline;
     text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   .freetime-note-link:hover,
@@ -946,15 +1145,81 @@ const freeTimeItems: FreeTimeItem[] = [
   }
 
   .freetime-ext-link {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
     color: var(--retro-cyan);
     text-decoration: underline;
     text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   .freetime-ext-link:hover,
   .freetime-ext-link:focus-visible {
     color: var(--retro-yellow);
     outline: none;
+  }
+
+  .freetime-hover-tooltip[hidden] {
+    display: none;
+  }
+
+  .freetime-hover-tooltip {
+    position: fixed;
+    z-index: 55;
+    pointer-events: none;
+    width: 220px;
+    padding: 0.4rem;
+    background: var(--bg-void, #0b0c12);
+    border: 1.5px solid var(--retro-cyan, #00f5d4);
+    box-shadow: 3px 3px 0 var(--retro-purple, #a855f7);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-family: var(--font-mono, monospace);
+  }
+
+  .freetime-hover-tooltip img {
+    width: 100%;
+    max-height: 130px;
+    object-fit: contain;
+    background: var(--bg-panel, #111320);
+    display: block;
+  }
+
+  .freetime-tooltip-label {
+    font-size: 0.66rem;
+    line-height: 1.3;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .freetime-image-modal {
+    width: min(100%, 560px);
+  }
+
+  .freetime-image-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .freetime-image-body img {
+    max-width: 100%;
+    max-height: 62vh;
+    object-fit: contain;
+    background: var(--bg-panel, #111320);
+    border: 1px solid var(--border-dim, #272b40);
+  }
+
+  .freetime-image-caption {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text-muted, #94a3b8);
+    text-align: center;
   }
 
   .stack-modal-backdrop[hidden] {
@@ -1145,6 +1410,12 @@ const freeTimeItems: FreeTimeItem[] = [
     .freetime-grid,
     :global(.aws-cat-list) {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .freetime-hover-tooltip {
+      display: none !important;
     }
   }
 </style>
