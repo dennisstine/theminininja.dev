@@ -16,7 +16,6 @@ const {
   enableScanlines = true,
 } = Astro.props;
 
-const isEmbedded = Astro.url.searchParams.get("embed") === "1";
 const currentPath = Astro.url.pathname;
 const isGamesActive =
   currentPath === "/games" || currentPath.startsWith("/games/");
@@ -24,11 +23,7 @@ const isGamesActive =
 
 <!-- 4d.69.6e.69.20.4e.69.6e.6a.61 -->
 <!doctype html>
-<html
-  lang="en"
-  data-theme="dark"
-  data-embedded={isEmbedded ? "true" : undefined}
->
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -40,24 +35,23 @@ const isGamesActive =
 
     <script is:inline>
       (() => {
-        const isFrameEmbed = () => {
+        const applyEmbedState = (doc = document, winObj = window) => {
+          let isEmbed = false;
           try {
-            const params = new URLSearchParams(window.location.search);
-            return params.get("embed") === "1" || window.self !== window.top;
+            const loc = winObj.location || doc.location;
+            const params = new URLSearchParams(loc ? loc.search : "");
+            isEmbed =
+              params.get("embed") === "1" ||
+              (winObj.self !== undefined &&
+                winObj.top !== undefined &&
+                winObj.self !== winObj.top);
           } catch {
-            return false;
+            isEmbed = true;
           }
-        };
-
-        const applyEmbedState = (doc = document) => {
-          const embedded = isFrameEmbed();
-          if (embedded) {
-            doc.documentElement.setAttribute("data-embedded", "true");
-            doc.body?.classList.add("is-embedded");
-            doc.documentElement.style.setProperty("--term-extra-pad", "0px");
+          if (isEmbed) {
+            doc.documentElement.setAttribute("data-embed", "1");
           } else {
-            doc.documentElement.removeAttribute("data-embedded");
-            doc.body?.classList.remove("is-embedded");
+            doc.documentElement.removeAttribute("data-embed");
           }
         };
 
@@ -82,8 +76,8 @@ const isGamesActive =
           updateFavicon(theme, doc);
         };
 
+        applyEmbedState(document, window);
         applySavedTheme(document);
-        applyEmbedState(document);
 
         new MutationObserver(() => {
           const current =
@@ -96,16 +90,12 @@ const isGamesActive =
 
         document.addEventListener("astro:before-swap", (e) => {
           if (e && e.newDocument) {
+            applyEmbedState(e.newDocument, window);
             applySavedTheme(e.newDocument);
-            applyEmbedState(e.newDocument);
             if (!e.newDocument.querySelector("[data-404-page]")) {
               e.newDocument.documentElement.removeAttribute("data-404-crash");
             }
           }
-        });
-
-        document.addEventListener("astro:page-load", () => {
-          applyEmbedState(document);
         });
       })();
     </script>
@@ -118,142 +108,129 @@ const isGamesActive =
     />
   </head>
 
-  <body
-    class:list={[
-      { "crt-scanlines": enableScanlines, "is-embedded": isEmbedded },
-    ]}
-  >
+  <body class:list={[{ "crt-scanlines": enableScanlines }]}>
     <div class="site-shell">
-      {!isEmbedded && (
-        <header class="hud-bar">
+      <header class="hud-bar">
+        <a
+          href="/"
+          class="brand-link"
+          data-cd-command="cd /home"
+          title="4d.69.6e.69.20.4e.69.6e.6a.61"
+        >
+          <svg
+            width="28"
+            height="24"
+            viewBox="0 0 64 52"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M16 4C11 4 10 7 10 12V20C10 23 7 25 4 26C7 27 10 29 10 32V40C10 45 11 48 16 48"
+              stroke="var(--retro-cyan)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M48 4C53 4 54 7 54 12V20C54 23 57 25 60 26C57 27 54 29 54 32V40C54 45 53 48 48 48"
+              stroke="var(--retro-cyan)"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <circle
+              cx="32"
+              cy="27"
+              r="13"
+              fill="#2d3142"
+              stroke="var(--retro-purple)"
+              stroke-width="2"
+            />
+            <path d="M40 15L47 11L45 18L49 20L41 21Z" fill="#2d3142" />
+            <rect x="20" y="23" width="24" height="7" rx="2" fill="#f8fafc" />
+            <rect x="24" y="25" width="4" height="3" fill="#0b0c12" />
+            <rect x="36" y="25" width="4" height="3" fill="#0b0c12" />
+          </svg>
+          <span>theminininja.dev</span>
+        </a>
+
+        <nav class="hud-nav" aria-label="Primary">
           <a
             href="/"
-            class="brand-link"
             data-cd-command="cd /home"
-            title="4d.69.6e.69.20.4e.69.6e.6a.61"
+            aria-current={
+              currentPath === "/" || currentPath === "/home"
+                ? "page"
+                : undefined
+            }
           >
-            <svg
-              width="28"
-              height="24"
-              viewBox="0 0 64 52"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 4C11 4 10 7 10 12V20C10 23 7 25 4 26C7 27 10 29 10 32V40C10 45 11 48 16 48"
-                stroke="var(--retro-cyan)"
-                stroke-width="4"
-                stroke-linecap="round"
-              />
-              <path
-                d="M48 4C53 4 54 7 54 12V20C54 23 57 25 60 26C57 27 54 29 54 32V40C54 45 53 48 48 48"
-                stroke="var(--retro-cyan)"
-                stroke-width="4"
-                stroke-linecap="round"
-              />
-              <circle
-                cx="32"
-                cy="27"
-                r="13"
-                fill="#2d3142"
-                stroke="var(--retro-purple)"
-                stroke-width="2"
-              />
-              <path d="M40 15L47 11L45 18L49 20L41 21Z" fill="#2d3142" />
-              <rect x="20" y="23" width="24" height="7" rx="2" fill="#f8fafc" />
-              <rect x="24" y="25" width="4" height="3" fill="#0b0c12" />
-              <rect x="36" y="25" width="4" height="3" fill="#0b0c12" />
-            </svg>
-            <span>theminininja.dev</span>
+            /home
           </a>
+          <a
+            href="/about"
+            data-cd-command="cd /about"
+            aria-current={currentPath === "/about" ? "page" : undefined}
+          >
+            /about
+          </a>
+          <a
+            href="/games"
+            data-cd-command="cd /games"
+            aria-current={isGamesActive ? "page" : undefined}
+          >
+            /games
+          </a>
+          <a
+            href="/contact"
+            data-cd-command="cd /contact"
+            aria-current={currentPath === "/contact" ? "page" : undefined}
+          >
+            /contact
+          </a>
+        </nav>
 
-          <nav class="hud-nav" aria-label="Primary">
-            <a
-              href="/"
-              data-cd-command="cd /home"
-              aria-current={
-                currentPath === "/" || currentPath === "/home"
-                  ? "page"
-                  : undefined
-              }
-            >
-              /home
-            </a>
-            <a
-              href="/about"
-              data-cd-command="cd /about"
-              aria-current={currentPath === "/about" ? "page" : undefined}
-            >
-              /about
-            </a>
-            <a
-              href="/games"
-              data-cd-command="cd /games"
-              aria-current={isGamesActive ? "page" : undefined}
-            >
-              /games
-            </a>
-            <a
-              href="/contact"
-              data-cd-command="cd /contact"
-              aria-current={currentPath === "/contact" ? "page" : undefined}
-            >
-              /contact
-            </a>
-          </nav>
+        <div class="hud-status">
+          <span class="status-indicator">
+            <span class="status-dot"></span>
+            <span>REMOTE // READY</span>
+          </span>
 
-          <div class="hud-status">
-            <span class="status-indicator">
-              <span class="status-dot"></span>
-              <span>REMOTE // READY</span>
-            </span>
-
-            <fieldset class="theme-pill" aria-label="Color theme">
-              <button
-                type="button"
-                class="theme-pill-btn"
-                data-theme-value="light"
-                aria-pressed="false"
-              >
-                LIGHT
-              </button>
-              <button
-                type="button"
-                class="theme-pill-btn"
-                data-theme-value="dark"
-                aria-pressed="true"
-              >
-                DARK
-              </button>
-            </fieldset>
-          </div>
-        </header>
-      )}
+          <fieldset class="theme-pill" aria-label="Color theme">
+            <button
+              type="button"
+              class="theme-pill-btn"
+              data-theme-value="light"
+              aria-pressed="false"
+            >
+              LIGHT
+            </button>
+            <button
+              type="button"
+              class="theme-pill-btn"
+              data-theme-value="dark"
+              aria-pressed="true"
+            >
+              DARK
+            </button>
+          </fieldset>
+        </div>
+      </header>
 
       <main>
         <slot />
       </main>
 
-      {!isEmbedded && <div class="dock-clearance" aria-hidden="true"></div>}
+      <div class="dock-clearance" aria-hidden="true"></div>
     </div>
 
-    {!isEmbedded && <Dock />}
+    <Dock />
 
     <style>
-      :global(html[data-embedded="true"] .hud-bar),
-      :global(html[data-embedded="true"] .dock-clearance),
-      :global(html[data-embedded="true"] [data-dock-root]),
-      :global(html[data-embedded="true"] [data-terminal-root]),
-      :global(html[data-embedded="true"] #terminal),
-      :global(html[data-embedded="true"] [data-mpod-root]),
-      :global(html[data-embedded="true"] #mpod-player),
-      :global(body.is-embedded .hud-bar),
-      :global(body.is-embedded .dock-clearance),
-      :global(body.is-embedded [data-dock-root]),
-      :global(body.is-embedded [data-terminal-root]),
-      :global(body.is-embedded #terminal),
-      :global(body.is-embedded [data-mpod-root]),
-      :global(body.is-embedded #mpod-player),
+      :global(html[data-embed="1"] .hud-bar),
+      :global(html[data-embed="1"] [data-dock-root]),
+      :global(html[data-embed="1"] [data-terminal-root]),
+      :global(html[data-embed="1"] #terminal),
+      :global(html[data-embed="1"] [data-mpod-root]),
+      :global(html[data-embed="1"] #mpod-player),
+      :global(html[data-embed="1"] .dock-clearance),
       :global(html[data-crt-open="true"] [data-dock-root]),
       :global(html[data-crt-open="true"] [data-terminal-root]),
       :global(html[data-crt-open="true"] #terminal),
@@ -267,15 +244,6 @@ const isGamesActive =
       :global(html[data-404-crash="true"] #mpod-player),
       :global(html[data-404-crash="true"] .dock-clearance) {
         display: none !important;
-      }
-
-      :global(body.is-embedded .site-shell) {
-        min-height: 100%;
-        padding: 0;
-      }
-
-      :global(body.is-embedded main) {
-        padding: 0;
       }
 
       .dock-clearance {
@@ -305,24 +273,14 @@ const isGamesActive =
     </style>
 
     <script>
-      const syncEmbeddedFrame = () => {
+      const isEmbedded = (): boolean => {
         try {
-          const embedded =
+          return (
             new URLSearchParams(window.location.search).get("embed") === "1" ||
-            window.self !== window.top;
-          if (embedded) {
-            document.documentElement.setAttribute("data-embedded", "true");
-            document.body.classList.add("is-embedded");
-            document.documentElement.style.setProperty(
-              "--term-extra-pad",
-              "0px",
-            );
-          } else {
-            document.documentElement.removeAttribute("data-embedded");
-            document.body.classList.remove("is-embedded");
-          }
+            window.self !== window.top
+          );
         } catch {
-          // Ignore frame access errors
+          return true;
         }
       };
 
@@ -399,6 +357,7 @@ const isGamesActive =
         });
 
         document.addEventListener("click", (e) => {
+          if (isEmbedded()) return;
           const link =
             e.target instanceof Element
               ? e.target.closest<HTMLAnchorElement>("[data-cd-command]")
@@ -424,6 +383,7 @@ const isGamesActive =
         });
 
         document.addEventListener("astro:before-preparation", (e) => {
+          if (isEmbedded()) return;
           const prepEvent = e as Event & { to?: URL };
           const pathname = prepEvent.to?.pathname;
           if (!pathname) return;
@@ -448,7 +408,6 @@ const isGamesActive =
 
           if (normalizedDest === current) return;
 
-          // Keep an explicit abort reroute queue intact so it isn't dropped or duplicated
           try {
             const existingPending = sessionStorage.getItem(
               "ninja-term-pending-nav",
@@ -550,10 +509,8 @@ const isGamesActive =
         };
 
         try {
-          const params = new URLSearchParams(window.location.search);
           if (
-            params.get("embed") === "1" ||
-            window.self !== window.top ||
+            isEmbedded() ||
             document.documentElement.getAttribute("data-crt-open") === "true" ||
             document.documentElement.getAttribute("data-404-crash") === "true"
           ) {
@@ -561,7 +518,7 @@ const isGamesActive =
             return;
           }
         } catch {
-          // Ignore frame access errors
+          // Ignore errors
         }
 
         const dock = findDock();
@@ -596,6 +553,7 @@ const isGamesActive =
       let dockAttrObserver: MutationObserver | null = null;
 
       const attachDockObservers = () => {
+        if (isEmbedded()) return;
         const dock = findDock();
         if (!dock) return;
 
@@ -621,7 +579,12 @@ const isGamesActive =
       };
 
       const onPageReady = () => {
-        syncEmbeddedFrame();
+        if (isEmbedded()) {
+          document.documentElement.setAttribute("data-embed", "1");
+          document.documentElement.style.setProperty("--term-extra-pad", "0px");
+        } else {
+          document.documentElement.removeAttribute("data-embed");
+        }
         syncThemeButtons();
         syncNavCurrent();
         syncCrashHudState();
