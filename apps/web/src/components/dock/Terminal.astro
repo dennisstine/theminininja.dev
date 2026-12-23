@@ -38,10 +38,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
           type="button"
           id="ninja-os-version"
           class="egg-toggle"
-          data-anniversary="2019-06-14T00:00:00Z"
+          data-wedding="2019-06-14T00:00:00Z"
           aria-pressed="false"
         >
-          v7.5.18-ANNIVERSARY
+          v7.5.18-WEDDING
         </button>
         ] // astro + rust.workers{" "}
         <button
@@ -856,9 +856,8 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   ) as HTMLButtonElement | null;
 
   const BIRTH_DATE = new Date("1988-10-28T00:00:00Z");
-  const CAREER_START = new Date("2011-09-12T00:00:00Z");
-  const ANNIVERSARY_DATE = new Date(
-    osVersionEl?.dataset.anniversary || "2019-06-14T00:00:00Z",
+  const WEDDING_DATE = new Date(
+    osVersionEl?.dataset.wedding || "2019-06-14T00:00:00Z",
   );
 
   let showPhonetics = false;
@@ -919,13 +918,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "sl",
     "clear",
     "cd",
-    "reload",
-    "reboot",
-    "restart",
-    "exit",
-    "quit",
-    "shutdown",
-    "--version",
+    "man",
   ];
 
   const CD_ROUTE_CANDIDATES = [
@@ -1026,8 +1019,8 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   }
 
   function getOsVersionString(now = new Date()): string {
-    const { years, months, days } = getElapsedYmd(ANNIVERSARY_DATE, now);
-    const base = `v${years}.${months}.${days}-ANNIVERSARY`;
+    const { years, months, days } = getElapsedYmd(WEDDING_DATE, now);
+    const base = `v${years}.${months}.${days}-WEDDING`;
     return showAnnivDate ? `${base} · 2019-06-14` : base;
   }
 
@@ -1040,12 +1033,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       el.setAttribute("aria-pressed", String(showAnnivDate));
     }
   };
-
-  const ASCII_BANNER = `:::=======  ::: :::= === :::      :::= === ::: :::= ===     ::: :::====       :::====  :::=== 
-::: === === ::: :::===== :::      :::===== ::: :::=====     ::: :::  ===      :::  === :::    
-=== === === === ======== ===      ======== === ========     === ========      ===  ===  ===== 
-===     === === === ==== ===      === ==== === === ==== ==  === ===  ===      ===  ===     ===
-===     === === ===  === ===      ===  === === ===  === ======  ===  ===       ======  ====== `;
 
   const AMP = String.fromCharCode(38);
   const QUOT = String.fromCharCode(34);
@@ -1065,28 +1052,20 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   function formatBannerHtml(): string {
     const now = new Date();
     const birthElapsed = getElapsedYmd(BIRTH_DATE, now);
-    const careerElapsed = getElapsedYmd(CAREER_START, now);
     const {
       years: annYears,
       months: annMonths,
       days: annDays,
-    } = getElapsedYmd(ANNIVERSARY_DATE, now);
+    } = getElapsedYmd(WEDDING_DATE, now);
 
     const birthHexSec = Math.max(
       0,
       Math.floor((now.getTime() - BIRTH_DATE.getTime()) / 1000),
     ).toString(16);
-    const careerHexSec = Math.max(
-      0,
-      Math.floor((now.getTime() - CAREER_START.getTime()) / 1000),
-    ).toString(16);
 
     const lines = [
-      escapeHtml(ASCII_BANNER),
-      "",
-      `  OS Build : [미니 닌자 OS v${annYears}.${annMonths}.${annDays}-ANNIVERSARY]`,
+      `  OS Build : [미니 닌자 OS v${annYears}.${annMonths}.${annDays}-WEDDING]`,
       `  Uptime   : <span class="is-lime">0x${birthHexSec}s</span> (${birthElapsed.years}y ${birthElapsed.months}m ${birthElapsed.days}d)`,
-      `  Runtime  : <span class="is-lime">0x${careerHexSec}s</span> (${careerElapsed.years}y ${careerElapsed.months}m ${careerElapsed.days}d)`,
     ];
 
     return `<pre class="boot-banner">${lines.join("\n")}</pre>`;
@@ -1102,23 +1081,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     ].join("\n");
 
     return `<pre class="boot-banner">${escapeHtml(dmesgLines)}</pre>`;
-  }
-
-  function formatSlTrainHtml(): string {
-    const train = [
-      "        ====        ________                ___________",
-      "    _D _|  |_______/        \\__I_I_____===__|_________|",
-      "     |(_)---  |   H\\________/ |   |        =|___ ___| ",
-      "     /     |  |   H  |  |     |   |         ||_| |_|| ",
-      "    |      |  |   H  |__--------------------| [___] | ",
-      "    | ________|___H__/__|_____/[][]~\\_______|       | ",
-      "    |/ |   |-----------I_____I [][] []  D   |=======|__",
-      "  __/ =| o |=-~~\\  /~~\\  /~~\\  /~~\\ ____Y___________|__",
-      "   |/-=|___|=    ||    ||    ||    |_____/~\\___/      ",
-      "    \\_/      \\O=====O=====O=====O_/      \\_/          ",
-    ].join("\n");
-
-    return `<pre class="boot-banner is-yellow">${escapeHtml(train)}</pre>`;
   }
 
   const isLogCleared = () => {
@@ -2067,18 +2029,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
       if (cmd === "log") {
         writeLine(formatDmesgLogHtml(), "raw");
-        focusShellInput();
-        return;
-      }
-
-      if (cmd === "banner") {
-        writeLine(formatBannerHtml(), "raw");
-        focusShellInput();
-        return;
-      }
-
-      if (cmd === "sl") {
-        writeLine(formatSlTrainHtml(), "raw");
         focusShellInput();
         return;
       }
