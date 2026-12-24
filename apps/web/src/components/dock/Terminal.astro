@@ -1350,7 +1350,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       if (reconnectDest !== normalizedCurrent) return;
       sessionStorage.removeItem(RECONNECT_STORAGE_KEY);
       writeLine(
-        `<span class="is-lime">[TERM]</span> reconnected to ${escapeHtml(window.location.pathname || "/")}.`,
+        `<span class="is-lime">[TERM]</span> reconnected to ${escapeHtml(window.location.pathname || "/")}`,
         "raw",
       );
     } catch {
