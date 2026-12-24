@@ -731,7 +731,14 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
     ) => {
       window.dispatchEvent(
         new CustomEvent("bytestation:state", {
-          detail: { state, cartTitle, exeName, fromShelf },
+          detail: {
+            state,
+            cart: cartTitle,
+            exe: exeName,
+            cartTitle,
+            exeName,
+            fromShelf,
+          },
         }),
       );
     };
