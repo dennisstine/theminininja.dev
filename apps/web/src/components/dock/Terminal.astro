@@ -945,9 +945,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "ops",
     "hex",
     "log",
-    "banner",
     "ls",
-    "sl",
     "clear",
     "cd",
     "man",
@@ -1052,7 +1050,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
   function getOsVersionString(now = new Date()): string {
     const { years, months, days } = getElapsedYmd(WEDDING_DATE, now);
-    const base = `v${years}.${months}.${days}-WEDDING`;
+    const base = `v${years}.${months}.${days}`;
     return showAnnivDate ? `${base} · 2019-06-14` : base;
   }
 
@@ -1359,7 +1357,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   };
 
   const staticResponses: Record<string, string> = {
-    help: "Commands: help, man, whoami, dev, ops, log, ls, clear | Nav: cd /home, cd /about, cd /games, cd /contact | Session: reload, reboot, restart, exit",
+    help: "Commands: help, man, whoami, dev, ops, log, ls, clear | Nav: cd /home, cd /about, cd /games, cd /contact",
     whoami: "0118999881999119725_3 for IT",
     dev: 'Putting the "Dev" in DevOps—by writing code to deploy code.',
     ops: 'Putting the "Ops" in DevOps—mostly by putting out fires.',
@@ -2022,41 +2020,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         }
 
         logRouteNotFound(rawArg, false);
-        focusShellInput();
-        return;
-      }
-
-      if (cmd === "reload" || cmd === "reboot" || cmd === "restart") {
-        writeLine(raw, "cmd");
-        if (!isGamesRoute()) {
-          writeLine(
-            `ByteStation 64 is only active on <span class="is-cyan">/games</span>.`,
-            "warn",
-          );
-          focusShellInput();
-          return;
-        }
-        window.dispatchEvent(
-          new CustomEvent("bytestation:cmd", {
-            detail: { action: "reboot" },
-          }),
-        );
-        focusShellInput();
-        return;
-      }
-
-      if (cmd === "exit" || cmd === "quit" || cmd === "shutdown") {
-        writeLine(raw, "cmd");
-        if (!getActiveCartName()) {
-          writeLine(`No active cartridge mounted in ByteStation 64.`, "warn");
-          focusShellInput();
-          return;
-        }
-        window.dispatchEvent(
-          new CustomEvent("bytestation:cmd", {
-            detail: { action: "shutdown" },
-          }),
-        );
         focusShellInput();
         return;
       }
