@@ -99,8 +99,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       <div class="log-line" data-initial-banner></div>
       <div class="log-line">
         <span class="log-prefix">[TIP]</span> Type{" "}
-        <span class="is-yellow">help</span> or{" "}
-        <span class="is-yellow">man</span> for commands, or use{" "}
+        <span class="is-yellow">help</span> for commands, or use{" "}
         <span class="is-cyan">cd /about</span> and{" "}
         <span class="is-cyan">cd /contact</span>.
       </div>
@@ -149,21 +148,27 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         <ul>
           <li>
             Press <kbd>Tab</kbd> while typing to cycle commands or{" "}
-            <code class="is-cyan">cd</code> routes (including{" "}
-            <code class="is-cyan">cd ..</code> when nested and{" "}
-            <code class="is-cyan">cd /mnt</code>)—you might find something extra
-            tabbing through routes.
+            <code class="is-cyan">cd</code> routes—you might find something
+            extra tabbing through routes.
           </li>
           <li>
             Use <kbd>↑</kbd> / <kbd>↓</kbd> for command history; try{" "}
             <code class="is-yellow">help</code>,{" "}
-            <code class="is-yellow">man</code>,{" "}
-            <code class="is-yellow">whoami</code>,{" "}
             <code class="is-yellow">dev</code>,{" "}
             <code class="is-yellow">ops</code>,{" "}
+            <code class="is-yellow">hex</code>,{" "}
             <code class="is-yellow">log</code>,{" "}
+            <code class="is-yellow">banner</code>,{" "}
             <code class="is-yellow">ls</code>, or{" "}
             <code class="is-yellow">clear</code>.
+          </li>
+          <li>
+            Loading a cartridge on <code class="is-cyan">/games</code> switches
+            the prompt to <code class="is-lime">[ByteStation 64]</code> with{" "}
+            <code class="is-yellow">reload</code>,{" "}
+            <code class="is-yellow">reboot</code>,{" "}
+            <code class="is-yellow">--version</code>, and{" "}
+            <code class="is-yellow">exit</code>.
           </li>
           <li>
             Click <code class="is-cyan">+</code> /{" "}
@@ -807,15 +812,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   const MAX_STORED_LINES = 80;
   const MAX_STORED_HISTORY = 100;
 
-  let focusRetryTimers: number[] = [];
-
-  const clearFocusRetries = () => {
-    while (focusRetryTimers.length > 0) {
-      const id = focusRetryTimers.pop();
-      if (id !== undefined) window.clearTimeout(id);
-    }
-  };
-
   const readStoredMinimized = (): boolean => {
     try {
       const saved = sessionStorage.getItem(MIN_STORAGE_KEY);
@@ -944,14 +940,17 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
 
   const COMMAND_CANDIDATES = [
     "help",
-    "man",
     "whoami",
     "dev",
     "ops",
+    "hex",
     "log",
+    "banner",
     "ls",
+    "sl",
     "clear",
     "cd",
+    "man",
   ];
 
   const CD_ROUTE_CANDIDATES = [
@@ -960,7 +959,9 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     "/games",
     "/contact",
     "/mnt",
-    "..",
+    "/mnt/ninjas",
+    "/mnt/lolz",
+    "/mnt/screensaver",
     "/",
   ];
 
@@ -974,21 +975,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     tabSeedValue = "";
   };
 
-  const getParentRoute = (pathname: string): string => {
-    const normalized =
-      pathname === "/home" ? "/" : pathname.replace(/\/+$/, "") || "/";
-    if (normalized === "/") return "/";
-    const parts = normalized.split("/").filter(Boolean);
-    parts.pop();
-    return parts.length === 0 ? "/" : `/${parts.join("/")}`;
-  };
-
-  const canCdParent = (pathname = window.location.pathname): boolean => {
-    const normalized =
-      pathname === "/home" ? "/" : pathname.replace(/\/+$/, "") || "/";
-    return getParentRoute(normalized) !== normalized;
-  };
-
   const getTabSuggestions = (currentValue: string): string[] => {
     const trimmedLeading = currentValue.replace(/^\s+/, "");
     const lower = trimmedLeading.toLowerCase();
@@ -996,13 +982,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     const cdMatch = lower.match(/^cd\s+(.*)$/);
     if (cdMatch) {
       const argPrefix = cdMatch[1] ?? "";
-      const pool = CD_ROUTE_CANDIDATES.filter(
-        (r) => r !== ".." || canCdParent(),
-      );
-      const routePool = pool.filter((r) =>
+      const routePool = CD_ROUTE_CANDIDATES.filter((r) =>
         r.toLowerCase().startsWith(argPrefix),
       );
-      const list = routePool.length > 0 ? routePool : pool;
+      const list = routePool.length > 0 ? routePool : CD_ROUTE_CANDIDATES;
       return list.map((route) => `cd ${route}`);
     }
 
@@ -1123,7 +1106,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   function formatDmesgLogHtml(): string {
     const dmesgLines = [
       "[    0.000000] Booting 미니 닌자 OS on x86_64 SMP kernel...",
-      "[    0.042000] ninja0: id 미니 닌자 registered",
+      "[    0.042000] ninja0: hex id 4D696E69204E696E6A61 registered",
       "[    0.108000] workers: cloudflare runtime ready",
       "[    0.420000] fs/ext4: mounted rootfs read-write on /dev/vda1",
       "[    1.337000] ttyS0: shell ready, waiting for input",
@@ -1215,18 +1198,10 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     }
   };
 
-  const focusShellInput = (options?: { expandIfMinimized?: boolean }) => {
-    clearFocusRetries();
-    const root = getRoot();
-    if (options?.expandIfMinimized && root?.dataset.minimized === "true") {
-      setMinimized(false, false);
-    }
-
+  const focusShellInput = () => {
     const apply = () => {
       const el = getInput();
-      const currentRoot = getRoot();
-      if (!el || currentRoot?.dataset.minimized === "true") return;
-      el.disabled = false;
+      if (!el || el.disabled) return;
       if (document.activeElement !== el) {
         el.focus({ preventScroll: true });
       }
@@ -1235,9 +1210,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     apply();
     window.requestAnimationFrame(() => {
       apply();
-      focusRetryTimers.push(window.setTimeout(apply, 50));
-      focusRetryTimers.push(window.setTimeout(apply, 180));
-      focusRetryTimers.push(window.setTimeout(apply, 350));
+      window.setTimeout(apply, 20);
     });
   };
 
@@ -1257,7 +1230,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     );
 
     if (open) {
-      clearFocusRetries();
       modal.querySelector<HTMLButtonElement>("[data-guide-close]")?.focus();
     } else {
       focusShellInput();
@@ -1287,16 +1259,6 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       restoreLog();
       restoreLogHeight();
       syncLogEmptyState();
-    } else {
-      clearFocusRetries();
-      const body = document.getElementById("terminal-body");
-      if (
-        body &&
-        document.activeElement &&
-        body.contains(document.activeElement)
-      ) {
-        toggleBtn.focus({ preventScroll: true });
-      }
     }
 
     try {
@@ -1306,12 +1268,11 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     }
 
     notifyDockSync();
-    window.requestAnimationFrame(() => {
-      notifyDockSync();
-      if (!minimized && focusInput && input) {
-        focusShellInput();
-      }
-    });
+    window.requestAnimationFrame(notifyDockSync);
+
+    if (focusInput && input) {
+      focusShellInput();
+    }
   };
 
   const syncMinimizedFromStorage = () => {
@@ -1332,9 +1293,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       const shouldRefocus = sessionStorage.getItem(REFOCUS_STORAGE_KEY) === "1";
       if (!shouldRefocus) return;
       sessionStorage.removeItem(REFOCUS_STORAGE_KEY);
-      if (getRoot()?.dataset.minimized !== "true") {
-        focusShellInput();
-      }
+      focusShellInput();
     } catch {
       // Ignore storage errors
     }
@@ -1400,23 +1359,11 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
   };
 
   const staticResponses: Record<string, string> = {
-    help: "Commands: help, man, whoami, dev, ops, log, ls, clear | Nav: cd /home, cd /about, cd /games, cd /contact",
+    help: "Commands: help, man, whoami, dev, ops, log, ls, clear | Nav: cd /home, cd /about, cd /games, cd /contact | Session: reload, reboot, restart, exit",
     whoami: "0118999881999119725_3 for IT",
     dev: 'Putting the "Dev" in DevOps—by writing code to deploy code.',
-    ops: 'Putting the "Ops" in DevOps so devs don\'t have to.',
-    ls: `<span class="is-cyan">/home</span>  <span class="is-cyan">/about</span>  <span class="is-cyan">/games</span>  <span class="is-cyan">/contact</span>  <span style="opacity:0.45">/mnt</span>`,
-  };
-
-  const manPages: Record<string, string> = {
-    help: "help — print available commands and navigation routes.",
-    man: "man [cmd] — show short usage notes for terminal commands.",
-    whoami: "whoami — print the IT/support desk identifier.",
-    dev: "dev — print the development philosophy line.",
-    ops: "ops — print the operations philosophy line.",
-    log: "log — print the kernel/runtime dmesg summary.",
-    ls: "ls — list primary routes and dimmed mount playground.",
-    clear: "clear — wipe #shell-log and persist cleared session state.",
-    cd: "cd <route> — navigate between routes (cd .. only when nested).",
+    ops: 'Putting the "Ops" in DevOps—mostly by putting out fires.',
+    ls: `<span class="is-cyan">/home</span>  <span class="is-cyan">/about</span>  <span class="is-cyan">/games</span>  <span class="is-cyan">/contact</span>  <span style="opacity:0.45">/etc</span>`,
   };
 
   const cdTargetMap: Record<string, { href: string; cdLabel: string }> = {
@@ -1436,6 +1383,12 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
       href: "/mnt/screensaver",
       cdLabel: "cd /mnt/screensaver",
     },
+    "/ninjas": { href: "/mnt/ninjas", cdLabel: "cd /mnt/ninjas" },
+    "/lolz": { href: "/mnt/lolz", cdLabel: "cd /mnt/lolz" },
+    "/screensaver": {
+      href: "/mnt/screensaver",
+      cdLabel: "cd /mnt/screensaver",
+    },
   };
 
   const routeHints: Record<string, string> = {
@@ -1445,12 +1398,21 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     tetromino: "/games/tetromino",
     contact: "/contact",
     mnt: "/mnt",
+    ninjas: "/mnt/ninjas",
+    lolz: "/mnt/lolz",
+    screensaver: "/mnt/screensaver",
     "/home": "/home",
     "/about": "/about",
     "/games": "/games",
     "/games/tetromino": "/games/tetromino",
     "/contact": "/contact",
     "/mnt": "/mnt",
+    "/mnt/ninjas": "/mnt/ninjas",
+    "/mnt/lolz": "/mnt/lolz",
+    "/mnt/screensaver": "/mnt/screensaver",
+    "/ninjas": "/mnt/ninjas",
+    "/lolz": "/mnt/lolz",
+    "/screensaver": "/mnt/screensaver",
   };
 
   function buildLineHtml(
@@ -1524,7 +1486,7 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     consumePreGameMinimized();
     if (window.location.pathname === "/games" && destPath !== "/games") {
       writeLine(
-        `<span class="is-yellow">[ByteStation 64]</span> crashed unexpectedly (<strong>${escapeHtml(activeCart)}</strong> pulled mid-session).`,
+        `<span class="is-yellow">[ByteStation 64]</span> crashed unexpectedly (<strong>${escapeHtml(activeCart)}</strong> pulled mid-session without <code>exit</code>/<code>quit</code>/<code>shutdown</code>).`,
         "raw",
       );
     }
@@ -1784,8 +1746,8 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
     renderHangulEgg();
     syncOsVersion();
     notifyDockSync();
-    releaseNoAnimNextFrame();
     consumeRefocusRequest();
+    releaseNoAnimNextFrame();
   };
 
   if (!win.__ninjaTerminalIntervalsBound) {
@@ -2013,40 +1975,23 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         return;
       }
 
+      if (cmd === "--version") {
+        writeLine(raw, "cmd");
+        if (getActiveCartName()) {
+          writeLine(`<span class="is-cyan">SegFault-64</span>`, "raw");
+        } else {
+          writeLine(
+            `ByteStation 64 is not running. Load a cartridge first.`,
+            "warn",
+          );
+        }
+        focusShellInput();
+        return;
+      }
+
       if (cmd === "cd" || cmd.startsWith("cd ")) {
         const rawArg = cmd === "cd" ? "/" : raw.slice(3).trim();
         const arg = rawArg.toLowerCase();
-
-        if (arg === ".") {
-          focusShellInput();
-          return;
-        }
-
-        if (arg === "..") {
-          if (!canCdParent()) {
-            writeLine(raw, "cmd");
-            logRouteNotFound("..", false);
-            focusShellInput();
-            return;
-          }
-          const parentHref = getParentRoute(window.location.pathname);
-          const target = cdTargetMap[parentHref] ?? {
-            href: parentHref,
-            cdLabel: `cd ${parentHref}`,
-          };
-          if (target.href === window.location.pathname) {
-            focusShellInput();
-            return;
-          }
-          logUnexpectedCrashIfMounted(target.href);
-          queueNavLog(raw, target.href);
-          armRefocusOnNextLoad();
-          window.setTimeout(() => {
-            navigate(target.href);
-          }, 120);
-          return;
-        }
-
         const normalizedArg = arg === "~" ? "/" : arg;
         const target = cdTargetMap[normalizedArg];
 
@@ -2081,23 +2026,42 @@ const promptDisplay = `ninja@theminininja.dev:${currentPath === "/" ? "~" : curr
         return;
       }
 
-      writeLine(raw, "cmd");
-
-      if (cmd === "man" || cmd.startsWith("man ")) {
-        const topic = cmd === "man" ? "" : raw.slice(3).trim().toLowerCase();
-        if (!topic) {
+      if (cmd === "reload" || cmd === "reboot" || cmd === "restart") {
+        writeLine(raw, "cmd");
+        if (!isGamesRoute()) {
           writeLine(
-            "man <cmd> — topics: help, man, whoami, dev, ops, log, ls, clear, cd",
-            "info",
+            `ByteStation 64 is only active on <span class="is-cyan">/games</span>.`,
+            "warn",
           );
-        } else if (manPages[topic]) {
-          writeLine(manPages[topic], "info");
-        } else {
-          writeLine(`No manual entry for ${QUOT}${topic}${QUOT}.`, "warn");
+          focusShellInput();
+          return;
         }
+        window.dispatchEvent(
+          new CustomEvent("bytestation:cmd", {
+            detail: { action: "reboot" },
+          }),
+        );
         focusShellInput();
         return;
       }
+
+      if (cmd === "exit" || cmd === "quit" || cmd === "shutdown") {
+        writeLine(raw, "cmd");
+        if (!getActiveCartName()) {
+          writeLine(`No active cartridge mounted in ByteStation 64.`, "warn");
+          focusShellInput();
+          return;
+        }
+        window.dispatchEvent(
+          new CustomEvent("bytestation:cmd", {
+            detail: { action: "shutdown" },
+          }),
+        );
+        focusShellInput();
+        return;
+      }
+
+      writeLine(raw, "cmd");
 
       if (cmd === "log") {
         writeLine(formatDmesgLogHtml(), "raw");
