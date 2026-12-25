@@ -236,22 +236,60 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
   }
 
   /* ByteStation 64 N64-style cartridge silhouette */
-  .console-cart {
-    appearance: none;
-    display: flex;
-    flex-direction: column;
-    min-height: 176px;
-    padding: 0;
-    background: transparent;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    color: #f8fafc;
-    filter: drop-shadow(0 6px 0 #090b12);
-    transition:
-      transform 0.12s ease,
-      filter 0.12s ease;
-  }
+  ..console-cart {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 176px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+  color: #f8fafc;
+  /* Avoid filter: drop-shadow() on <button> in Safari */
+  box-shadow: 0 6px 0 #090b12;
+}
+
+.n64-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+}
+
+.cart-sticker {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.n64-bottom-lip {
+  flex-shrink: 0;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+}
+
+.n64-pin-cutout {
+  width: 100%;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #eab308 0 5px,
+    #090b12 5px 8px
+  );
+}
 
   .console-cart:hover,
   .console-cart:focus-visible {
@@ -260,6 +298,19 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
       drop-shadow(0 0 10px var(--cart-accent, var(--retro-cyan)));
     outline: none;
   }
+
+  .console-cart,
+.console-cart:hover,
+.console-cart:focus,
+.console-cart:focus-visible {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  background-color: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
 
   .n64-top-arch {
     height: 14px;
@@ -875,3 +926,4 @@ const cartCountLabel = `${cartridges.length} ${cartridges.length === 1 ? "CART" 
   initGamesShelf();
   document.addEventListener("astro:page-load", initGamesShelf);
 </script>
+
